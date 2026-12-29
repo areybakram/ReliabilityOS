@@ -8,3 +8,4 @@ One row per working session. Session files are append-only and their hashes live
 | S-0002 | 2026-12-29 | Stage A | Partial | Backend platform foundation, Docker install and push-only provider decision; reboot required | [S-0002](sessions/S-0002-2026-12-29-backend-platform-foundation.md) |
 | S-0003 | 2026-12-29 | Stage A | Complete | Resend transactional email provider, env-only secret, accepted live test and deferred-provider update | [S-0003](sessions/S-0003-2026-12-29-resend-email-provider.md) |
 | S-0004 | 2026-12-29 | Stage A | Complete | Docker PostgreSQL/Redis, role init, migration, live readiness and Testcontainers integration verification | [S-0004](sessions/S-0004-2026-12-29-docker-testcontainers-verification.md) |
+| S-0005 | 2026-12-29 | Stage A | Complete | Design system, five-tab shell, generated Dart client and real version gate; Stage A exit | [S-0005](sessions/S-0005-2026-12-29-stage-a-mobile-foundation.md) |

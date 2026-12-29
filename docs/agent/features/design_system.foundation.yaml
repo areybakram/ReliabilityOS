@@ -1,5 +1,5 @@
 id: design_system.foundation
-title: Design system package scaffold
+title: Design system tokens, glass components, severity, navigation and golden baseline
 owns:
   - packages/design_system
 depends_on: []

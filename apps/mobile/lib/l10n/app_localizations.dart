@@ -97,23 +97,107 @@ abstract class AppLocalizations {
   /// **'ReliabilityOS'**
   String get appTitle;
 
-  /// Temporary bootstrap screen heading shown in Phase 0.
+  /// Title shown while the app checks its version policy.
   ///
   /// In en, this message translates to:
-  /// **'Foundation ready'**
-  String get foundationReadyTitle;
+  /// **'Checking for updates'**
+  String get checkingForUpdatesTitle;
 
-  /// Temporary bootstrap screen body shown in Phase 0.
+  /// Body shown while the app checks its version policy.
   ///
   /// In en, this message translates to:
-  /// **'This build contains no product features yet.'**
-  String get foundationReadyBody;
+  /// **'Confirming this version can talk to the server.'**
+  String get checkingForUpdatesBody;
 
-  /// Shows the active build environment on the bootstrap screen.
+  /// Title shown when the version check cannot reach or read the server.
   ///
   /// In en, this message translates to:
-  /// **'Environment: {environment}'**
-  String environmentLabel(String environment);
+  /// **'Could not check for updates'**
+  String get versionCheckFailedTitle;
+
+  /// Body shown when the version check fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get versionCheckFailedBody;
+
+  /// Button label to retry a failed request.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// Title shown when this app version is below the server minimum.
+  ///
+  /// In en, this message translates to:
+  /// **'Update the app'**
+  String get updateRequiredTitle;
+
+  /// Body shown when an app update is required.
+  ///
+  /// In en, this message translates to:
+  /// **'This version can no longer talk to the server. Update to continue.'**
+  String get updateRequiredBody;
+
+  /// Button label opening the app update destination.
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get updateNow;
+
+  /// Secondary button label on the forced-update screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the web console'**
+  String get openWebConsole;
+
+  /// Message shown when an external update or web-console link cannot be opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the link.'**
+  String get couldNotOpenLink;
+
+  /// Honest title used for shell tabs whose feature has not been built.
+  ///
+  /// In en, this message translates to:
+  /// **'Not built yet'**
+  String get screenNotBuiltTitle;
+
+  /// Body text for a placeholder tab in the Stage A shell.
+  ///
+  /// In en, this message translates to:
+  /// **'The {screen} screen will be connected in later slices.'**
+  String screenComingSoon(String screen);
+
+  /// Bottom navigation label for Overview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get navOverview;
+
+  /// Bottom navigation label for Incidents.
+  ///
+  /// In en, this message translates to:
+  /// **'Incidents'**
+  String get navIncidents;
+
+  /// Bottom navigation label for On-call.
+  ///
+  /// In en, this message translates to:
+  /// **'On-call'**
+  String get navOncall;
+
+  /// Bottom navigation label for Services.
+  ///
+  /// In en, this message translates to:
+  /// **'Services'**
+  String get navServices;
+
+  /// Bottom navigation label for Profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get navProfile;
 }
 
 class _AppLocalizationsDelegate

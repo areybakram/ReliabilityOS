@@ -1,14 +1,21 @@
 # api_contracts
 
-Contract package for the ReliabilityOS mobile API.
+Generated Dart client for the ReliabilityOS mobile API.
 
-- `openapi.yaml` is **generated** from the implemented backend DTOs and endpoints. It is the only contract used to generate the mobile client.
-- `fixtures/` will hold contract fixtures used by tests and debug-only fake repositories.
-- Generated Dart client code belongs in `lib/generated/`. Never hand-edit it.
-- The generator choice is recorded before code generation starts.
-- A fixture repository must never be used in a release build.
+- `openapi.yaml` is generated from implemented backend DTOs/endpoints by the server.
+- `lib/` is generated from `openapi.yaml` by OpenAPI Generator 7.29.0 using the `dart-dio` generator. Do not hand-edit it.
+- The generated package uses `dio`, `built_value` and `built_collection`.
+- `test/` contains contract checks and a mocked generated-client request test.
+- Debug-only fake repositories live in the app, not in this package; release builds must use the real client.
 
-The 57-operation planning draft is `docs/api/mobile-openapi-draft.yaml`. Operations move into the generated contract only after the backend endpoint, validation, error shape and tests exist.
+Regenerate from the repository root after the backend contract changes:
+
+```powershell
+pnpm --filter @reliabilityos/server openapi:generate
+pnpm api:dart:generate
+```
+
+The generator is pinned in `openapitools.json`; the package version constraints are in `pubspec.yaml`.
 
 Known gaps and decisions are described in
 [`docs/api/mobile-api-gap-report.md`](../../docs/api/mobile-api-gap-report.md).

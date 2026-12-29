@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "feature": "mobile.system.version_gate",
+  "title": "Version gate, generated client wiring and system state flow",
+  "seal": "e4a27915391afdead2c0ffa028338011662623df378e6e3067761bef76ef6189",
+  "files": {
+    "apps/mobile/lib/features/system/application/check_app_version.dart": "015e6bdd5855268ff3ae45a66cc20f4a216156f48f6de6d6a7a69feb0c8f8a83",
+    "apps/mobile/lib/features/system/application/version_gate_controller.dart": "d248dd383e3157ca8995cf5ae2af17d608fc4f898ab6294bf5342fb19585139d",
+    "apps/mobile/lib/features/system/data/api_version_policy_repository.dart": "52f14460e3465b214ff0ec8e95fac324ee74cf2aefc6ba43fed12ba2fe9884bd",
+    "apps/mobile/lib/features/system/data/package_info_app_build_info.dart": "bfc8561e9124f7d1e70860951e94db1e54dd7ebc88794d00801dd509036703d3",
+    "apps/mobile/lib/features/system/domain/app_build_info.dart": "bad884116b81c8a17d5ee10aa4a93a03dfd67efc35c90af21da212cc79595ba3",
+    "apps/mobile/lib/features/system/domain/app_update_decision.dart": "36321b411a7c9dbd16b1332ad215a7da6314520ad936140bcc2d9363416d7453",
+    "apps/mobile/lib/features/system/domain/version_number.dart": "090882a7eaafea8522eafab0246cb9af479d303e028ac65f280da8f9013401e4",
+    "apps/mobile/lib/features/system/domain/version_policy.dart": "0a514f49b849073db0eb58a3f5edfd4e66caa3a42b52fd925a686974a70f45bf",
+    "apps/mobile/lib/features/system/domain/version_policy_repository.dart": "3ce855c98620e5ee52e13944624459d1d60f5998afb0e0cd8f6e1cc7fddbb3cf",
+    "apps/mobile/lib/features/system/presentation/version_gate_screen.dart": "c16af41a71a56cb5ea8ebb8e220fab8421540eddcf277716b74730dcb224b0bd",
+    "apps/mobile/test/features/system/check_app_version_test.dart": "9a4019a25a1b7fedddcd0c9e8313ffdfb3938e37217d658eea41599b8e8c0192",
+    "apps/mobile/test/features/system/version_number_test.dart": "ac12d8fada459e7f42eca21861c38afd201dc663c55075b4ce5cde69c05a2326"
+  },
+  "contracts": [
+    {
+      "file": "packages/api_contracts/openapi.yaml",
+      "scope": "operations",
+      "operations": {
+        "GET /v1/app/version": "88b7cb656eb035a2de3243f3a74c9c0c3c86c4c4eb30b3160f4eae19432aa5b9"
+      },
+      "fingerprint": "35ec5ab36a7d9afd844397dab7aff78f42a04962e46337eabaef80095b0fabba"
+    }
+  ],
+  "depends_on": [
+    "api.contracts",
+    "design_system.foundation",
+    "repo.foundation"
+  ]
+}

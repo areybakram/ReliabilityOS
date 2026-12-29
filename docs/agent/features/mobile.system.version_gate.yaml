@@ -1,0 +1,15 @@
+id: mobile.system.version_gate
+title: Version gate, generated client wiring and system state flow
+owns:
+  - apps/mobile/lib/features/system
+  - apps/mobile/test/features/system
+contracts:
+  - file: packages/api_contracts/openapi.yaml
+    operations:
+      - GET /v1/app/version
+depends_on:
+  - api.contracts
+  - design_system.foundation
+  - repo.foundation
+tests:
+  - cd apps/mobile && flutter test test/features/system

@@ -4,7 +4,12 @@ Flutter application for Android and iOS. This is a production application, not a
 
 ## Current state
 
-Phase 0 bootstrap only. The app validates runtime configuration and shows a localized placeholder. Product features begin in later phases.
+Stage A foundation is complete:
+
+- Design system, Outfit typography, glass surfaces with solid fallback, severity badges, buttons, state views and floating navigation are wired.
+- The app checks the backend version policy from `GET /v1/app/version` through the generated Dart client before opening the five-tab shell.
+- The shell tabs are honest "Not built yet" placeholders until their vertical slices land.
+- Product features (auth, incidents, on-call, services, reviews, notifications, profile data) are not built yet.
 
 ## Entrypoints
 
@@ -29,16 +34,26 @@ flutter pub get
 flutter gen-l10n
 dart format --output=none --set-exit-if-changed .
 flutter analyze
-flutter test
+flutter test --exclude-tags golden
+flutter test --tags golden
+```
+
+Regenerate the generated Dart API client from the backend contract (from the repository root):
+
+```powershell
+pnpm --filter @reliabilityos/server openapi:generate
+pnpm api:dart:generate
 ```
 
 ## Folders
 
-- `lib/app/` — bootstrap, router and DI composition root.
-- `lib/core/` — cross-cutting configuration, network, storage, session and platform services.
+- `lib/app/` — bootstrap, app root, composition providers and the five-tab shell.
+- `lib/core/` — cross-cutting configuration and future network/storage/session services.
 - `lib/features/<feature>/` — product modules with `domain`, `application`, `data` and `presentation` layers.
+  - `features/system/` — app version policy, update gate and generated client mapping.
 - `lib/l10n/` — ARB source strings and generated localization files.
 - `test/architecture/` — import-boundary checks.
+- `test/golden/` — tagged golden tests (run on Windows to match the committed baseline).
 
 ## Package identifiers
 
@@ -49,6 +64,6 @@ flutter test
 - `compileSdk` is 37 and core-library desugaring is enabled because `flutter_local_notifications` 23.2.0 requires both.
 - `android/gradle.properties` sets `kotlin.incremental=false` because Kotlin 2.4 incremental caches fail on Windows when the Pub cache (`C:`) and this repository (`D:`) are on different drives. Remove it only after verifying the toolchain fix on Windows.
 
-## SQLCipher
+## Local cache
 
-Local cache encryption with SQLCipher is pending approval (open question Q-005) and is not installed yet.
+Drift and secure storage are installed, but SQLCipher cache encryption is pending approval (open question Q-005).

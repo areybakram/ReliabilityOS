@@ -56,6 +56,11 @@ jobs:
           pnpm --filter @reliabilityos/server openapi:generate
           git diff --exit-code -- packages/api_contracts/openapi.yaml
 
+      - name: Check generated Dart client drift
+        run: |
+          pnpm api:dart:generate
+          git diff --exit-code -- packages/api_contracts
+
       - name: Feature seal tool
         working-directory: tools/feature_seal
         run: |
@@ -74,7 +79,7 @@ jobs:
           flutter pub get
           dart format --output=none --set-exit-if-changed .
           flutter analyze
-          flutter test
+          flutter test --exclude-tags golden
 
       - name: API contracts package
         working-directory: packages/api_contracts
@@ -91,4 +96,28 @@ jobs:
           flutter gen-l10n
           dart format --output=none --set-exit-if-changed .
           flutter analyze
-          flutter test
+          flutter test --exclude-tags golden
+
+  mobile-goldens:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.4
+          channel: stable
+          cache: true
+
+      - name: Design system goldens
+        working-directory: packages/design_system
+        run: |
+          flutter pub get
+          flutter test --tags golden
+
+      - name: Mobile goldens
+        working-directory: apps/mobile
+        run: |
+          flutter pub get
+          flutter test --tags golden

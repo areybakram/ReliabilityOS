@@ -122,3 +122,43 @@ Append-only log of reseals. Every entry needs passing tests and a reason.
 - Contracts: 0
 - Reason: Record verified Docker/Testcontainers stage state and test dependencies
 
+## api.contracts — 2026-12-29T10:47:38.577366Z
+
+- Old: `0d98a1d8a9bcee711263d753c44f574594dadddc76b09136e4fd4e3979952e36`
+- New: `5e2f86bd0f446868b584e8ac2e2ade458d8a8a3fb711a5d746f2b60085cdcc29`
+- Files: 30
+- Contracts: 1
+- Reason: Add pinned OpenAPI-generated Dart client package and contract tests
+
+## design_system.foundation — 2026-12-29T10:47:47.791636Z
+
+- Old: `ba6d7b9c78ec023ed60848b6bf9a28728c56a52e3bd9014b6f1fa2a8ab94d801`
+- New: `e8018faf2472c5d01d8414fc65fdf5a6edb8e8102a75fdbfdc6384072d74fb25`
+- Files: 26
+- Contracts: 0
+- Reason: Implement tokens, components, Outfit fonts and golden baseline
+
+## mobile.bootstrap — 2026-12-29T10:47:56.238766Z
+
+- Old: `b220df7e6e12a9e9162e8282db46a15488f6186b412ab31aad9083d1adea15df`
+- New: `de2f002b8f2d68265bfdb0f2ff92a21eb2922700777af34ed06eb853685d84b5`
+- Files: 83
+- Contracts: 1
+- Reason: Wire design system, version gate and five-tab shell with tests and golden
+
+## mobile.system.version_gate — 2026-12-29T10:48:04.439330Z
+
+- Old: none
+- New: `e4a27915391afdead2c0ffa028338011662623df378e6e3067761bef76ef6189`
+- Files: 12
+- Contracts: 1
+- Reason: Add version policy domain, generated client wiring, gate UI and tests
+
+## repo.foundation — 2026-12-29T10:48:12.905230Z
+
+- Old: `c133aa4dba330bb29b0ba54467885a3f9c1ecabac4306bcca308da346d3c4584`
+- New: `9e4c0b2937a4a65d05b3a132b8bf78d1b82c8107bad262bd4cb6dd8b1b71c8e7`
+- Files: 14
+- Contracts: 0
+- Reason: Record Stage A completion, client generator tooling and CI golden/drift checks
+

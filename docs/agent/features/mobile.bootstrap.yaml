@@ -19,6 +19,9 @@ owns:
   - apps/mobile/test/app
   - apps/mobile/test/architecture
   - apps/mobile/test/core/config
+  - apps/mobile/test/flutter_test_config.dart
+  - apps/mobile/test/golden/app_shell_golden_test.dart
+  - apps/mobile/test/golden/goldens/app_shell.png
 contracts:
   - file: packages/api_contracts/openapi.yaml
     operations:
@@ -26,6 +29,7 @@ contracts:
 depends_on:
   - api.contracts
   - design_system.foundation
+  - mobile.system.version_gate
   - repo.foundation
   - server.platform
 tests:

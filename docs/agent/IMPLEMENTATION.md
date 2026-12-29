@@ -2,87 +2,84 @@
 
 > Read this first. It always describes the real current state of the repository, not the target state.
 
-Last updated: 2026-12-29 (session `S-0004`)
+Last updated: 2026-12-29 (session `S-0005`)
 
 ## Plain-English status
 
-- Stage A is **in progress**. The backend platform foundation and email provider are working against real Docker infrastructure. The mobile design system and shell have not started yet.
-- Docker Desktop/WSL2 are running. PostgreSQL 17 and Redis 7 are up locally, the migrator/app role bootstrap script ran successfully, the first Drizzle migration is applied, and the API returns `200` from `/health/ready` with both dependencies up.
-- Testcontainers integration tests now verify migrations, table ownership, runtime-role restrictions, outbox DML, repeated migration runs and HTTP readiness against disposable real PostgreSQL/Redis containers.
-- Transactional email is enabled through Resend behind an `EmailSender` port with environment-only credentials. A live send was accepted by Resend; delivery is not claimed without provider proof.
-- The official API contract contains one operation: `GET /v1/app/version`. The 57-operation planning draft is at `docs/api/mobile-openapi-draft.yaml`.
-- The mobile app is still the localized Phase 0 bootstrap. No product screen exists.
-- Paging scope is push notifications only. Transactional email via Resend is enabled. WhatsApp, SMS, voice and Slack remain deferred in `docs/backend/FUTURE_PROVIDERS.md`.
-- There are six sealed features.
+- **Stage A is complete.** The backend has a verified real infrastructure foundation, and the mobile app now has its design system, five-tab shell, generated API client and live version gate.
+- Backend: Docker PostgreSQL/Redis healthy, roles and migration verified, Testcontainers tests passing, Resend email provider verified by provider acceptance, OpenAPI generated from implemented DTOs (`GET /v1/app/version`).
+- Mobile: Outfit font/tokens, green-only design system, glass surfaces with solid fallback, severity badges, buttons, state views, floating navigation, lazy five-tab shell, generated Dart client and version/update gate are implemented. Tabs are honest "Not built yet" placeholders until their slices land.
+- The generated Dart client is produced by OpenAPI Generator 7.29.0 (`dart-dio`) and is in sync with the contract. A live smoke call from both the generated client and the mobile data repository returned the backend version policy.
+- Android debug APK builds successfully. No emulator/physical device UI run was performed.
+- Stage B (identity/tenancy backend + sign-in/MFA/invitation/organisation mobile flows) has **not** started. Do not start until explicitly assigned.
+- Push is the only paging channel; transactional email via Resend is enabled. WhatsApp, SMS, voice and Slack remain deferred in `docs/backend/FUTURE_PROVIDERS.md`.
+- Seven feature seals exist after this change.
 
-## Stage A state
+## Stage A exit state
 
-| Area | Real state |
+| Area | State |
 | --- | --- |
-| Backend workspace | Root `package.json`, pnpm workspace, `.node-version`, `.npmrc`, `tsconfig.base.json`, `pnpm-lock.yaml`. Node 24.13.0, pnpm 10.34.10. |
-| Runtime | `apps/server` uses NestJS 12 + Fastify. Only `src/main.api.ts` exists so far; ingest/worker/scheduler/relay arrive with their modules. |
-| Config | Zod-validated environment; dev defaults and production fail-fast. Production requires `RESEND_API_KEY` and `EMAIL_FROM`. |
-| Docker infra | `infra/docker/compose.yaml` services are running: PostgreSQL 17 and Redis 7, both healthy. First-run role script created `reliabilityos_migrator` and non-privileged `reliabilityos_app`. |
-| Database | First Drizzle migration applied to local Compose PostgreSQL. `outbox_messages` and `inbox_messages` are owned by the migrator; runtime role has DML but cannot create tables, create roles, bypass RLS or read the `drizzle` migration schema. |
-| Health | `/health/live` is dependency-free; `/health/ready` returned 200 with `database: up`, `redis: up` via the real API process and via Testcontainers HTTP test. |
-| API surface | `GET /v1/app/version`; request IDs, server-time headers, unknown-field rejection, standard error shape and Pino logs. |
-| Email | Resend provider behind `EMAIL_SENDER`; env-only key; tests with fake clients; live CLI test accepted by Resend. |
-| OpenAPI | Generated from implemented backend DTOs into `packages/api_contracts/openapi.yaml` (OpenAPI 3.0.3). CI will fail on drift. Planning draft remains separate. |
-| Mobile | Phase 0 bootstrap unchanged. Design tokens, components, shell, generated Dart client and version gate are next. |
-| Provider scope | Push paging + transactional email (Resend). WhatsApp/SMS/voice/Slack deferred; no provider code added. |
+| Backend platform | Verified: PostgreSQL 17/Redis 7 Compose, role init, first migration, lazy clients, HTTP validation/errors/request IDs/server time, health live/ready, app-version endpoint, Drizzle outbox/inbox base, Pino logging, Resend provider. |
+| Backend tests | 24 tests across 5 files: 19 unit/HTTP + 5 Testcontainers integration (migration, table ownership, runtime-role restrictions, outbox DML, HTTP readiness). |
+| OpenAPI | Official contract generated to `packages/api_contracts/openapi.yaml` (OpenAPI 3.0.3), one operation, internal refs resolve, drift check passes. |
+| Generated Dart client | OpenAPI Generator 7.29.0 (`dart-dio`, built_value) pinned in `openapitools.json`; generated package in `packages/api_contracts/lib`; generation is deterministic; `dart analyze`/2 tests pass. |
+| Design system | Tokens, Outfit Light/Regular/Medium/SemiBold, 3-glow background, glass/solid surface, severity badges (text + bars + fill), buttons, brand mark, state views, floating nav bar. 5 widget tests + 1 tagged golden. |
+| Mobile app | `ProviderScope` composition, `VersionGateScreen` (loading/error/retry/update-required/allowed), `AppShell` with lazy five tabs, localized strings. 24 tests + 1 tagged golden. |
+| Version gate evidence | Unit tests for version/build logic; HTTP widget tests using fake repository; generated-client fake adapter test; live local backend smoke through generated client and through app `ApiVersionPolicyRepository` returned `minimum=0.1.0 build=1`. |
+| Android compile | `flutter build apk --debug -t lib/main_dev.dart` passed (debug artifact at `apps/mobile/build/app/outputs/flutter-apk/app-debug.apk`, ignored). |
+| CI | Updated for generated Dart client drift and a separate `windows-latest` golden job; normal Linux jobs exclude golden-tag tests. Not executed on GitHub. |
 
-## Checks actually run locally
+## Checks actually run
 
 | Check | Actual result |
 | --- | --- |
 | `pnpm install --frozen-lockfile` | Pass |
-| `pnpm --filter @reliabilityos/server format:check` | Pass |
-| `pnpm --filter @reliabilityos/server typecheck` | Pass |
-| `pnpm --filter @reliabilityos/server lint` | Pass |
-| `pnpm --filter @reliabilityos/server test` | 24 tests passed across 5 files (19 unit/HTTP + 5 Testcontainers integration) |
-| `pnpm --filter @reliabilityos/server test:integration` | 5 tests passed (PostgreSQL 17 + Redis 7 Testcontainers) |
-| `pnpm --filter @reliabilityos/server build` | Pass |
-| Live API against Compose | `/health/ready` 200, `/v1/app/version` 200; local Windows startup ~20 s to listen |
-| Live migration | `pnpm --filter @reliabilityos/server db:migrate` applied one migration |
-| OpenAPI generation | No drift; one path, three schemas, internal refs resolve |
-| API contracts package | 2 tests passed |
-| Mobile | 11 tests passed; format/analysis pass |
-| Design system | 1 test passed; format/analysis pass |
-| Seal tool | 6 tests passed |
+| Backend format/typecheck/lint/build | Pass |
+| Backend tests | 24 passed across 5 files |
+| OpenAPI regeneration | No drift; live `/v1/app/version` smoke passed |
+| Generated Dart client generation | Deterministic (file-tree hash unchanged on second run) |
+| `packages/api_contracts` format/analyze/test | Pass; 2 tests |
+| `packages/design_system` format/analyze | Pass |
+| Design system non-golden tests | 5 passed |
+| Design system golden (`--tags golden`) | 1 passed; baseline inspected |
+| Mobile format/analyze | Pass; no issues |
+| Mobile non-golden tests | 24 passed |
+| Mobile golden (`--tags golden`) | 1 passed; baseline inspected |
+| Android debug build | Pass |
+| Seal tool | 6 tests; 7 features sealed (after reseal), no drift |
 | Source export | `py tools/sync_spec.py --check` passes |
+| Live generated-client smoke | Generated `AppApi` called local backend: `minimum=0.1.0 build=1` |
+| Live app-repository smoke | Mobile `ApiVersionPolicyRepository` called local backend and mapped policy/update/web URLs |
+| GitHub Actions run | Not executed remotely |
 
-Note: `pnpm test` now runs Testcontainers and therefore requires a running Docker Engine. `test:unit` skips integration; `test:integration` runs only the Testcontainers spec.
+## Dependencies and decisions added in Stage A
 
-## Email provider details
+- Design system: `material_ui 1.14.x`; bundled Outfit static weights `300/400/500/600` from the OFL variable font via `fontTools`; `assets/fonts/OFL.txt` included.
+- Mobile: `package_info_plus 10.2.2` for installed version/build, `url_launcher 6.3.3` for update/web-console links, `material_ui` aligned to `^1.14.0`, generated `api_contracts` dependency now pulls `dio`, `built_value`, `built_collection 5.x`, `one_of`/`one_of_serializer`.
+- Dart codegen: root dev dependency `@openapitools/openapi-generator-cli 2.45.0`, generator `7.29.0` in `openapitools.json`, `build_runner 2.16.2+1` (pinned below 2.17 because `built_value_generator 8.13.0` requires `build <5`), `built_value_generator 8.13.0`.
+- ADR-0009 records the Dart client generator choice. D-014/D-015 record the client and version-gate dependencies.
+- Riverpod automatic retry is disabled on the version gate so failures show a manual Retry action instead of repeated background requests.
+- Golden tests are tagged `golden`; Linux CI excludes them and a Windows CI job runs them to match the committed Windows rendering.
+- Runtime versions use `package_info_plus`; Stage A shows no incident data. `AppLocalizations` carries all user-facing shell/gate strings.
 
-- Adapter: `apps/server/src/platform/email/resend-email.sender.ts`; port/token in `email.ts`; DI module `email.module.ts`.
-- Local `.env` is git-ignored and contains the current test key; `.env.example` has an empty placeholder.
-- The key shared in chat should be rotated in Resend and replaced in the ignored local `.env`/deployment secret. No key is in tracked files, docs or session records.
-- `onboarding@resend.dev` is local/testing only. Production needs a verified custom domain.
-- The provider is not yet called from identity/notification flows; that wiring must use the transactional outbox/worker outside database transactions.
-- Resend acceptance is not delivery proof; webhooks/callbacks are still future work.
+## Not built yet / next
 
-## Not built yet
+- Stage B: registration, login, MFA TOTP/recovery codes, forgot/reset password, invitations, phone verification, refresh rotation, sessions, organisations, memberships, roles/permissions, audit, and corresponding mobile auth/org screens.
+- Email flows through transactional outbox/worker (provider exists, no use case calls it yet); delivery webhooks/templates/verified production sender domain.
+- Ingest/worker/scheduler/relay runtime processes, BullMQ queues, integration credentials/adapters.
+- Catalog, alerts, incidents, on-call, notifications, reviews, reporting and audit modules.
+- Charts/chart primitives (server aggregate slices).
+- Real push/Firebase/APNs behavior and device verification.
+- CI execution on GitHub, signed release builds, store assets.
+- Rotate the Resend API key shared in chat and update the ignored `apps/server/.env`/secret store.
 
-- Mobile design foundation: tokens, Outfit font, glass + solid fallback, severity, shared state views, five-tab shell, generated Dart client and version gate.
-- Ingest/worker/scheduler/relay runtimes, outbox relay, BullMQ queues and cache/rate-limit layers beyond the lazy Redis client.
-- Identity, tenancy, catalog, integrations, alerts, incidents, on-call, notifications, reviews, reporting and audit modules.
-- Real push/Firebase/APNs behavior; actual email flows through outbox; delivery webhooks.
-- Signed release builds, CI execution on GitHub and device verification.
+## Open questions
 
-## Open product questions
-
-- Q-001 resolved (backend is built here).
-- Q-002 Insights/Reviews first-release scope.
-- Q-003 recovery codes, override approval, page heatmap/on-call hours, re-page toggle.
-- Q-004 final brand/app IDs, Firebase and APNs credentials; rotate Resend key.
-- Q-005 SQLCipher local cache encryption.
-- Q-006 visible solid-mode switch.
-- Q-007 web console URLs.
+Q-001 resolved. Q-002 Insights/Reviews first-release scope; Q-003 design additions (recovery codes, override approval, page/on-call charts/page heatmap, re-page toggle); Q-004 final brand/app IDs + Firebase/APNs credentials; Q-005 SQLCipher; Q-006 visible solid-mode switch; Q-007 web console URLs.
 
 ## Next session starts with
 
-1. Build the mobile Stage A design foundation and five-tab shell against the reference design.
-2. Pin and test a Dart OpenAPI generator; generate the Dart client from `packages/api_contracts/openapi.yaml`; connect the real version policy gate.
-3. Add golden/accessibility tests for the design foundation and update the mobile bootstrap feature seal.
-4. Then begin Stage B identity/tenancy backend + auth mobile screens, using the Resend provider through the outbox for invitation/password-reset email.
+1. Get explicit assignment to start Stage B.
+2. Add identity/tenancy domain, schema, migrations, RLS and use cases; then auth endpoint contract and generated client refresh.
+3. Build mobile auth feature against real endpoints: sign-in, second-step code, forgot password, invitation, authenticator setup, phone/notification setup, organisation switch and session/access gates.
+4. Use Resend through the outbox for invitation/password-reset email; no provider call inside a DB transaction.

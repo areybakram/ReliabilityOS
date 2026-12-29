@@ -2,6 +2,7 @@ id: api.contracts
 title: Mobile OpenAPI contract draft
 owns:
   - packages/api_contracts
+  - openapitools.json
   - docs/api/mobile-api-gap-report.md
 contracts:
   - file: packages/api_contracts/openapi.yaml

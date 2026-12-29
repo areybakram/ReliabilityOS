@@ -15,6 +15,10 @@
     "server:lint": "pnpm --filter @reliabilityos/server lint",
     "server:test": "pnpm --filter @reliabilityos/server test",
     "server:typecheck": "pnpm --filter @reliabilityos/server typecheck",
-    "server:openapi": "pnpm --filter @reliabilityos/server openapi:generate"
+    "server:openapi": "pnpm --filter @reliabilityos/server openapi:generate",
+    "api:dart:generate": "openapi-generator-cli generate -g dart-dio -i packages/api_contracts/openapi.yaml -o packages/api_contracts --additional-properties \"pubName=api_contracts,pubVersion=0.1.0\" --skip-validate-spec --global-property \"apiTests=false,modelTests=false,apiDocs=false,modelDocs=false\" && cd packages/api_contracts && dart pub get && dart run build_runner build && dart format ."
+  },
+  "devDependencies": {
+    "@openapitools/openapi-generator-cli": "2.45.0"
   }
 }

@@ -1,7 +1,17 @@
-library;
+//
+// AUTO-GENERATED FILE, DO NOT MODIFY!
+//
 
-/// Public version segment of the mobile API contract.
-const String apiContractVersion = 'v1';
+export 'package:api_contracts/src/api.dart';
+export 'package:api_contracts/src/auth/api_key_auth.dart';
+export 'package:api_contracts/src/auth/basic_auth.dart';
+export 'package:api_contracts/src/auth/bearer_auth.dart';
+export 'package:api_contracts/src/auth/oauth.dart';
+export 'package:api_contracts/src/serializers.dart';
+export 'package:api_contracts/src/model/date.dart';
 
-/// Revision of the draft contract before a generated client is introduced.
-const String apiContractDraftRevision = '0.1.0-draft';
+export 'package:api_contracts/src/api/app_api.dart';
+
+export 'package:api_contracts/src/model/app_version_policy.dart';
+export 'package:api_contracts/src/model/error_response.dart';
+export 'package:api_contracts/src/model/platform.dart';

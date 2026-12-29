@@ -33,12 +33,12 @@ docs/backend/           Deferred provider backlog and backend notes
 
 ## Current status
 
-Phase 0 (guardrails and repository foundation) is complete. Stage A (backend platform foundation and mobile design foundation) is in progress:
+Phase 0 (guardrails and repository foundation) and Stage A (backend platform foundation + mobile design foundation) are complete:
 
-- Backend scaffold exists with Node/pnpm workspace, NestJS/Fastify, validated config, PostgreSQL/Redis wiring, health endpoints, version policy endpoint, Drizzle platform tables and generated OpenAPI.
-- The mobile app is still the localized Phase 0 bootstrap; the design system and shell are next.
-- Docker Desktop and WSL2 are running. PostgreSQL/Redis Compose services, the role init script and the first Drizzle migration are verified; Testcontainers integration tests pass (migration, runtime-role limits and HTTP readiness).
-- Push notifications are the only paging channel. Transactional email is enabled server-side through Resend via environment-only secrets (ADR-0008). WhatsApp, SMS, voice and Slack remain deferred in [`docs/backend/FUTURE_PROVIDERS.md`](docs/backend/FUTURE_PROVIDERS.md).
+- Backend: NestJS/Fastify API, validated config, PostgreSQL/Redis via Docker, migration and role verification, Testcontainers tests, Resend transactional email provider and generated OpenAPI contract (`GET /v1/app/version` currently implemented).
+- Mobile: design system (Outfit, glass/solid fallback, severity badges, navigation, state views), five-tab shell, generated Dart API client, and the real version/update gate.
+- Next: Stage B identity/tenancy backend plus mobile sign-in, MFA, invitation and organisation flows.
+- Push notifications remain the only paging channel; transactional email via Resend is enabled; WhatsApp, SMS, voice and Slack stay deferred in [`docs/backend/FUTURE_PROVIDERS.md`](docs/backend/FUTURE_PROVIDERS.md).
 
 See `docs/agent/IMPLEMENTATION.md` and the latest file in `docs/agent/sessions/`.
 
@@ -62,13 +62,16 @@ pnpm --filter @reliabilityos/server test:unit
 pnpm --filter @reliabilityos/server test:integration
 pnpm --filter @reliabilityos/server build
 pnpm --filter @reliabilityos/server openapi:generate
+pnpm api:dart:generate
 pnpm --filter @reliabilityos/server email:test -- --to <address>
 
 # Mobile
 Set-Location apps\mobile
 flutter pub get
+flutter gen-l10n
 flutter analyze
-flutter test
+flutter test --exclude-tags golden
+flutter test --tags golden
 flutter run -t lib\main_dev.dart
 Set-Location ..\..
 
