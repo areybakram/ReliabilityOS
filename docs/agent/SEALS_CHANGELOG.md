@@ -106,3 +106,19 @@ Append-only log of reseals. Every entry needs passing tests and a reason.
 - Contracts: 0
 - Reason: Record Resend email decision, docs and dependency lock
 
+## server.platform — 2026-12-29T07:57:05.645567Z
+
+- Old: `780ddef0c191a501ad5a38f52f12c9712d2890f7251dd979ecf8be88a3247cd4`
+- New: `5d7c435857f61704112b56329a8e581f8738779c006b376039daab734b8d032f`
+- Files: 55
+- Contracts: 1
+- Reason: Add Testcontainers PostgreSQL/Redis integration coverage for migration and runtime role verification
+
+## repo.foundation — 2026-12-29T07:57:22.179687Z
+
+- Old: `1f111560c6d3cc8e62c89410d92c6302b212d8a63d1b94a5fab8d8394a7d7f3c`
+- New: `c133aa4dba330bb29b0ba54467885a3f9c1ecabac4306bcca308da346d3c4584`
+- Files: 14
+- Contracts: 0
+- Reason: Record verified Docker/Testcontainers stage state and test dependencies
+

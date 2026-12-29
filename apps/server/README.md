@@ -15,12 +15,12 @@ Stage A backend platform foundation:
 - Drizzle schema for the platform outbox and inbox tables, with the first generated SQL migration.
 - OpenAPI generated from implemented DTOs into `packages/api_contracts/openapi.yaml`.
 - Transactional email provider through Resend behind an `EmailSender` port, with environment-only credentials and a CLI test command.
-- Vitest unit and Fastify integration-style tests. Testcontainers database/Redis integration tests start with the identity slice.
+- Vitest unit and Fastify HTTP tests, plus Testcontainers integration tests using real PostgreSQL and Redis for migrations, runtime role restrictions and HTTP readiness.
 
 ## Prerequisites
 
 - Node 24.13.0 and pnpm 10.34.10 (versions are pinned at the repo root).
-- Docker Desktop with WSL2 for PostgreSQL and Redis. Docker is installed on the current machine and needs the pending Windows reboot before the engine can start.
+- Docker Desktop with WSL2 for PostgreSQL and Redis. The current Windows machine has Docker Engine running and the Compose services verified.
 
 ## Local setup
 
@@ -61,10 +61,14 @@ The init role script runs only when the PostgreSQL volume is first created. Deve
 pnpm --filter @reliabilityos/server typecheck
 pnpm --filter @reliabilityos/server lint
 pnpm --filter @reliabilityos/server test
+pnpm --filter @reliabilityos/server test:unit
+pnpm --filter @reliabilityos/server test:integration
 pnpm --filter @reliabilityos/server build
 pnpm --filter @reliabilityos/server openapi:generate
 pnpm --filter @reliabilityos/server db:generate
 ```
+
+`test` runs unit/HTTP tests and Testcontainers integration tests together, so Docker must be running. `test:unit` is the fast subset; `test:integration` starts disposable PostgreSQL 17 and Redis 7 containers, runs the real role init script and migrations, and checks `/health/ready` through the HTTP application.
 
 Generated OpenAPI is written to `../../packages/api_contracts/openapi.yaml`. Never edit it by hand. The planning backlog is `docs/api/mobile-openapi-draft.yaml`.
 

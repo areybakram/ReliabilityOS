@@ -30,7 +30,7 @@ If the specification, design and code disagree, stop and record the conflict. Do
 
 Phase 0 (repository guardrails, API contract draft and scaffold) is complete. The project is now in Stage A: backend platform foundation and mobile design foundation, built side by side. The backend and mobile app are developed together in vertical slices; a screen is not complete against fixtures alone.
 
-Docker Desktop and WSL2 are installed on the current Windows machine but require a reboot before PostgreSQL/Redis containers and backend integration tests can run. Authentication work starts after the Stage A exit criteria are met and the active session explicitly assigns it.
+Docker Desktop and WSL2 are running on the current Windows machine; PostgreSQL/Redis Compose services, migrations and Testcontainers integration tests are verified. Authentication work starts after the Stage A exit criteria are met and the active session explicitly assigns it.
 
 The mobile app is a production application, not a demo. The backend is the source of truth for authentication, permissions, incident transitions, schedules, escalation, aggregates and reports. The mobile app must never duplicate those rules as authority.
 

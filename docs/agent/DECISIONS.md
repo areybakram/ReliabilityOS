@@ -17,7 +17,7 @@ Accepted decisions that affect implementation. Detailed records live in `docs/ad
 | D-009 | Backend and mobile are built side by side in this repository using vertical slices. Backend lives in `apps/server` as a modular NestJS/Fastify monolith with pnpm; PostgreSQL is authority, Redis is transport/cache only. | ADR-0005 |
 | D-010 | The executable OpenAPI file is generated from implemented backend DTOs and checked in. The 57-operation draft is a planning backlog. CI detects contract drift and generated clients come from the committed file. | ADR-0006 |
 | D-011 | Push notifications are the only paging channel. Transactional email is enabled through Resend; WhatsApp, SMS, voice and Slack remain deferred in `docs/backend/FUTURE_PROVIDERS.md`. | ADR-0007, ADR-0008 |
-| D-012 | Local backend development uses PostgreSQL and Redis from Docker Compose. Docker Desktop with WSL2 is installed; a machine reboot is required before containers can run. | ADR-0005 |
+| D-012 | Local backend development uses PostgreSQL and Redis from Docker Compose. Docker Desktop/WSL2 are running; Compose role bootstrap, migrations and Testcontainers integration tests are verified. | ADR-0005 |
 | D-013 | Email uses the Resend SDK behind the `EmailSender` port. `RESEND_API_KEY` and `EMAIL_FROM` are environment-only secrets; `onboarding@resend.dev` is for local/testing only; provider acceptance is not delivery proof. | ADR-0008 |
 
 ## How to add a decision

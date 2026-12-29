@@ -37,7 +37,7 @@ Phase 0 (guardrails and repository foundation) is complete. Stage A (backend pla
 
 - Backend scaffold exists with Node/pnpm workspace, NestJS/Fastify, validated config, PostgreSQL/Redis wiring, health endpoints, version policy endpoint, Drizzle platform tables and generated OpenAPI.
 - The mobile app is still the localized Phase 0 bootstrap; the design system and shell are next.
-- Docker Desktop and WSL2 were installed on the current Windows machine and need a reboot before PostgreSQL/Redis containers and Testcontainers integration tests can run.
+- Docker Desktop and WSL2 are running. PostgreSQL/Redis Compose services, the role init script and the first Drizzle migration are verified; Testcontainers integration tests pass (migration, runtime-role limits and HTTP readiness).
 - Push notifications are the only paging channel. Transactional email is enabled server-side through Resend via environment-only secrets (ADR-0008). WhatsApp, SMS, voice and Slack remain deferred in [`docs/backend/FUTURE_PROVIDERS.md`](docs/backend/FUTURE_PROVIDERS.md).
 
 See `docs/agent/IMPLEMENTATION.md` and the latest file in `docs/agent/sessions/`.
@@ -58,6 +58,8 @@ pnpm --filter @reliabilityos/server dev
 pnpm --filter @reliabilityos/server typecheck
 pnpm --filter @reliabilityos/server lint
 pnpm --filter @reliabilityos/server test
+pnpm --filter @reliabilityos/server test:unit
+pnpm --filter @reliabilityos/server test:integration
 pnpm --filter @reliabilityos/server build
 pnpm --filter @reliabilityos/server openapi:generate
 pnpm --filter @reliabilityos/server email:test -- --to <address>
