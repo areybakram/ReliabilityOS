@@ -1,0 +1,94 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.4
+          channel: stable
+          cache: true
+
+      - name: Check source export and source hashes
+        run: python3 tools/sync_spec.py --check
+
+      - name: Install backend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Backend format
+        run: pnpm --filter @reliabilityos/server format:check
+
+      - name: Backend typecheck
+        run: pnpm --filter @reliabilityos/server typecheck
+
+      - name: Backend lint
+        run: pnpm --filter @reliabilityos/server lint
+
+      - name: Backend tests
+        run: pnpm --filter @reliabilityos/server test
+
+      - name: Backend build
+        run: pnpm --filter @reliabilityos/server build
+
+      - name: Check generated OpenAPI drift
+        run: |
+          pnpm --filter @reliabilityos/server openapi:generate
+          git diff --exit-code -- packages/api_contracts/openapi.yaml
+
+      - name: Feature seal tool
+        working-directory: tools/feature_seal
+        run: |
+          dart pub get
+          dart format --output=none --set-exit-if-changed .
+          dart analyze
+          dart test
+
+      - name: Verify sealed features
+        working-directory: tools/feature_seal
+        run: dart run bin/feature_seal.dart check --root ../..
+
+      - name: Design system package
+        working-directory: packages/design_system
+        run: |
+          flutter pub get
+          dart format --output=none --set-exit-if-changed .
+          flutter analyze
+          flutter test
+
+      - name: API contracts package
+        working-directory: packages/api_contracts
+        run: |
+          dart pub get
+          dart format --output=none --set-exit-if-changed .
+          dart analyze
+          dart test
+
+      - name: Mobile app
+        working-directory: apps/mobile
+        run: |
+          flutter pub get
+          flutter gen-l10n
+          dart format --output=none --set-exit-if-changed .
+          flutter analyze
+          flutter test

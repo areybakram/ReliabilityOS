@@ -1,0 +1,2362 @@
+# PLANNING DRAFT ONLY. This is not the executable contract.
+# The official contract is generated from implemented backend DTOs at:
+#   packages/api_contracts/openapi.yaml
+# Implement operations slice by slice and move them into the generated contract.
+openapi: 3.1.0
+info:
+  title: ReliabilityOS Mobile API
+  version: 0.1.0-draft
+  description: |
+    DRAFT mobile-facing contract for review. No backend implements this yet.
+
+    Conventions:
+    - All timestamps are RFC 3339 UTC instants. Schedules, time-zone boundaries and chart aggregates are resolved by the server.
+    - Protected operations use a short-lived bearer access token. Refresh tokens rotate.
+    - Organisation-scoped operations include `orgId` in the path. Server authorization is authoritative.
+    - Every response carries `X-Server-Time` and `X-Request-Id`. Responses that drive countdowns also include `serverNow` in the body.
+    - Action requests require `Idempotency-Key`. Versioned mutations require `If-Match` with the current integer version. A stale version returns 409 with code `version_conflict` and the current record in `details.current`.
+    - Errors use `ErrorResponse`: `{code, message, details, requestId}`. Standard statuses: 400 validation, 401 unauthenticated, 403 forbidden or access removed, 404 not found, 409 conflict, 426 update required, 429 rate limited, 500 unexpected.
+    - Lists use opaque cursor pagination. Requests with unknown fields are rejected.
+    - The API sends stable codes and data, not display sentences, except user-authored content. UI copy is localised by the client.
+  license:
+    name: Proprietary
+servers:
+  - url: https://api.dev.reliabilityos.invalid
+    description: Placeholder. Replace after API review.
+security:
+  - bearerAuth: []
+tags:
+  - name: App
+  - name: Auth
+  - name: Me
+  - name: Notifications
+  - name: Overview
+  - name: Incidents
+  - name: Services
+  - name: On-call
+  - name: Reviews
+paths:
+  /v1/app/version:
+    get:
+      tags: [App]
+      operationId: getAppVersionPolicy
+      summary: Minimum supported app version and web destinations
+      security: []
+      parameters:
+        - {name: platform, in: query, required: true, schema: {$ref: '#/components/schemas/Platform'}}
+        - {name: version, in: query, required: true, schema: {type: string, pattern: '^[0-9]+\.[0-9]+\.[0-9]+([+-][A-Za-z0-9.-]+)?$'}}
+        - {name: build, in: query, required: false, schema: {type: integer, minimum: 1}}
+      responses:
+        '200': {$ref: '#/components/responses/AppVersionPolicy'}
+        '400': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+  /v1/auth/login:
+    post:
+      tags: [Auth]
+      operationId: login
+      summary: Start sign-in with email and password
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LoginRequest'}
+      responses:
+        '200':
+          description: Authenticated session or second-step challenge
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/LoginResult'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+  /v1/auth/mfa/verify:
+    post:
+      tags: [Auth]
+      operationId: verifyMfaChallenge
+      summary: Complete a sign-in challenge with a TOTP code
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MfaVerifyRequest'}
+      responses:
+        '200':
+          description: Authenticated session
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AuthSession'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+  /v1/auth/mfa/recovery:
+    post:
+      tags: [Auth]
+      operationId: completeMfaWithRecoveryCode
+      summary: Complete a sign-in challenge with a recovery code
+      description: Pending confirmation of the recovery-code design addition (Q-003).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MfaRecoveryRequest'}
+      responses:
+        '200':
+          description: Authenticated session
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AuthSession'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+  /v1/auth/refresh:
+    post:
+      tags: [Auth]
+      operationId: refreshSession
+      summary: Rotate a refresh token and obtain a new token pair
+      description: Concurrent refreshes inside the server grace window may both succeed.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RefreshRequest'}
+      responses:
+        '200':
+          description: New token pair
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TokenPair'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+  /v1/auth/logout:
+    post:
+      tags: [Auth]
+      operationId: logout
+      summary: Revoke the current session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LogoutRequest'}
+      responses:
+        '204': {description: Session revoked}
+        '401': {$ref: '#/components/responses/Error'}
+  /v1/auth/password/forgot:
+    post:
+      tags: [Auth]
+      operationId: requestPasswordReset
+      summary: Request a password reset without revealing whether the account exists
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ForgotPasswordRequest'}
+      responses:
+        '202': {description: Request accepted; same response for unknown addresses}
+        '400': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+  /v1/auth/password/reset:
+    post:
+      tags: [Auth]
+      operationId: resetPassword
+      summary: Set a new password with a reset token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ResetPasswordRequest'}
+      responses:
+        '204': {description: Password changed and existing sessions revoked}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+  /v1/auth/invitations/{token}:
+    get:
+      tags: [Auth]
+      operationId: getInvitationPreview
+      summary: Preview an invitation from an email link
+      security: []
+      parameters:
+        - {$ref: '#/components/parameters/InvitationToken'}
+      responses:
+        '200':
+          description: Invitation details
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/InvitationPreview'}
+        '404': {$ref: '#/components/responses/Error'}
+  /v1/auth/invitations/{token}/accept:
+    post:
+      tags: [Auth]
+      operationId: acceptInvitation
+      summary: Accept an invitation and create or link the account
+      security: []
+      parameters:
+        - {$ref: '#/components/parameters/InvitationToken'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AcceptInvitationRequest'}
+      responses:
+        '200':
+          description: Authenticated session for the invited member
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AuthSession'}
+        '400': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /v1/auth/mfa/totp/setup:
+    post:
+      tags: [Auth]
+      operationId: startTotpEnrollment
+      summary: Create a pending authenticator-app enrollment
+      responses:
+        '200':
+          description: Enrollment material, shown once
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TotpSetup'}
+        '401': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+  /v1/auth/mfa/totp/enable:
+    post:
+      tags: [Auth]
+      operationId: enableTotp
+      summary: Confirm TOTP enrollment and return one-time recovery codes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TotpEnableRequest'}
+      responses:
+        '200':
+          description: TOTP enabled and recovery codes generated
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MfaEnableResponse'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+  /v1/auth/mfa/recovery-codes/regenerate:
+    post:
+      tags: [Auth]
+      operationId: regenerateRecoveryCodes
+      summary: Replace all recovery codes
+      description: Pending confirmation of the recovery-code design addition (Q-003).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RegenerateRecoveryCodesRequest'}
+      responses:
+        '200':
+          description: New one-time recovery codes
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RecoveryCodeSet'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+  /v1/auth/phone/start:
+    post:
+      tags: [Auth]
+      operationId: startPhoneVerification
+      summary: Send a one-time code to a phone number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PhoneStartRequest'}
+      responses:
+        '202':
+          description: Verification challenge created
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PhoneChallenge'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+  /v1/auth/phone/verify:
+    post:
+      tags: [Auth]
+      operationId: verifyPhone
+      summary: Verify a phone number with a one-time code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PhoneVerifyRequest'}
+      responses:
+        '200':
+          description: Phone verified
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PhoneVerification'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+  /v1/me:
+    get:
+      tags: [Me]
+      operationId: getMe
+      summary: Current user and organisation memberships
+      responses:
+        '200':
+          description: Current profile
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MeResponse'}
+        '401': {$ref: '#/components/responses/Error'}
+  /v1/me/sessions:
+    get:
+      tags: [Me]
+      operationId: listMySessions
+      summary: List active sessions for the current user
+      responses:
+        '200':
+          description: Sessions, current session marked
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/SessionList'}
+        '401': {$ref: '#/components/responses/Error'}
+  /v1/me/sessions/revoke-others:
+    post:
+      tags: [Me]
+      operationId: revokeOtherSessions
+      summary: Sign out every session except the current one
+      responses:
+        '200':
+          description: Sessions revoked
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RevokeOthersResponse'}
+        '401': {$ref: '#/components/responses/Error'}
+  /v1/me/sessions/{sessionId}:
+    delete:
+      tags: [Me]
+      operationId: revokeMySession
+      summary: Revoke one session
+      parameters:
+        - {$ref: '#/components/parameters/SessionId'}
+      responses:
+        '204': {description: Session revoked}
+        '401': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /v1/me/devices:
+    post:
+      tags: [Me]
+      operationId: registerPushDevice
+      summary: Register or refresh this installation's push token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RegisterDeviceRequest'}
+      responses:
+        '200':
+          description: Device registered
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/PushDevice'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+  /v1/me/devices/{deviceId}:
+    delete:
+      tags: [Me]
+      operationId: removePushDevice
+      summary: Remove this installation so it can no longer be paged
+      parameters:
+        - {$ref: '#/components/parameters/DeviceId'}
+      responses:
+        '204': {description: Device removed and push token invalidated}
+        '401': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /v1/me/notifications/health:
+    get:
+      tags: [Notifications]
+      operationId: getNotificationHealth
+      summary: Channel readiness and recent provider outcomes
+      description: Device-local checks such as battery optimisation are combined by the app with this server response.
+      responses:
+        '200':
+          description: Notification health
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/NotificationHealth'}
+        '401': {$ref: '#/components/responses/Error'}
+  /v1/me/notifications/test:
+    post:
+      tags: [Notifications]
+      operationId: createTestPage
+      summary: Send a test page to the current user without paging anyone else
+      parameters:
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TestPageRunRequest'}
+      responses:
+        '202':
+          description: Test page accepted for asynchronous delivery
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TestPageRun'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '429': {$ref: '#/components/responses/Error'}
+  /v1/me/notifications/test/{testId}:
+    get:
+      tags: [Notifications]
+      operationId: getTestPage
+      summary: Read provider outcomes for a test page
+      parameters:
+        - {$ref: '#/components/parameters/TestId'}
+      responses:
+        '200':
+          description: Test page state
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TestPageRun'}
+        '401': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /v1/me/notifications/preferences:
+    get:
+      tags: [Notifications]
+      operationId: getNotificationPreferences
+      summary: Read notification preferences
+      responses:
+        '200':
+          description: Preferences
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/NotificationPreferences'}
+        '401': {$ref: '#/components/responses/Error'}
+    patch:
+      tags: [Notifications]
+      operationId: updateNotificationPreferences
+      summary: Update quiet hours and re-page preference
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/UpdateNotificationPreferencesRequest'}
+      responses:
+        '200':
+          description: Updated preferences
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/NotificationPreferences'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/members:
+    get:
+      tags: [Me]
+      operationId: listOrgMembers
+      summary: Member directory for assignment, responders and override cover
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+        - {$ref: '#/components/parameters/Cursor'}
+        - {$ref: '#/components/parameters/Limit'}
+        - {name: q, in: query, required: false, schema: {type: string, maxLength: 100}}
+      responses:
+        '200':
+          description: Members
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MemberPage'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/overview:
+    get:
+      tags: [Overview]
+      operationId: getOverview
+      summary: Overview aggregates for the active organisation
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+      responses:
+        '200':
+          description: Overview data
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Overview'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/insights/response:
+    get:
+      tags: [Overview]
+      operationId: getResponseInsights
+      summary: Server-computed response metrics
+      description: Pending scope decision Q-002.
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+        - {$ref: '#/components/parameters/InsightsRange'}
+        - {$ref: '#/components/parameters/ClientIdQuery'}
+      responses:
+        '200':
+          description: Response insights
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ResponseInsights'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/insights/volume-load:
+    get:
+      tags: [Overview]
+      operationId: getVolumeLoadInsights
+      summary: Alert volume, incident mix, page heatmap and recurrence
+      description: Pending scope decision Q-002.
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+        - {$ref: '#/components/parameters/InsightsRange'}
+        - {$ref: '#/components/parameters/ClientIdQuery'}
+      responses:
+        '200':
+          description: Volume and load insights
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/VolumeLoadInsights'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/incidents:
+    get:
+      tags: [Incidents]
+      operationId: listIncidents
+      summary: List incidents with filters and cursor pagination
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+        - {name: status, in: query, required: false, style: form, explode: true, schema: {type: array, items: {$ref: '#/components/schemas/IncidentStatus'}}}
+        - {name: severity, in: query, required: false, style: form, explode: true, schema: {type: array, items: {$ref: '#/components/schemas/Severity'}}}
+        - {$ref: '#/components/parameters/ServiceIdQuery'}
+        - {$ref: '#/components/parameters/ClientIdQuery'}
+        - {name: q, in: query, required: false, schema: {type: string, maxLength: 120}}
+        - {$ref: '#/components/parameters/Cursor'}
+        - {$ref: '#/components/parameters/Limit'}
+      responses:
+        '200':
+          description: Incident page
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/IncidentPage'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+    post:
+      tags: [Incidents]
+      operationId: createIncident
+      summary: Declare an incident manually and optionally page on-call
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CreateIncidentRequest'}
+      responses:
+        '201':
+          description: Incident created
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/IncidentDetail'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/incidents/filter-options:
+    get:
+      tags: [Incidents]
+      operationId: getIncidentFilterOptions
+      summary: Values available in incident filters
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+      responses:
+        '200':
+          description: Filter values
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/IncidentFilterOptions'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/incidents/{incidentId}:
+    get:
+      tags: [Incidents]
+      operationId: getIncident
+      summary: Incident detail
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+        - {$ref: '#/components/parameters/IncidentId'}
+      responses:
+        '200':
+          description: Incident detail
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/IncidentDetail'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/incidents/{incidentId}/timeline:
+    get:
+      tags: [Incidents]
+      operationId: listIncidentTimeline
+      summary: Newest-first incident timeline
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+        - {$ref: '#/components/parameters/IncidentId'}
+        - {$ref: '#/components/parameters/Cursor'}
+        - {$ref: '#/components/parameters/Limit'}
+      responses:
+        '200':
+          description: Timeline page
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TimelinePage'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/incidents/{incidentId}/responders:
+    get:
+      tags: [Incidents]
+      operationId: getIncidentResponders
+      summary: Responders, roles, escalation and this user's page attempts
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+        - {$ref: '#/components/parameters/IncidentId'}
+      responses:
+        '200':
+          description: Responders view
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RespondersView'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/incidents/{incidentId}/responders/{userId}:
+    put:
+      tags: [Incidents]
+      operationId: upsertIncidentResponder
+      summary: Add a responder or change an existing responder's role
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+        - {$ref: '#/components/parameters/IncidentId'}
+        - {$ref: '#/components/parameters/UserId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+        - {$ref: '#/components/parameters/IfMatch'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ResponderUpsertRequest'}
+      responses:
+        '200':
+          description: Responder updated
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/IncidentMutationResult'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/incidents/{incidentId}/alerts:
+    get:
+      tags: [Incidents]
+      operationId: listIncidentAlerts
+      summary: Alerts linked to an incident
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+        - {$ref: '#/components/parameters/IncidentId'}
+        - {$ref: '#/components/parameters/Cursor'}
+        - {$ref: '#/components/parameters/Limit'}
+      responses:
+        '200':
+          description: Linked alerts
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AlertPage'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/incidents/{incidentId}/alerts/{alertId}:
+    get:
+      tags: [Incidents]
+      operationId: getIncidentAlert
+      summary: Alert detail including occurrence series
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+        - {$ref: '#/components/parameters/IncidentId'}
+        - {$ref: '#/components/parameters/AlertId'}
+      responses:
+        '200':
+          description: Alert detail
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AlertDetail'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/incidents/{incidentId}/alert-series:
+    get:
+      tags: [Incidents]
+      operationId: getIncidentAlertSeries
+      summary: Alert occurrence series for an incident
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+        - {$ref: '#/components/parameters/IncidentId'}
+        - {$ref: '#/components/parameters/SeriesFrom'}
+        - {$ref: '#/components/parameters/SeriesTo'}
+      responses:
+        '200':
+          description: Series
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TimeSeries'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/incidents/{incidentId}/acknowledge:
+    post:
+      tags: [Incidents]
+      operationId: acknowledgeIncident
+      summary: Acknowledge an incident
+      description: Idempotent. Never show acknowledgement optimistically.
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+        - {$ref: '#/components/parameters/IncidentId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+        - {$ref: '#/components/parameters/IfMatch'}
+      responses:
+        '200':
+          description: Acknowledgement recorded
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/IncidentMutationResult'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/incidents/{incidentId}/assign:
+    post:
+      tags: [Incidents]
+      operationId: assignIncident
+      summary: Assign the incident to a member
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+        - {$ref: '#/components/parameters/IncidentId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+        - {$ref: '#/components/parameters/IfMatch'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AssignRequest'}
+      responses:
+        '200':
+          description: Assignee changed
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/IncidentMutationResult'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/incidents/{incidentId}/severity:
+    post:
+      tags: [Incidents]
+      operationId: changeIncidentSeverity
+      summary: Change incident severity
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+        - {$ref: '#/components/parameters/IncidentId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+        - {$ref: '#/components/parameters/IfMatch'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ChangeSeverityRequest'}
+      responses:
+        '200':
+          description: Severity changed
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/IncidentMutationResult'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/incidents/{incidentId}/notes:
+    post:
+      tags: [Incidents]
+      operationId: addIncidentNote
+      summary: Add an append-only timeline note
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+        - {$ref: '#/components/parameters/IncidentId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+        - {$ref: '#/components/parameters/IfMatch'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AddNoteRequest'}
+      responses:
+        '200':
+          description: Note added
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/IncidentMutationResult'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/incidents/{incidentId}/merge:
+    post:
+      tags: [Incidents]
+      operationId: mergeDuplicateIncident
+      summary: Merge a duplicate incident into this incident
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+        - {$ref: '#/components/parameters/IncidentId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+        - {$ref: '#/components/parameters/IfMatch'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MergeRequest'}
+      responses:
+        '200':
+          description: Incidents merged
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MergeResult'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/incidents/{incidentId}/resolve:
+    post:
+      tags: [Incidents]
+      operationId: resolveIncident
+      summary: Resolve an incident and cancel active escalation
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+        - {$ref: '#/components/parameters/IncidentId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+        - {$ref: '#/components/parameters/IfMatch'}
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/NoteOnlyRequest'}
+      responses:
+        '200':
+          description: Incident resolved
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/IncidentMutationResult'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/incidents/{incidentId}/reopen:
+    post:
+      tags: [Incidents]
+      operationId: reopenIncident
+      summary: Reopen a resolved incident and start a new escalation episode
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+        - {$ref: '#/components/parameters/IncidentId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+        - {$ref: '#/components/parameters/IfMatch'}
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/NoteOnlyRequest'}
+      responses:
+        '200':
+          description: Incident reopened
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/IncidentMutationResult'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/services:
+    get:
+      tags: [Services]
+      operationId: listServices
+      summary: Service catalog with open-incident summary and sparkline aggregates
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+        - {name: q, in: query, required: false, schema: {type: string, maxLength: 100}}
+        - {$ref: '#/components/parameters/ClientIdQuery'}
+        - {name: openIncident, in: query, required: false, schema: {type: boolean}}
+        - {name: critical, in: query, required: false, schema: {type: boolean}}
+        - {name: archived, in: query, required: false, schema: {type: boolean}}
+        - {$ref: '#/components/parameters/Cursor'}
+        - {$ref: '#/components/parameters/Limit'}
+      responses:
+        '200':
+          description: Services page with summary
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ServiceListResponse'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/services/{serviceId}:
+    get:
+      tags: [Services]
+      operationId: getService
+      summary: Service detail
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+        - {$ref: '#/components/parameters/ServiceId'}
+      responses:
+        '200':
+          description: Service detail
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ServiceDetail'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/clients/{clientId}:
+    get:
+      tags: [Services]
+      operationId: getClient
+      summary: Client targets, monthly incident counts and report status
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+        - {$ref: '#/components/parameters/ClientId'}
+      responses:
+        '200':
+          description: Client detail
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ClientDetail'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/oncall/me:
+    get:
+      tags: [On-call]
+      operationId: getMyOnCall
+      summary: Current on-call state, handover and personal page aggregates
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+      responses:
+        '200':
+          description: On-call summary
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/OnCallMe'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/oncall/schedules/{scheduleId}:
+    get:
+      tags: [On-call]
+      operationId: getSchedule
+      summary: Server-resolved schedule week, rotation and on-call-hour shares
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+        - {$ref: '#/components/parameters/ScheduleId'}
+        - {name: weekStart, in: query, required: false, description: 'Date in the schedule time zone (YYYY-MM-DD).', schema: {type: string, format: date}}
+      responses:
+        '200':
+          description: Schedule
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ScheduleView'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/oncall/policies/{policyId}:
+    get:
+      tags: [On-call]
+      operationId: getEscalationPolicy
+      summary: Read an escalation policy
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+        - {$ref: '#/components/parameters/PolicyId'}
+      responses:
+        '200':
+          description: Policy
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/EscalationPolicyView'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/oncall/overrides:
+    post:
+      tags: [On-call]
+      operationId: requestOverride
+      summary: Request a shift override
+      description: Whether approval is required is pending confirmation (Q-003). Response status is authoritative.
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CreateOverrideRequest'}
+      responses:
+        '201':
+          description: Override requested
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/OverrideRequest'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/reviews:
+    get:
+      tags: [Reviews]
+      operationId: listReviewsAndActions
+      summary: Review summary, my action items and review list
+      description: Pending scope decision Q-002.
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+        - {name: status, in: query, required: false, schema: {$ref: '#/components/schemas/ReviewStatus'}}
+        - {$ref: '#/components/parameters/Cursor'}
+        - {$ref: '#/components/parameters/Limit'}
+      responses:
+        '200':
+          description: Reviews overview
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ReviewOverview'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/reviews/{reviewId}:
+    get:
+      tags: [Reviews]
+      operationId: getReview
+      summary: Read-only review detail
+      description: Pending scope decision Q-002.
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+        - {$ref: '#/components/parameters/ReviewId'}
+      responses:
+        '200':
+          description: Review detail
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ReviewDetail'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+  /v1/orgs/{orgId}/action-items/{actionItemId}:
+    patch:
+      tags: [Reviews]
+      operationId: updateActionItem
+      summary: Update status, evidence and comment on an action item
+      description: Evidence is required before status may become done. Pending scope decision Q-002.
+      parameters:
+        - {$ref: '#/components/parameters/OrgId'}
+        - {$ref: '#/components/parameters/ActionItemId'}
+        - {$ref: '#/components/parameters/IdempotencyKey'}
+        - {$ref: '#/components/parameters/IfMatch'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ActionItemUpdateRequest'}
+      responses:
+        '200':
+          description: Action item updated
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ActionItemUpdateResponse'}
+        '400': {$ref: '#/components/responses/Error'}
+        '401': {$ref: '#/components/responses/Error'}
+        '403': {$ref: '#/components/responses/Error'}
+        '404': {$ref: '#/components/responses/Error'}
+        '409': {$ref: '#/components/responses/Error'}
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    OrgId: {name: orgId, in: path, required: true, schema: {type: string, format: uuid}}
+    IncidentId: {name: incidentId, in: path, required: true, schema: {type: string, format: uuid}}
+    AlertId: {name: alertId, in: path, required: true, schema: {type: string, format: uuid}}
+    ServiceId: {name: serviceId, in: path, required: true, schema: {type: string, format: uuid}}
+    ServiceIdQuery: {name: serviceId, in: query, required: false, schema: {type: string, format: uuid}}
+    ClientId: {name: clientId, in: path, required: true, schema: {type: string, format: uuid}}
+    ClientIdQuery: {name: clientId, in: query, required: false, schema: {type: string, format: uuid}}
+    ScheduleId: {name: scheduleId, in: path, required: true, schema: {type: string, format: uuid}}
+    PolicyId: {name: policyId, in: path, required: true, schema: {type: string, format: uuid}}
+    ReviewId: {name: reviewId, in: path, required: true, schema: {type: string, format: uuid}}
+    ActionItemId: {name: actionItemId, in: path, required: true, schema: {type: string, format: uuid}}
+    UserId: {name: userId, in: path, required: true, schema: {type: string, format: uuid}}
+    SessionId: {name: sessionId, in: path, required: true, schema: {type: string, format: uuid}}
+    DeviceId: {name: deviceId, in: path, required: true, schema: {type: string, format: uuid}}
+    TestId: {name: testId, in: path, required: true, schema: {type: string, format: uuid}}
+    InvitationToken: {name: token, in: path, required: true, description: 'Single-use email secret. Never log it.', schema: {type: string, minLength: 20, maxLength: 256}}
+    IdempotencyKey: {name: Idempotency-Key, in: header, required: true, description: 'Stable key reused for every retry of one logical action.', schema: {type: string, minLength: 8, maxLength: 128, pattern: '^[A-Za-z0-9._:-]+$'}}
+    IfMatch: {name: If-Match, in: header, required: true, description: 'Current version as an integer, optionally quoted.', schema: {type: string, pattern: '^"?[0-9]+"?$'}}
+    Cursor: {name: cursor, in: query, required: false, schema: {type: string, maxLength: 512}}
+    Limit: {name: limit, in: query, required: false, schema: {type: integer, minimum: 1, maximum: 100, default: 30}}
+    InsightsRange: {name: range, in: query, required: false, schema: {$ref: '#/components/schemas/InsightsRange'}}
+    SeriesFrom: {name: from, in: query, required: false, schema: {type: string, format: date-time}}
+    SeriesTo: {name: to, in: query, required: false, schema: {type: string, format: date-time}}
+  headers:
+    ServerTime:
+      description: RFC 3339 UTC server time at response creation.
+      schema: {type: string, format: date-time}
+    RequestId:
+      description: Request identifier safe to log for support.
+      schema: {type: string}
+  responses:
+    Error:
+      description: ErrorResponse. See info for standard statuses; code and details carry the specific reason.
+      headers:
+        X-Server-Time: {$ref: '#/components/headers/ServerTime'}
+        X-Request-Id: {$ref: '#/components/headers/RequestId'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorResponse'}
+    AppVersionPolicy:
+      description: Version policy
+      headers:
+        X-Server-Time: {$ref: '#/components/headers/ServerTime'}
+        X-Request-Id: {$ref: '#/components/headers/RequestId'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/AppVersionPolicy'}
+  schemas:
+    Platform: {type: string, enum: [android, ios]}
+    Severity: {type: string, enum: [SEV1, SEV2, SEV3, SEV4]}
+    IncidentStatus: {type: string, enum: [triggered, investigating, monitoring, resolved]}
+    OrgRole: {type: string, enum: [owner, admin, responder, observer]}
+    Permission:
+      type: string
+      enum:
+        - incident.view
+        - incident.respond
+        - incident.declare
+        - service.view
+        - client_report.view
+        - on_call.view
+        - on_call.request_override
+        - review.view
+        - review.update_action_item
+        - notification.manage_self
+        - session.manage_self
+    ErrorResponse:
+      type: object
+      required: [code, message, requestId]
+      properties:
+        code: {type: string, description: 'Stable machine code. Clients must tolerate unknown codes.'}
+        message: {type: string, description: 'Safe non-localised developer message; not for direct display.'}
+        details: {type: object, additionalProperties: true}
+        requestId: {type: string}
+    UserRef:
+      type: object
+      required: [id, fullName]
+      properties:
+        id: {type: string, format: uuid}
+        fullName: {type: string}
+        email: {type: string, format: email, description: 'Only when the caller may see contact data.'}
+    IdName:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+    AppVersionPolicy:
+      type: object
+      required: [serverNow, platform, minimumVersion, updateUrl]
+      properties:
+        serverNow: {type: string, format: date-time}
+        platform: {$ref: '#/components/schemas/Platform'}
+        minimumVersion: {type: string}
+        minimumBuild: {type: integer, minimum: 1}
+        recommendedVersion: {type: string}
+        updateUrl: {type: string, format: uri}
+        webConsoleUrl: {type: [string, 'null'], format: uri}
+    DeviceContext:
+      type: object
+      additionalProperties: false
+      required: [installationId, platform, appVersion]
+      properties:
+        installationId: {type: string, format: uuid, description: 'Random per-install identifier; never a hardware identifier.'}
+        platform: {$ref: '#/components/schemas/Platform'}
+        deviceName: {type: string, maxLength: 100}
+        osVersion: {type: string, maxLength: 50}
+        appVersion: {type: string, maxLength: 40}
+        locale: {type: string, maxLength: 35}
+        timeZone: {type: string, maxLength: 64}
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password, device]
+      properties:
+        email: {type: string, format: email}
+        password: {type: string, format: password, minLength: 1, maxLength: 512}
+        device: {$ref: '#/components/schemas/DeviceContext'}
+    TokenPair:
+      type: object
+      required: [accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt]
+      properties:
+        accessToken: {type: string}
+        accessTokenExpiresAt: {type: string, format: date-time}
+        refreshToken: {type: string}
+        refreshTokenExpiresAt: {type: string, format: date-time}
+    AuthSession:
+      type: object
+      required: [status, accessToken, accessTokenExpiresAt, refreshToken, refreshTokenExpiresAt, user, organizations]
+      properties:
+        status: {const: authenticated}
+        accessToken: {type: string}
+        accessTokenExpiresAt: {type: string, format: date-time}
+        refreshToken: {type: string}
+        refreshTokenExpiresAt: {type: string, format: date-time}
+        user: {$ref: '#/components/schemas/User'}
+        organizations: {type: array, items: {$ref: '#/components/schemas/OrganizationMembership'}}
+        activeOrganizationId: {type: [string, 'null'], format: uuid}
+    MfaChallenge:
+      type: object
+      required: [status, challengeToken, expiresAt, methods]
+      properties:
+        status: {const: mfa_required}
+        challengeToken: {type: string, description: 'Short-lived token usable only for this sign-in challenge.'}
+        expiresAt: {type: string, format: date-time}
+        methods: {type: array, minItems: 1, items: {type: string, enum: [totp, recovery_code]}}
+    LoginResult:
+      oneOf:
+        - {$ref: '#/components/schemas/AuthSession'}
+        - {$ref: '#/components/schemas/MfaChallenge'}
+      discriminator:
+        propertyName: status
+        mapping:
+          authenticated: '#/components/schemas/AuthSession'
+          mfa_required: '#/components/schemas/MfaChallenge'
+    MfaVerifyRequest:
+      type: object
+      additionalProperties: false
+      required: [challengeToken, code]
+      properties:
+        challengeToken: {type: string}
+        code: {type: string, pattern: '^[0-9]{6}$'}
+    MfaRecoveryRequest:
+      type: object
+      additionalProperties: false
+      required: [challengeToken, recoveryCode]
+      properties:
+        challengeToken: {type: string}
+        recoveryCode: {type: string, minLength: 8, maxLength: 64}
+    RefreshRequest:
+      type: object
+      additionalProperties: false
+      required: [refreshToken]
+      properties:
+        refreshToken: {type: string}
+    LogoutRequest:
+      type: object
+      additionalProperties: false
+      required: [refreshToken]
+      properties:
+        refreshToken: {type: string}
+    ForgotPasswordRequest:
+      type: object
+      additionalProperties: false
+      required: [email]
+      properties:
+        email: {type: string, format: email}
+    ResetPasswordRequest:
+      type: object
+      additionalProperties: false
+      required: [token, newPassword]
+      properties:
+        token: {type: string}
+        newPassword: {type: string, format: password, minLength: 12, maxLength: 512}
+    User:
+      type: object
+      required: [id, fullName, email, mfaEnabled, phoneVerified, createdAt]
+      properties:
+        id: {type: string, format: uuid}
+        fullName: {type: string}
+        email: {type: string, format: email}
+        phoneE164: {type: [string, 'null'], pattern: '^\+[1-9][0-9]{7,14}$'}
+        phoneVerified: {type: boolean}
+        mfaEnabled: {type: boolean}
+        createdAt: {type: string, format: date-time}
+    OrganizationMembership:
+      type: object
+      required: [organizationId, name, role, status, permissions]
+      properties:
+        organizationId: {type: string, format: uuid}
+        name: {type: string}
+        role: {$ref: '#/components/schemas/OrgRole'}
+        status: {type: string, enum: [active, suspended]}
+        permissions: {type: array, uniqueItems: true, items: {$ref: '#/components/schemas/Permission'}}
+    InvitationPreview:
+      type: object
+      required: [organizationName, inviterName, email, role, expiresAt]
+      properties:
+        organizationName: {type: string}
+        inviterName: {type: string}
+        email: {type: string, format: email}
+        role: {$ref: '#/components/schemas/OrgRole'}
+        expiresAt: {type: string, format: date-time}
+    AcceptInvitationRequest:
+      type: object
+      additionalProperties: false
+      required: [fullName, password]
+      properties:
+        fullName: {type: string, minLength: 1, maxLength: 120}
+        password: {type: string, format: password, minLength: 12, maxLength: 512}
+    TotpSetup:
+      type: object
+      required: [setupId, manualEntryKey, otpauthUri, expiresAt]
+      properties:
+        setupId: {type: string, format: uuid}
+        manualEntryKey: {type: string, description: 'One-time enrollment secret. Never log or persist in plain text.'}
+        otpauthUri: {type: string, description: 'URI to render as a QR code and offer for copying.'}
+        expiresAt: {type: string, format: date-time}
+    TotpEnableRequest:
+      type: object
+      additionalProperties: false
+      required: [setupId, code]
+      properties:
+        setupId: {type: string, format: uuid}
+        code: {type: string, pattern: '^[0-9]{6}$'}
+    RecoveryCodeSet:
+      type: object
+      required: [codes, generatedAt]
+      properties:
+        codes: {type: array, minItems: 8, maxItems: 16, items: {type: string, minLength: 8, maxLength: 64}}
+        generatedAt: {type: string, format: date-time}
+    MfaEnableResponse:
+      type: object
+      required: [enabledAt, recoveryCodes]
+      properties:
+        enabledAt: {type: string, format: date-time}
+        recoveryCodes: {$ref: '#/components/schemas/RecoveryCodeSet'}
+    RegenerateRecoveryCodesRequest:
+      type: object
+      additionalProperties: false
+      required: [password, totpCode]
+      properties:
+        password: {type: string, format: password}
+        totpCode: {type: string, pattern: '^[0-9]{6}$'}
+    PhoneStartRequest:
+      type: object
+      additionalProperties: false
+      required: [phoneE164]
+      properties:
+        phoneE164: {type: string, pattern: '^\+[1-9][0-9]{7,14}$'}
+    PhoneChallenge:
+      type: object
+      required: [challengeId, phoneE164, expiresAt, retryAfterSeconds]
+      properties:
+        challengeId: {type: string, format: uuid}
+        phoneE164: {type: string}
+        expiresAt: {type: string, format: date-time}
+        retryAfterSeconds: {type: integer, minimum: 0}
+    PhoneVerifyRequest:
+      type: object
+      additionalProperties: false
+      required: [challengeId, code]
+      properties:
+        challengeId: {type: string, format: uuid}
+        code: {type: string, pattern: '^[0-9]{6}$'}
+    PhoneVerification:
+      type: object
+      required: [phoneE164, verifiedAt]
+      properties:
+        phoneE164: {type: string}
+        verifiedAt: {type: string, format: date-time}
+    MeResponse:
+      type: object
+      required: [serverNow, user, organizations]
+      properties:
+        serverNow: {type: string, format: date-time}
+        user: {$ref: '#/components/schemas/User'}
+        organizations: {type: array, items: {$ref: '#/components/schemas/OrganizationMembership'}}
+    SessionInfo:
+      type: object
+      required: [id, kind, current, createdAt, lastSeenAt]
+      properties:
+        id: {type: string, format: uuid}
+        kind: {type: string, enum: [mobile, web]}
+        deviceName: {type: string}
+        platform: {$ref: '#/components/schemas/Platform'}
+        locationLabel: {type: [string, 'null']}
+        current: {type: boolean}
+        createdAt: {type: string, format: date-time}
+        lastSeenAt: {type: string, format: date-time}
+    SessionList:
+      type: object
+      required: [serverNow, items]
+      properties:
+        serverNow: {type: string, format: date-time}
+        items: {type: array, items: {$ref: '#/components/schemas/SessionInfo'}}
+    RevokeOthersResponse:
+      type: object
+      required: [revokedCount]
+      properties:
+        revokedCount: {type: integer, minimum: 0}
+    RegisterDeviceRequest:
+      type: object
+      additionalProperties: false
+      required: [installationId, platform, pushToken, appVersion]
+      properties:
+        installationId: {type: string, format: uuid}
+        platform: {$ref: '#/components/schemas/Platform'}
+        pushToken: {type: string, minLength: 16, maxLength: 4096, description: 'Provider token. Never log it.'}
+        appVersion: {type: string, maxLength: 40}
+        deviceName: {type: string, maxLength: 100}
+        osVersion: {type: string, maxLength: 50}
+        locale: {type: string, maxLength: 35}
+        timeZone: {type: string, maxLength: 64}
+    PushDevice:
+      type: object
+      required: [id, platform, registeredAt, tokenUpdatedAt]
+      properties:
+        id: {type: string, format: uuid}
+        platform: {$ref: '#/components/schemas/Platform'}
+        deviceName: {type: string}
+        registeredAt: {type: string, format: date-time}
+        tokenUpdatedAt: {type: string, format: date-time}
+    NotificationChannel: {type: string, enum: [push, whatsapp, voice, email]}
+    NotificationReadiness: {type: string, enum: [ready, needs_attention, unavailable]}
+    NotificationReason:
+      type: string
+      enum: [ready, permission_denied, token_invalid, not_opted_in, phone_unverified, phone_not_supported, provider_unavailable, missing_entitlement, battery_optimized]
+    NotificationHealth:
+      type: object
+      required: [serverNow, channels, attempts]
+      properties:
+        serverNow: {type: string, format: date-time}
+        channels:
+          type: array
+          items:
+            type: object
+            required: [channel, readiness, reason]
+            properties:
+              channel: {$ref: '#/components/schemas/NotificationChannel'}
+              readiness: {$ref: '#/components/schemas/NotificationReadiness'}
+              reason: {$ref: '#/components/schemas/NotificationReason'}
+        attempts: {$ref: '#/components/schemas/AttemptSeries'}
+    AttemptSeries:
+      type: object
+      required: [from, to, buckets]
+      properties:
+        from: {type: string, format: date-time}
+        to: {type: string, format: date-time}
+        buckets:
+          type: array
+          items:
+            type: object
+            required: [startAt, endAt, accepted, failed]
+            properties:
+              startAt: {type: string, format: date-time}
+              endAt: {type: string, format: date-time}
+              accepted: {type: integer, minimum: 0}
+              failed: {type: integer, minimum: 0}
+    TestPageRunRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        channels: {type: array, minItems: 1, uniqueItems: true, items: {$ref: '#/components/schemas/NotificationChannel'}}
+    TestPageRun:
+      type: object
+      required: [id, status, createdAt, channels]
+      properties:
+        id: {type: string, format: uuid}
+        status: {type: string, enum: [queued, sent, partial, failed]}
+        createdAt: {type: string, format: date-time}
+        channels: {type: array, items: {$ref: '#/components/schemas/TestPageChannelResult'}}
+    TestPageChannelResult:
+      type: object
+      required: [channel, state]
+      properties:
+        channel: {$ref: '#/components/schemas/NotificationChannel'}
+        state: {type: string, enum: [queued, accepted, delivered, failed], description: 'delivered only when the provider proves delivery.'}
+        failureReason: {type: [string, 'null']}
+    QuietHours:
+      type: object
+      additionalProperties: false
+      required: [enabled, startLocalTime, endLocalTime, timeZone]
+      properties:
+        enabled: {type: boolean}
+        startLocalTime: {type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'}
+        endLocalTime: {type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'}
+        timeZone: {type: string}
+    RePagePreference:
+      type: object
+      additionalProperties: false
+      required: [enabled]
+      properties:
+        enabled: {type: boolean, default: false, description: 'Pending confirmation Q-003; default off.'}
+    NotificationPreferences:
+      type: object
+      required: [quietHours, rePage, updatedAt]
+      properties:
+        quietHours: {$ref: '#/components/schemas/QuietHours'}
+        rePage: {$ref: '#/components/schemas/RePagePreference'}
+        updatedAt: {type: string, format: date-time}
+    UpdateNotificationPreferencesRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        quietHours: {$ref: '#/components/schemas/QuietHours'}
+        rePage: {$ref: '#/components/schemas/RePagePreference'}
+    MemberSummary:
+      type: object
+      required: [user, role, status, canBePaged]
+      properties:
+        user: {$ref: '#/components/schemas/UserRef'}
+        role: {$ref: '#/components/schemas/OrgRole'}
+        status: {type: string, enum: [active, suspended]}
+        canBePaged: {type: boolean, description: 'True when at least one reachable channel is ready.'}
+    MemberPage:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/MemberSummary'}}
+        nextCursor: {type: [string, 'null']}
+    OnCallPerson:
+      type: object
+      required: [user, level, shiftStartAt, shiftEndAt]
+      properties:
+        user: {$ref: '#/components/schemas/UserRef'}
+        level: {type: integer, minimum: 1}
+        shiftStartAt: {type: string, format: date-time}
+        shiftEndAt: {type: string, format: date-time}
+    TimePoint:
+      type: object
+      required: [startAt, count]
+      properties:
+        startAt: {type: string, format: date-time}
+        count: {type: integer, minimum: 0}
+    TimeSeries:
+      type: object
+      required: [from, to, intervalSeconds, total, points]
+      properties:
+        from: {type: string, format: date-time}
+        to: {type: string, format: date-time}
+        timeZone: {type: string, description: 'Zone used for labels and day boundaries.'}
+        intervalSeconds: {type: integer, minimum: 1}
+        total: {type: integer, minimum: 0}
+        points: {type: array, items: {$ref: '#/components/schemas/TimePoint'}}
+    Overview:
+      type: object
+      required: [serverNow, activeIncidents, alerts, response30d, pages, onCall]
+      properties:
+        serverNow: {type: string, format: date-time}
+        activeIncidents: {type: array, items: {$ref: '#/components/schemas/IncidentSummary'}}
+        alerts: {$ref: '#/components/schemas/TimeSeries'}
+        response30d:
+          type: object
+          required: [medianSeconds, changeSeconds, trend, sampleSize]
+          properties:
+            medianSeconds: {type: integer, minimum: 0}
+            changeSeconds: {type: integer, description: 'Change from the previous 30-day window; negative means faster.'}
+            trend: {type: string, enum: [faster, slower, unchanged]}
+            sampleSize: {type: integer, minimum: 0}
+        pages:
+          type: object
+          required: [thisWeek, escalated, byDay]
+          properties:
+            thisWeek: {type: integer, minimum: 0}
+            escalated: {type: integer, minimum: 0}
+            byDay:
+              type: array
+              maxItems: 7
+              items:
+                type: object
+                required: [date, count]
+                properties:
+                  date: {type: string, format: date}
+                  count: {type: integer, minimum: 0}
+        onCall:
+          type: object
+          required: [scheduleName, teamName, timeZone]
+          properties:
+            scheduleId: {type: [string, 'null'], format: uuid}
+            scheduleName: {type: string}
+            teamName: {type: string}
+            timeZone: {type: string}
+            now:
+              oneOf:
+                - {$ref: '#/components/schemas/OnCallPerson'}
+                - {type: 'null'}
+            backup:
+              oneOf:
+                - {$ref: '#/components/schemas/OnCallPerson'}
+                - {type: 'null'}
+    InsightsRange: {type: string, enum: [30d, 8w, quarter], default: 8w}
+    MetricBucket:
+      type: object
+      required: [startAt, endAt, medianSeconds, p90Seconds, sampleSize]
+      properties:
+        startAt: {type: string, format: date-time}
+        endAt: {type: string, format: date-time}
+        medianSeconds: {type: integer, minimum: 0}
+        p90Seconds: {type: integer, minimum: 0}
+        sampleSize: {type: integer, minimum: 0}
+    MetricSeries:
+      type: object
+      required: [medianSeconds, p90Seconds, buckets]
+      properties:
+        medianSeconds: {type: integer, minimum: 0}
+        p90Seconds: {type: integer, minimum: 0}
+        buckets: {type: array, items: {$ref: '#/components/schemas/MetricBucket'}}
+    ResponseInsights:
+      type: object
+      required: [serverNow, range, from, to, timeZone, timeToAcknowledge, timeToResolve, targetsByClient]
+      properties:
+        serverNow: {type: string, format: date-time}
+        range: {$ref: '#/components/schemas/InsightsRange'}
+        from: {type: string, format: date-time}
+        to: {type: string, format: date-time}
+        timeZone: {type: string}
+        timeToAcknowledge: {$ref: '#/components/schemas/MetricSeries'}
+        timeToResolve: {$ref: '#/components/schemas/MetricSeries'}
+        targetsByClient:
+          type: array
+          items:
+            type: object
+            required: [clientId, clientName, met, total, percent]
+            properties:
+              clientId: {type: string, format: uuid}
+              clientName: {type: string}
+              met: {type: integer, minimum: 0}
+              total: {type: integer, minimum: 0}
+              percent: {type: number, minimum: 0, maximum: 100}
+    VolumeLoadInsights:
+      type: object
+      required: [serverNow, range, from, to, timeZone, alertsBySource, incidentsBySeverity, pagesHeatmap, recurrence]
+      properties:
+        serverNow: {type: string, format: date-time}
+        range: {$ref: '#/components/schemas/InsightsRange'}
+        from: {type: string, format: date-time}
+        to: {type: string, format: date-time}
+        timeZone: {type: string}
+        alertsBySource:
+          type: object
+          required: [total, buckets, series]
+          properties:
+            total: {type: integer, minimum: 0}
+            buckets:
+              type: array
+              items:
+                type: object
+                required: [startAt, endAt]
+                properties:
+                  startAt: {type: string, format: date-time}
+                  endAt: {type: string, format: date-time}
+            series:
+              type: array
+              items:
+                type: object
+                required: [source, counts]
+                properties:
+                  source: {type: string}
+                  counts: {type: array, items: {type: integer, minimum: 0}}
+        incidentsBySeverity:
+          type: object
+          required: [total, counts]
+          properties:
+            total: {type: integer, minimum: 0}
+            counts:
+              type: object
+              required: [SEV1, SEV2, SEV3, SEV4]
+              properties:
+                SEV1: {type: integer, minimum: 0}
+                SEV2: {type: integer, minimum: 0}
+                SEV3: {type: integer, minimum: 0}
+                SEV4: {type: integer, minimum: 0}
+        pagesHeatmap:
+          type: object
+          required: [hourBucketSize, cells]
+          properties:
+            hourBucketSize: {type: integer, enum: [4]}
+            cells:
+              type: array
+              items:
+                type: object
+                required: [dayOfWeek, hourStart, count]
+                properties:
+                  dayOfWeek: {type: integer, minimum: 1, maximum: 7, description: 'ISO weekday in the response zone; Monday is 1.'}
+                  hourStart: {type: integer, minimum: 0, maximum: 20}
+                  count: {type: integer, minimum: 0}
+        recurrence:
+          type: array
+          items:
+            type: object
+            required: [serviceId, serviceName, count]
+            properties:
+              serviceId: {type: string, format: uuid}
+              serviceName: {type: string}
+              count: {type: integer, minimum: 0}
+    CursorMeta:
+      type: object
+      required: [nextCursor, hasMore]
+      properties:
+        nextCursor: {type: [string, 'null']}
+        hasMore: {type: boolean}
+    IncidentSummary:
+      type: object
+      required: [id, number, title, status, severity, version, service, client, environment, createdAt]
+      properties:
+        id: {type: string, format: uuid}
+        number: {type: integer, minimum: 1}
+        title: {type: string}
+        status: {$ref: '#/components/schemas/IncidentStatus'}
+        severity: {$ref: '#/components/schemas/Severity'}
+        version: {type: integer, minimum: 1}
+        service: {$ref: '#/components/schemas/IdName'}
+        client: {$ref: '#/components/schemas/IdName'}
+        environment: {type: string}
+        createdAt: {type: string, format: date-time}
+        acknowledgedAt: {type: [string, 'null'], format: date-time}
+        resolvedAt: {type: [string, 'null'], format: date-time}
+        assignee:
+          oneOf:
+            - {$ref: '#/components/schemas/UserRef'}
+            - {type: 'null'}
+        acknowledgedBy:
+          oneOf:
+            - {$ref: '#/components/schemas/UserRef'}
+            - {type: 'null'}
+    IncidentTargetClock:
+      type: object
+      required: [targetSeconds, deadlineAt]
+      properties:
+        targetSeconds: {type: integer, minimum: 0}
+        deadlineAt: {type: string, format: date-time}
+        completedAt: {type: [string, 'null'], format: date-time}
+        met: {type: [boolean, 'null'], description: 'Null until completed; server SLA calculation.'}
+    IncidentPagingSummary:
+      type: object
+      required: [state]
+      properties:
+        state: {type: string, enum: [active, stopped, exhausted, not_paged]}
+        currentLevel: {type: [integer, 'null'], minimum: 1}
+        nextEscalationAt: {type: [string, 'null'], format: date-time}
+        yourPage:
+          oneOf:
+            - type: object
+              required: [level, state, pagedAt]
+              properties:
+                level: {type: integer, minimum: 1}
+                state: {type: string, enum: [active, closed]}
+                pagedAt: {type: string, format: date-time}
+            - {type: 'null'}
+    IncidentDetail:
+      allOf:
+        - {$ref: '#/components/schemas/IncidentSummary'}
+        - type: object
+          required: [serverNow, description, createdBy, commander, ackTarget, resolveTarget, paging]
+          properties:
+            serverNow: {type: string, format: date-time}
+            description: {type: string}
+            createdBy:
+              type: object
+              required: [type]
+              properties:
+                type: {type: string, enum: [user, system, alert]}
+                user:
+                  oneOf:
+                    - {$ref: '#/components/schemas/UserRef'}
+                    - {type: 'null'}
+            commander:
+              oneOf:
+                - {$ref: '#/components/schemas/UserRef'}
+                - {type: 'null'}
+            mitigatedAt: {type: [string, 'null'], format: date-time}
+            reopenedAt: {type: [string, 'null'], format: date-time}
+            ackTarget: {$ref: '#/components/schemas/IncidentTargetClock'}
+            resolveTarget: {$ref: '#/components/schemas/IncidentTargetClock'}
+            paging: {$ref: '#/components/schemas/IncidentPagingSummary'}
+    IncidentPage:
+      allOf:
+        - {$ref: '#/components/schemas/CursorMeta'}
+        - type: object
+          required: [serverNow, items]
+          properties:
+            serverNow: {type: string, format: date-time}
+            items: {type: array, items: {$ref: '#/components/schemas/IncidentSummary'}}
+    CreateIncidentRequest:
+      type: object
+      additionalProperties: false
+      required: [title, serviceId, severity, description, pageOnCall]
+      properties:
+        title: {type: string, minLength: 3, maxLength: 160}
+        serviceId: {type: string, format: uuid}
+        severity: {$ref: '#/components/schemas/Severity'}
+        description: {type: string, minLength: 1, maxLength: 8000}
+        pageOnCall: {type: boolean}
+    IncidentFilterOptions:
+      type: object
+      required: [clients, services]
+      properties:
+        clients: {type: array, items: {$ref: '#/components/schemas/IdName'}}
+        services:
+          type: array
+          items:
+            type: object
+            required: [id, name, clientId]
+            properties:
+              id: {type: string, format: uuid}
+              name: {type: string}
+              clientId: {type: string, format: uuid}
+    TimelineEvent:
+      type: object
+      required: [id, seq, type, createdAt, actor]
+      properties:
+        id: {type: string, format: uuid}
+        seq: {type: integer, minimum: 1}
+        type:
+          type: string
+          enum: [created, alert_added, paged, acknowledged, assigned, severity_changed, state_changed, note, correction, resolved, reopened, merged, escalation_stopped]
+        createdAt: {type: string, format: date-time}
+        actor:
+          type: object
+          required: [type]
+          properties:
+            type: {type: string, enum: [user, system, provider]}
+            user:
+              oneOf:
+                - {$ref: '#/components/schemas/UserRef'}
+                - {type: 'null'}
+        note: {type: [string, 'null'], description: 'User-authored content. Never log or put in crash reports.'}
+        fromStatus: {$ref: '#/components/schemas/IncidentStatus'}
+        toStatus: {$ref: '#/components/schemas/IncidentStatus'}
+        fromSeverity: {$ref: '#/components/schemas/Severity'}
+        toSeverity: {$ref: '#/components/schemas/Severity'}
+        pageLevel: {type: [integer, 'null'], minimum: 1}
+        targetUser:
+          oneOf:
+            - {$ref: '#/components/schemas/UserRef'}
+            - {type: 'null'}
+        referenceEventId: {type: [string, 'null'], format: uuid}
+        mergedIncidentId: {type: [string, 'null'], format: uuid}
+    TimelinePage:
+      allOf:
+        - {$ref: '#/components/schemas/CursorMeta'}
+        - type: object
+          required: [items, serverNow]
+          properties:
+            serverNow: {type: string, format: date-time}
+            items: {type: array, items: {$ref: '#/components/schemas/TimelineEvent'}}
+    ResponderRole: {type: string, enum: [commander, responder, communicator]}
+    IncidentResponder:
+      type: object
+      required: [user, role, joinedAt]
+      properties:
+        user: {$ref: '#/components/schemas/UserRef'}
+        role: {$ref: '#/components/schemas/ResponderRole'}
+        joinedAt: {type: string, format: date-time}
+    ResponderUpsertRequest:
+      type: object
+      additionalProperties: false
+      required: [role]
+      properties:
+        role: {$ref: '#/components/schemas/ResponderRole'}
+    PageAttemptSummary:
+      type: object
+      required: [channel, state, episode, at]
+      properties:
+        channel: {$ref: '#/components/schemas/NotificationChannel'}
+        state: {type: string, enum: [provider_accepted, delivered, failed, busy, no_answer, queued]}
+        episode: {type: integer, minimum: 1}
+        at: {type: string, format: date-time}
+    RespondersView:
+      type: object
+      required: [serverNow, items, escalation, myPageAttempts]
+      properties:
+        serverNow: {type: string, format: date-time}
+        incidentVersion: {type: integer, minimum: 1}
+        items: {type: array, items: {$ref: '#/components/schemas/IncidentResponder'}}
+        escalation:
+          type: object
+          required: [policyId, policyName, state, levels]
+          properties:
+            policyId: {type: string, format: uuid}
+            policyName: {type: string}
+            state: {type: string, enum: [active, stopped, exhausted, not_paged]}
+            stoppedByAck: {type: boolean}
+            levels:
+              type: array
+              items:
+                type: object
+                required: [position, targetKind, targetName, state]
+                properties:
+                  position: {type: integer, minimum: 1}
+                  targetKind: {type: string, enum: [schedule, user]}
+                  targetName: {type: string}
+                  state: {type: string, enum: [active, scheduled, acknowledged, cancelled, skipped]}
+                  acknowledgedAt: {type: [string, 'null'], format: date-time}
+        myPageAttempts: {type: array, items: {$ref: '#/components/schemas/PageAttemptSummary'}}
+    LinkedAlert:
+      type: object
+      required: [id, provider, title, status, severity, count, firstAt, lastAt]
+      properties:
+        id: {type: string, format: uuid}
+        provider: {type: string}
+        title: {type: string}
+        status: {type: string, enum: [firing, resolved]}
+        severity: {$ref: '#/components/schemas/Severity'}
+        count: {type: integer, minimum: 1}
+        firstAt: {type: string, format: date-time}
+        lastAt: {type: string, format: date-time}
+    AlertDetail:
+      allOf:
+        - {$ref: '#/components/schemas/LinkedAlert'}
+        - type: object
+          required: [description, labels, startedAt, occurrences]
+          properties:
+            externalId: {type: [string, 'null']}
+            description: {type: string}
+            serviceKey: {type: [string, 'null']}
+            environment: {type: [string, 'null']}
+            labels: {type: object, additionalProperties: {type: string}}
+            sourceUrl: {type: [string, 'null'], format: uri}
+            startedAt: {type: string, format: date-time}
+            endedAt: {type: [string, 'null'], format: date-time}
+            occurrences: {$ref: '#/components/schemas/TimeSeries'}
+    AlertPage:
+      allOf:
+        - {$ref: '#/components/schemas/CursorMeta'}
+        - type: object
+          required: [serverNow, items]
+          properties:
+            serverNow: {type: string, format: date-time}
+            items: {type: array, items: {$ref: '#/components/schemas/LinkedAlert'}}
+    AssignRequest:
+      type: object
+      additionalProperties: false
+      required: [assigneeUserId]
+      properties:
+        assigneeUserId: {type: string, format: uuid}
+    ChangeSeverityRequest:
+      type: object
+      additionalProperties: false
+      required: [severity]
+      properties:
+        severity: {$ref: '#/components/schemas/Severity'}
+    AddNoteRequest:
+      type: object
+      additionalProperties: false
+      required: [body]
+      properties:
+        body: {type: string, minLength: 1, maxLength: 4000}
+    NoteOnlyRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        note: {type: string, maxLength: 2000}
+    MergeRequest:
+      type: object
+      additionalProperties: false
+      required: [duplicateIncidentId]
+      properties:
+        duplicateIncidentId: {type: string, format: uuid}
+    MergeResult:
+      type: object
+      required: [serverNow, survivingIncident, mergedIncidentId, mergedIncidentNumber]
+      properties:
+        serverNow: {type: string, format: date-time}
+        survivingIncident: {$ref: '#/components/schemas/IncidentActionState'}
+        mergedIncidentId: {type: string, format: uuid}
+        mergedIncidentNumber: {type: integer, minimum: 1}
+    IncidentActionState:
+      type: object
+      required: [id, number, title, status, severity, version, updatedAt, serverNow]
+      properties:
+        id: {type: string, format: uuid}
+        number: {type: integer, minimum: 1}
+        title: {type: string}
+        status: {$ref: '#/components/schemas/IncidentStatus'}
+        severity: {$ref: '#/components/schemas/Severity'}
+        version: {type: integer, minimum: 1}
+        assignee:
+          oneOf:
+            - {$ref: '#/components/schemas/UserRef'}
+            - {type: 'null'}
+        acknowledgedAt: {type: [string, 'null'], format: date-time}
+        acknowledgedBy:
+          oneOf:
+            - {$ref: '#/components/schemas/UserRef'}
+            - {type: 'null'}
+        mitigatedAt: {type: [string, 'null'], format: date-time}
+        resolvedAt: {type: [string, 'null'], format: date-time}
+        nextEscalationAt: {type: [string, 'null'], format: date-time}
+        currentPageLevel: {type: [integer, 'null'], minimum: 1}
+        updatedAt: {type: string, format: date-time}
+        serverNow: {type: string, format: date-time}
+    IncidentMutationResult:
+      type: object
+      required: [serverNow, incident]
+      properties:
+        serverNow: {type: string, format: date-time}
+        incident: {$ref: '#/components/schemas/IncidentActionState'}
+        timelineEvent:
+          oneOf:
+            - {$ref: '#/components/schemas/TimelineEvent'}
+            - {type: 'null'}
+    Criticality: {type: string, enum: [critical, high, medium, low]}
+    ServiceSummary:
+      type: object
+      required: [id, name, client, criticality, environment, openIncident, trend]
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+        client: {$ref: '#/components/schemas/IdName'}
+        criticality: {$ref: '#/components/schemas/Criticality'}
+        environment: {type: string}
+        openIncident:
+          oneOf:
+            - type: object
+              required: [id, number, severity, status]
+              properties:
+                id: {type: string, format: uuid}
+                number: {type: integer}
+                severity: {$ref: '#/components/schemas/Severity'}
+                status: {$ref: '#/components/schemas/IncidentStatus'}
+            - {type: 'null'}
+        trend: {$ref: '#/components/schemas/TimeSeries'}
+    SeverityCounts:
+      type: object
+      required: [SEV1, SEV2, SEV3, SEV4]
+      properties:
+        SEV1: {type: integer, minimum: 0}
+        SEV2: {type: integer, minimum: 0}
+        SEV3: {type: integer, minimum: 0}
+        SEV4: {type: integer, minimum: 0}
+    ServiceListResponse:
+      allOf:
+        - {$ref: '#/components/schemas/CursorMeta'}
+        - type: object
+          required: [serverNow, summary, items]
+          properties:
+            serverNow: {type: string, format: date-time}
+            summary:
+              type: object
+              required: [totalServices, clientCount, noOpenIncident, openBySeverity]
+              properties:
+                totalServices: {type: integer, minimum: 0}
+                clientCount: {type: integer, minimum: 0}
+                noOpenIncident: {type: integer, minimum: 0}
+                openBySeverity: {$ref: '#/components/schemas/SeverityCounts'}
+            items: {type: array, items: {$ref: '#/components/schemas/ServiceSummary'}}
+    ServiceLinks:
+      type: object
+      properties:
+        repository: {type: [string, 'null'], format: uri}
+        dashboard: {type: [string, 'null'], format: uri}
+        runbook: {type: [string, 'null'], format: uri}
+    ServiceDetail:
+      type: object
+      required: [serverNow, id, name, client, project, ownerTeam, criticality, environment, links, escalationPolicy, openIncidents]
+      properties:
+        serverNow: {type: string, format: date-time}
+        id: {type: string, format: uuid}
+        name: {type: string}
+        description: {type: [string, 'null']}
+        client: {$ref: '#/components/schemas/IdName'}
+        project: {$ref: '#/components/schemas/IdName'}
+        ownerTeam: {type: [string, 'null']}
+        criticality: {$ref: '#/components/schemas/Criticality'}
+        environment: {type: string}
+        links: {$ref: '#/components/schemas/ServiceLinks'}
+        escalationPolicy: {$ref: '#/components/schemas/IdName'}
+        openIncidents: {type: array, items: {$ref: '#/components/schemas/IncidentSummary'}}
+    ClientDetail:
+      type: object
+      required: [serverNow, id, name, projectCount, serviceCount, targets, targetsMet, incidentsByMonth, report]
+      properties:
+        serverNow: {type: string, format: date-time}
+        id: {type: string, format: uuid}
+        name: {type: string}
+        projectCount: {type: integer, minimum: 0}
+        serviceCount: {type: integer, minimum: 0}
+        targets:
+          type: array
+          items:
+            type: object
+            required: [severity, ackMinutes, resolveMinutes]
+            properties:
+              severity: {$ref: '#/components/schemas/Severity'}
+              ackMinutes: {type: integer, minimum: 0}
+              resolveMinutes: {type: integer, minimum: 0}
+        targetsMet:
+          type: object
+          required: [periodStart, periodEnd, met, total, percent]
+          properties:
+            periodStart: {type: string, format: date-time}
+            periodEnd: {type: string, format: date-time}
+            met: {type: integer, minimum: 0}
+            total: {type: integer, minimum: 0}
+            percent: {type: number, minimum: 0, maximum: 100}
+        incidentsByMonth:
+          type: array
+          items:
+            type: object
+            required: [month, count]
+            properties:
+              month: {type: string, pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$'}
+              count: {type: integer, minimum: 0}
+        report:
+          type: object
+          required: [period, status]
+          properties:
+            period: {type: string, pattern: '^[0-9]{4}-(0[1-9]|1[0-2])$'}
+            status: {type: string, enum: [draft, in_review, approved]}
+            previewAvailable: {type: boolean}
+    OnCallMe:
+      type: object
+      required: [serverNow, scheduleId, scheduleName, teamName, timeZone, isOnCall, handoverAt, current, next, backup, pagesThisWeek, nightPages, pagesByDay, nightPagesSeries, canRequestOverride]
+      properties:
+        serverNow: {type: string, format: date-time}
+        scheduleId: {type: string, format: uuid}
+        scheduleName: {type: string}
+        teamName: {type: string}
+        timeZone: {type: string}
+        isOnCall: {type: boolean}
+        level: {type: [integer, 'null'], minimum: 1}
+        handoverAt: {type: string, format: date-time}
+        current:
+          oneOf:
+            - {$ref: '#/components/schemas/OnCallPerson'}
+            - {type: 'null'}
+        next:
+          oneOf:
+            - {$ref: '#/components/schemas/OnCallPerson'}
+            - {type: 'null'}
+        backup:
+          oneOf:
+            - {$ref: '#/components/schemas/OnCallPerson'}
+            - {type: 'null'}
+        pagesThisWeek: {type: integer, minimum: 0}
+        nightPages: {type: integer, minimum: 0, description: 'Pages from 00:00 to 06:00 in the schedule time zone.'}
+        pagesByDay:
+          type: array
+          maxItems: 7
+          items:
+            type: object
+            required: [date, count]
+            properties:
+              date: {type: string, format: date}
+              count: {type: integer, minimum: 0}
+        nightPagesSeries: {$ref: '#/components/schemas/TimeSeries'}
+        canRequestOverride: {type: boolean}
+    ScheduleDay:
+      type: object
+      required: [date, state]
+      properties:
+        date: {type: string, format: date}
+        state: {type: string, enum: [scheduled, override, off]}
+        overrideId: {type: [string, 'null'], format: uuid}
+    ScheduleView:
+      type: object
+      required: [serverNow, id, name, teamName, timeZone, handoverDayOfWeek, handoverLocalTime, weekStart, weekEnd, days, rows, rotation, onCallHours, canRequestOverride]
+      properties:
+        serverNow: {type: string, format: date-time}
+        id: {type: string, format: uuid}
+        name: {type: string}
+        teamName: {type: string}
+        timeZone: {type: string}
+        handoverDayOfWeek: {type: integer, minimum: 1, maximum: 7, description: 'ISO weekday; Monday is 1.'}
+        handoverLocalTime: {type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'}
+        weekStart: {type: string, format: date}
+        weekEnd: {type: string, format: date}
+        days: {type: array, items: {type: string, format: date}}
+        rows:
+          type: array
+          items:
+            type: object
+            required: [user, days]
+            properties:
+              user: {$ref: '#/components/schemas/UserRef'}
+              days: {type: array, items: {$ref: '#/components/schemas/ScheduleDay'}}
+        rotation:
+          type: array
+          items:
+            type: object
+            required: [position, user, startAt, endAt, current]
+            properties:
+              position: {type: integer, minimum: 1}
+              user: {$ref: '#/components/schemas/UserRef'}
+              startAt: {type: string, format: date-time}
+              endAt: {type: string, format: date-time}
+              current: {type: boolean}
+        onCallHours:
+          type: object
+          required: [from, to, items]
+          properties:
+            from: {type: string, format: date-time}
+            to: {type: string, format: date-time}
+            items:
+              type: array
+              items:
+                type: object
+                required: [user, seconds, percent]
+                properties:
+                  user: {$ref: '#/components/schemas/UserRef'}
+                  seconds: {type: integer, minimum: 0}
+                  percent: {type: number, minimum: 0, maximum: 100}
+        canRequestOverride: {type: boolean}
+    EscalationPolicyView:
+      type: object
+      required: [serverNow, id, name, levels, repeatCount, updatedAt]
+      properties:
+        serverNow: {type: string, format: date-time}
+        id: {type: string, format: uuid}
+        name: {type: string}
+        levels:
+          type: array
+          items:
+            type: object
+            required: [position, targetKind, targetId, targetName, ackTimeoutSeconds]
+            properties:
+              position: {type: integer, minimum: 1}
+              targetKind: {type: string, enum: [schedule, user]}
+              targetId: {type: string, format: uuid}
+              targetName: {type: string}
+              ackTimeoutSeconds: {type: integer, minimum: 1}
+        repeatCount: {type: integer, minimum: 0}
+        updatedAt: {type: string, format: date-time}
+    CreateOverrideRequest:
+      type: object
+      additionalProperties: false
+      required: [scheduleId, from, to, coverUserId, reason]
+      properties:
+        scheduleId: {type: string, format: uuid}
+        from: {type: string, format: date-time}
+        to: {type: string, format: date-time}
+        coverUserId: {type: string, format: uuid}
+        reason: {type: string, minLength: 1, maxLength: 500}
+    OverrideRequest:
+      type: object
+      required: [id, scheduleId, status, from, to, requester, coverUser, reason, createdAt]
+      properties:
+        id: {type: string, format: uuid}
+        scheduleId: {type: string, format: uuid}
+        status: {type: string, enum: [pending, approved, rejected, active, expired, cancelled], description: 'Requires approval only when Q-003 confirms approval; response is authoritative.'}
+        from: {type: string, format: date-time}
+        to: {type: string, format: date-time}
+        requester: {$ref: '#/components/schemas/UserRef'}
+        coverUser: {$ref: '#/components/schemas/UserRef'}
+        reason: {type: string}
+        createdAt: {type: string, format: date-time}
+        decidedAt: {type: [string, 'null'], format: date-time}
+    ReviewStatus: {type: string, enum: [draft, in_review, published]}
+    Priority: {type: string, enum: [high, medium, low]}
+    ActionItemStatus: {type: string, enum: [open, in_progress, done]}
+    ActionItem:
+      type: object
+      required: [id, title, priority, status, version, dueDate, reviewId, incidentNumber, incidentTitle, owner]
+      properties:
+        id: {type: string, format: uuid}
+        title: {type: string}
+        priority: {$ref: '#/components/schemas/Priority'}
+        status: {$ref: '#/components/schemas/ActionItemStatus'}
+        version: {type: integer, minimum: 1}
+        dueDate: {type: string, format: date, description: 'Calendar date in organisation reporting zone.'}
+        owner: {$ref: '#/components/schemas/UserRef'}
+        evidence: {type: [string, 'null'], description: 'URL or evidence text. Required when done.'}
+        comment: {type: [string, 'null']}
+        reviewId: {type: string, format: uuid}
+        incidentId: {type: string, format: uuid}
+        incidentNumber: {type: integer}
+        incidentTitle: {type: string}
+    ReviewOverview:
+      allOf:
+        - {$ref: '#/components/schemas/CursorMeta'}
+        - type: object
+          required: [serverNow, summary, myActionItems, items]
+          properties:
+            serverNow: {type: string, format: date-time}
+            summary:
+              type: object
+              required: [done, open, dueToday, percent]
+              properties:
+                done: {type: integer, minimum: 0}
+                open: {type: integer, minimum: 0}
+                dueToday: {type: integer, minimum: 0}
+                percent: {type: number, minimum: 0, maximum: 100}
+            myActionItems: {type: array, items: {$ref: '#/components/schemas/ActionItem'}}
+            items:
+              type: array
+              items:
+                type: object
+                required: [id, incidentNumber, incidentTitle, status, updatedAt]
+                properties:
+                  id: {type: string, format: uuid}
+                  incidentNumber: {type: integer}
+                  incidentTitle: {type: string}
+                  status: {$ref: '#/components/schemas/ReviewStatus'}
+                  updatedAt: {type: string, format: date-time}
+    ReviewSection:
+      type: object
+      required: [key, text]
+      properties:
+        key: {type: string, enum: [customer_impact, detection, root_cause, contributing_factors, what_went_well, what_went_wrong, lessons]}
+        text: {type: string}
+    ReviewPhase:
+      type: object
+      required: [key, seconds]
+      properties:
+        key: {type: string, enum: [acknowledge, investigate, mitigate, monitor]}
+        seconds: {type: integer, minimum: 0}
+    ReviewDetail:
+      type: object
+      required: [serverNow, id, incidentId, incidentNumber, incidentTitle, status, phases, sections, actionItems, updatedAt]
+      properties:
+        serverNow: {type: string, format: date-time}
+        id: {type: string, format: uuid}
+        incidentId: {type: string, format: uuid}
+        incidentNumber: {type: integer}
+        incidentTitle: {type: string}
+        status: {$ref: '#/components/schemas/ReviewStatus'}
+        phases: {type: array, items: {$ref: '#/components/schemas/ReviewPhase'}}
+        sections: {type: array, items: {$ref: '#/components/schemas/ReviewSection'}}
+        actionItems: {type: array, items: {$ref: '#/components/schemas/ActionItem'}}
+        updatedAt: {type: string, format: date-time}
+        webEditorUrl: {type: [string, 'null'], format: uri}
+    ActionItemUpdateRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        status: {$ref: '#/components/schemas/ActionItemStatus'}
+        evidence: {type: string, maxLength: 2000}
+        comment: {type: string, maxLength: 2000}
+    ActionItemUpdateResponse:
+      type: object
+      required: [serverNow, actionItem]
+      properties:
+        serverNow: {type: string, format: date-time}
+        actionItem: {$ref: '#/components/schemas/ActionItem'}
+
+
+
+
+
+
+
+

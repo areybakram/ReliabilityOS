@@ -1,0 +1,5 @@
+# SHA-256 of closed session files.
+# Append-only records. Update only with an explicit addendum.
+0fcc6ba36b2e7abb5e2af0d6fff87b50e055ef0c19e0d889cce45774206e0c37  docs/agent/sessions/S-0001-2026-12-29-phase-0-foundation.md
+1665c14b4109b0ccd4eb601d0760e519189706cf7f9dafd73c9bf106bff19b3a  docs/agent/sessions/S-0002-2026-12-29-backend-platform-foundation.md
+0c93a8aa52aa39a06494321f2039ab0623ce0e35804f79bf75d8edf3d92915d4  docs/agent/sessions/S-0003-2026-12-29-resend-email-provider.md

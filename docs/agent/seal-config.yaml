@@ -1,0 +1,8 @@
+managed_roots:
+  - apps/mobile/lib
+  - apps/mobile/test
+  - apps/server/src
+  - apps/server/test
+  - packages/design_system
+  - packages/api_contracts
+  - tools

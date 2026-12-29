@@ -1,0 +1,20 @@
+{
+  "name": "reliabilityos",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=24.13.0 <25"
+  },
+  "scripts": {
+    "infra:up": "docker compose -f infra/docker/compose.yaml up -d",
+    "infra:down": "docker compose -f infra/docker/compose.yaml down",
+    "infra:logs": "docker compose -f infra/docker/compose.yaml logs -f",
+    "server:build": "pnpm --filter @reliabilityos/server build",
+    "server:dev": "pnpm --filter @reliabilityos/server dev",
+    "server:lint": "pnpm --filter @reliabilityos/server lint",
+    "server:test": "pnpm --filter @reliabilityos/server test",
+    "server:typecheck": "pnpm --filter @reliabilityos/server typecheck",
+    "server:openapi": "pnpm --filter @reliabilityos/server openapi:generate"
+  }
+}

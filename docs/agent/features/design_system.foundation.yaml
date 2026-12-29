@@ -1,0 +1,7 @@
+id: design_system.foundation
+title: Design system package scaffold
+owns:
+  - packages/design_system
+depends_on: []
+tests:
+  - cd packages/design_system && flutter test

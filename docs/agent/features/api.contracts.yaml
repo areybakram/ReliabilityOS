@@ -1,0 +1,11 @@
+id: api.contracts
+title: Mobile OpenAPI contract draft
+owns:
+  - packages/api_contracts
+  - docs/api/mobile-api-gap-report.md
+contracts:
+  - file: packages/api_contracts/openapi.yaml
+    whole: true
+depends_on: []
+tests:
+  - cd packages/api_contracts && dart test

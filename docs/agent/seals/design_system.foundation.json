@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "feature": "design_system.foundation",
+  "title": "Design system package scaffold",
+  "seal": "ba6d7b9c78ec023ed60848b6bf9a28728c56a52e3bd9014b6f1fa2a8ab94d801",
+  "files": {
+    "packages/design_system/README.md": "29e8f48f810e7372e592f455426433e30a9cae396cd7ef9e1e98ac72e39185ec",
+    "packages/design_system/analysis_options.yaml": "bd055b8a980ab6b595afaf1bd0d6fdb6ac5ab181567bb0aac420f12d505ec3ac",
+    "packages/design_system/lib/design_system.dart": "45e5902717b26d52948c7fce0a879b82fab8d10f5e527bead319eaf0c0211b85",
+    "packages/design_system/pubspec.lock": "7722d43e240fa16286d532b30e55b10022eb419ceda3dbadc0493f9407fe3d9b",
+    "packages/design_system/pubspec.yaml": "b3a59cb1510001285c893eb27eb94920832bc76ccf57bf93931b2d4ac4e5239b",
+    "packages/design_system/test/design_system_test.dart": "24d740e2ef87192648962d2fe2600b807c898361fe07600ca007f93e2bd493ce"
+  },
+  "contracts": [],
+  "depends_on": []
+}

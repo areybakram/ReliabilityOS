@@ -1,0 +1,187 @@
+openapi: 3.0.3
+info:
+  title: ReliabilityOS Mobile API
+  description: >-
+    Generated from the implemented backend endpoints.
+
+
+    Conventions:
+
+    - Timestamps are RFC 3339 UTC instants. Server-resolved rules and aggregates
+    are authoritative.
+
+    - Protected operations use a short-lived bearer access token.
+
+    - Organisation-scoped operations include orgId in the path.
+
+    - Every response carries X-Server-Time and X-Request-Id.
+
+    - Errors use {code, message, details, requestId}.
+  version: 0.1.0-draft
+  contact: {}
+servers:
+  - url: https://api.dev.reliabilityos.invalid
+    description: Placeholder. Replace after API review.
+tags:
+  - name: App
+    description: Application version and compatibility.
+paths:
+  /v1/app/version:
+    get:
+      operationId: getAppVersionPolicy
+      parameters:
+        - name: platform
+          required: true
+          in: query
+          description: Client platform.
+          schema:
+            $ref: "#/components/schemas/Platform"
+        - name: version
+          required: true
+          in: query
+          description: Semantic app version.
+          schema:
+            pattern: ^[0-9]+\.[0-9]+\.[0-9]+([+-][A-Za-z0-9.-]+)?$
+            example: 1.4.0
+            type: string
+        - name: build
+          required: false
+          in: query
+          description: Platform build number when known.
+          schema:
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          description: Version policy
+          headers:
+            X-Server-Time:
+              description: RFC 3339 UTC server time at response creation.
+              schema:
+                type: string
+                format: date-time
+            X-Request-Id:
+              description: Request identifier safe to log for support.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppVersionPolicy"
+        "400":
+          description: Validation failed
+          headers:
+            X-Server-Time:
+              description: RFC 3339 UTC server time at response creation.
+              schema:
+                type: string
+                format: date-time
+            X-Request-Id:
+              description: Request identifier safe to log for support.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Rate limited
+          headers:
+            X-Server-Time:
+              description: RFC 3339 UTC server time at response creation.
+              schema:
+                type: string
+                format: date-time
+            X-Request-Id:
+              description: Request identifier safe to log for support.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Unexpected server error
+          headers:
+            X-Server-Time:
+              description: RFC 3339 UTC server time at response creation.
+              schema:
+                type: string
+                format: date-time
+            X-Request-Id:
+              description: Request identifier safe to log for support.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      summary: Minimum supported app version and web destinations
+      tags:
+        - App
+components:
+  securitySchemes:
+    bearerAuth:
+      scheme: bearer
+      bearerFormat: JWT
+      type: http
+  schemas:
+    Platform:
+      type: string
+      enum:
+        - android
+        - ios
+    AppVersionPolicy:
+      type: object
+      properties:
+        serverNow:
+          type: string
+          format: date-time
+        platform:
+          allOf:
+            - $ref: "#/components/schemas/Platform"
+        minimumVersion:
+          type: string
+          example: 1.0.0
+        minimumBuild:
+          type: integer
+          minimum: 1
+          example: 1
+        recommendedVersion:
+          type: string
+          example: 1.2.0
+        updateUrl:
+          type: string
+          format: uri
+        webConsoleUrl:
+          type: string
+          nullable: true
+          format: uri
+      required:
+        - serverNow
+        - platform
+        - minimumVersion
+        - minimumBuild
+        - updateUrl
+        - webConsoleUrl
+    ErrorResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Stable machine code. Clients must tolerate unknown codes.
+          example: validation_error
+        message:
+          type: string
+          description: Safe non-localised developer message. Not for direct display.
+        details:
+          type: object
+          description: Optional structured context.
+          additionalProperties: true
+        requestId:
+          type: string
+      required:
+        - code
+        - message
+        - requestId
+

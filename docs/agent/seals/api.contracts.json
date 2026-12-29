@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "feature": "api.contracts",
+  "title": "Mobile OpenAPI contract draft",
+  "seal": "0d98a1d8a9bcee711263d753c44f574594dadddc76b09136e4fd4e3979952e36",
+  "files": {
+    "docs/api/mobile-api-gap-report.md": "a06d94b9c0d45e8471004fd995f4a288c4bb61ccfb3249f1ff38f661937aa05c",
+    "packages/api_contracts/README.md": "5d12b89f78819c7ea3d784009a551e953c5b8dface049804b26e62c61537d3bb",
+    "packages/api_contracts/analysis_options.yaml": "d0c5b485f2564c54c4fefc868e9bf01f5278d333fbb8e6661d80cfb1dc1027c4",
+    "packages/api_contracts/lib/api_contracts.dart": "4b8c5e05da882de66a418bb661bff2b44f40144ab0680b4e0b0793def38be9c9",
+    "packages/api_contracts/openapi.yaml": "acc3c99ae930d47adb9be7ff0f272829a4315f1255d3e4a2d5c4c799d9d01f35",
+    "packages/api_contracts/pubspec.lock": "7132c6470fc3c5fb5bb6396e43bcc24da68225e3723ca190e689623bc0e277f7",
+    "packages/api_contracts/pubspec.yaml": "02fe687abd17dd9af3f47caeb9546085076b9d7097eaab2ca54707ddb06fb68d",
+    "packages/api_contracts/test/api_contracts_test.dart": "5ea341eb93d9f476db6500a5b96292ef987565623eecc183d600fd201230c7de"
+  },
+  "contracts": [
+    {
+      "file": "packages/api_contracts/openapi.yaml",
+      "scope": "whole",
+      "operations": {},
+      "fingerprint": "755218b6a209444cdda82fd5cd55c684b2c678b57d2e62abe4ce19151271a5ed"
+    }
+  ],
+  "depends_on": []
+}

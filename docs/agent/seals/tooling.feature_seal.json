@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "feature": "tooling.feature_seal",
+  "title": "SHA-256 feature and session seal tool",
+  "seal": "66cd5eba79a2ebb37f85d476cd581417046d9b1cbb43471ae7b2a81a877ce504",
+  "files": {
+    "tools/feature_seal/README.md": "2329690eb87535fffcc3b3c2ec397e74d423f29b5cfce41eacac4ea3879a7e8b",
+    "tools/feature_seal/analysis_options.yaml": "9877238e0621c251716ebd162a3c1cfcda1dd9daf1fcbf164faf26171483eb68",
+    "tools/feature_seal/bin/feature_seal.dart": "d4815b658a73ca754687d4cb28aba6c42c13b0dd35578a40c8d57921b0819588",
+    "tools/feature_seal/lib/feature_seal.dart": "3adcdbdd6626f791a8842fe1dec1bd0b41994cbbbf1586fe79ced62263a1131d",
+    "tools/feature_seal/pubspec.lock": "4012f04ac522bf4b2523edbfcd758cc990369e7c0c4ef860ead14d364acdd7fe",
+    "tools/feature_seal/pubspec.yaml": "0dd81ec715675c386ecccf33fb53203299cce293eef9334010ae0f78f60151eb",
+    "tools/feature_seal/test/feature_seal_test.dart": "fdb279531604f9de230a0e2557cfe009b05050488b297387ccecf6df7d02154e"
+  },
+  "contracts": [],
+  "depends_on": []
+}

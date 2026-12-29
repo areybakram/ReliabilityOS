@@ -1,0 +1,86 @@
+# ReliabilityOS
+
+ReliabilityOS is a mobile-first incident response platform for software houses and agencies that operate systems for multiple clients. This repository contains the architecture, product design, Flutter mobile application and NestJS backend. The web console and marketing site will live alongside them in this monorepo.
+
+> `ReliabilityOS` is an internal codename. The name must be replaced and checked before any public release.
+
+## Sources of truth
+
+| Concern | Source |
+| --- | --- |
+| Behaviour, architecture and release scope | [`docs/spec.md`](docs/spec.md), exported from [`docs/ReliabilityOS_Production_Architecture_v2 (2).docx`](docs/ReliabilityOS_Production_Architecture_v2%20(2).docx) |
+| Mobile visual design | [`ReliabilityOS_final_design/DESIGN_SPEC.md`](ReliabilityOS_final_design/DESIGN_SPEC.md) and the PNG references in `ReliabilityOS_final_design/mobile/` |
+| Agent working rules | [`AGENTS.md`](AGENTS.md) |
+| Current implementation state | [`docs/agent/IMPLEMENTATION.md`](docs/agent/IMPLEMENTATION.md) |
+| API contract | [`packages/api_contracts/openapi.yaml`](packages/api_contracts/openapi.yaml) |
+| Architecture decisions | [`docs/adr/`](docs/adr/) |
+
+If code and the specification disagree, stop, decide which is correct, and update both in the same change.
+
+## Repository layout
+
+```text
+apps/mobile/            Flutter application (Android and iOS)
+apps/server/            NestJS/Fastify modular monolith, worker and scheduler roles
+packages/design_system/ Visual language, components, icons and chart primitives
+packages/api_contracts/ Generated OpenAPI contract, fixtures and generated client
+infra/docker/           Local PostgreSQL and Redis containers
+tools/feature_seal/     SHA-256 feature seals, impact analysis and session seals
+docs/adr/               Architecture decision records
+docs/agent/             Agent state, sessions, feature manifests and seals
+docs/backend/           Deferred provider backlog and backend notes
+```
+
+## Current status
+
+Phase 0 (guardrails and repository foundation) is complete. Stage A (backend platform foundation and mobile design foundation) is in progress:
+
+- Backend scaffold exists with Node/pnpm workspace, NestJS/Fastify, validated config, PostgreSQL/Redis wiring, health endpoints, version policy endpoint, Drizzle platform tables and generated OpenAPI.
+- The mobile app is still the localized Phase 0 bootstrap; the design system and shell are next.
+- Docker Desktop and WSL2 were installed on the current Windows machine and need a reboot before PostgreSQL/Redis containers and Testcontainers integration tests can run.
+- Push notifications are the only paging channel. Transactional email is enabled server-side through Resend via environment-only secrets (ADR-0008). WhatsApp, SMS, voice and Slack remain deferred in [`docs/backend/FUTURE_PROVIDERS.md`](docs/backend/FUTURE_PROVIDERS.md).
+
+See `docs/agent/IMPLEMENTATION.md` and the latest file in `docs/agent/sessions/`.
+
+## Local setup
+
+Prerequisites: Flutter 3.50.4 (Dart 3.14.4), Node 24.13.0, pnpm 10.34.10, Python 3, Git and Docker Desktop with WSL2.
+
+```powershell
+# Backend
+pnpm install
+Copy-Item apps\server\.env.example apps\server\.env
+pnpm infra:up
+pnpm --filter @reliabilityos/server db:migrate
+pnpm --filter @reliabilityos/server dev
+
+# Backend checks
+pnpm --filter @reliabilityos/server typecheck
+pnpm --filter @reliabilityos/server lint
+pnpm --filter @reliabilityos/server test
+pnpm --filter @reliabilityos/server build
+pnpm --filter @reliabilityos/server openapi:generate
+pnpm --filter @reliabilityos/server email:test -- --to <address>
+
+# Mobile
+Set-Location apps\mobile
+flutter pub get
+flutter analyze
+flutter test
+flutter run -t lib\main_dev.dart
+Set-Location ..\..
+
+# Feature seals
+Set-Location tools\feature_seal
+dart pub get
+dart run bin\feature_seal.dart check --root ..\..
+Set-Location ..\..
+```
+
+The development entrypoint defaults to `http://10.0.2.2:3000` for the API and `http://localhost:3000` for the web console. Staging and production require `API_BASE_URL` and `WEB_BASE_URL` through `--dart-define` or `--dart-define-from-file`.
+
+The executable API contract at `packages/api_contracts/openapi.yaml` is generated from implemented backend DTOs. Do not edit it by hand. The planning backlog is `docs/api/mobile-openapi-draft.yaml`.
+
+## Working in sessions
+
+Every working session ends with one immutable session record in `docs/agent/sessions/`, an updated `docs/agent/IMPLEMENTATION.md`, updated seals where needed, and a SHA-256 record in `docs/agent/SESSIONS.sha256`. Read `AGENTS.md` before editing.

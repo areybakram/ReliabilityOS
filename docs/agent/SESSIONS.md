@@ -1,0 +1,9 @@
+# Session index
+
+One row per working session. Session files are append-only and their hashes live in `SESSIONS.sha256`.
+
+| Session | Date | Phase | Status | Summary | Session file |
+| --- | --- | --- | --- | --- | --- |
+| S-0001 | 2026-12-29 | Phase 0 | Complete | Repository guardrails, spec export, API draft, Flutter scaffold and feature-seal tool | [S-0001](sessions/S-0001-2026-12-29-phase-0-foundation.md) |
+| S-0002 | 2026-12-29 | Stage A | Partial | Backend platform foundation, Docker install and push-only provider decision; reboot required | [S-0002](sessions/S-0002-2026-12-29-backend-platform-foundation.md) |
+| S-0003 | 2026-12-29 | Stage A | Complete | Resend transactional email provider, env-only secret, accepted live test and deferred-provider update | [S-0003](sessions/S-0003-2026-12-29-resend-email-provider.md) |

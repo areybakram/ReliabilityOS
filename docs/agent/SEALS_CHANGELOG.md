@@ -1,0 +1,108 @@
+# Feature seal changelog
+
+Append-only log of reseals. Every entry needs passing tests and a reason.
+
+## repo.foundation — 2026-12-28T12:47:04.087241Z
+
+- Old: none
+- New: `87d5dcd28fe3536a02ba55eb2c04aaa9d037c5cb5a924eac853451d573b8467a`
+- Files: 8
+- Contracts: 0
+- Reason: Initial Phase 0 repository guardrails, source export tool and CI workflow
+
+## api.contracts — 2026-12-28T12:47:13.219589Z
+
+- Old: none
+- New: `aa89d7b42b76e9c20789526cb0b2a26c4df9a078d8dea64d546b5130db54e62d`
+- Files: 8
+- Contracts: 1
+- Reason: Initial mobile OpenAPI draft and gap report
+
+## design_system.foundation — 2026-12-28T12:47:21.630560Z
+
+- Old: none
+- New: `ba6d7b9c78ec023ed60848b6bf9a28728c56a52e3bd9014b6f1fa2a8ab94d801`
+- Files: 6
+- Contracts: 0
+- Reason: Initial design system package scaffold
+
+## tooling.feature_seal — 2026-12-28T12:47:29.770380Z
+
+- Old: none
+- New: `66cd5eba79a2ebb37f85d476cd581417046d9b1cbb43471ae7b2a81a877ce504`
+- Files: 7
+- Contracts: 0
+- Reason: Initial feature and session seal tool
+
+## mobile.bootstrap — 2026-12-28T12:47:38.364701Z
+
+- Old: none
+- New: `2a791db2a6406ace15366ace30784fd1705e61a5eb890ead3f8bb36a2f8bbacd`
+- Files: 79
+- Contracts: 1
+- Reason: Initial Flutter bootstrap, configuration and architecture tests
+
+## repo.foundation — 2026-12-29T04:47:15.507100Z
+
+- Old: `87d5dcd28fe3536a02ba55eb2c04aaa9d037c5cb5a924eac853451d573b8467a`
+- New: `5be76029bc7655c6735c95486a578341fe21c1abb80f100cd93f14a932109da7`
+- Files: 8
+- Contracts: 0
+- Reason: Mark Phase 0 complete and ignore Android Kotlin session output
+
+## mobile.bootstrap — 2026-12-29T04:47:24.003348Z
+
+- Old: `2a791db2a6406ace15366ace30784fd1705e61a5eb890ead3f8bb36a2f8bbacd`
+- New: `5aa422d73273b88bbe45d8d15b51166c10037b363f5e9b796b4be5deb8d2d6ee`
+- Files: 79
+- Contracts: 1
+- Reason: Configure Android compileSdk 37, desugaring and Windows Kotlin cache workaround; build verified
+
+## server.platform — 2026-12-29T06:35:35.246188Z
+
+- Old: none
+- New: `4b33777accd304639baabbd6197cd231ee66743816fdab1ff4b7aa80c4c79414`
+- Files: 49
+- Contracts: 1
+- Reason: Initial backend platform with API version endpoint, Docker infra, Drizzle base and tests
+
+## api.contracts — 2026-12-29T06:35:43.717442Z
+
+- Old: `aa89d7b42b76e9c20789526cb0b2a26c4df9a078d8dea64d546b5130db54e62d`
+- New: `0d98a1d8a9bcee711263d753c44f574594dadddc76b09136e4fd4e3979952e36`
+- Files: 8
+- Contracts: 1
+- Reason: Official contract generated from app-version endpoint; planning draft moved to docs and package test updated
+
+## mobile.bootstrap — 2026-12-29T06:35:52.436023Z
+
+- Old: `5aa422d73273b88bbe45d8d15b51166c10037b363f5e9b796b4be5deb8d2d6ee`
+- New: `b220df7e6e12a9e9162e8282db46a15488f6186b412ab31aad9083d1adea15df`
+- Files: 79
+- Contracts: 1
+- Reason: Manifest now declares dependencies on backend platform and repository foundation
+
+## repo.foundation — 2026-12-29T06:36:01.119162Z
+
+- Old: `5be76029bc7655c6735c95486a578341fe21c1abb80f100cd93f14a932109da7`
+- New: `345eb7ee275325c5559a8160ca99f5e92db89c430b03e02a66ce73c8c0d75d8b`
+- Files: 14
+- Contracts: 0
+- Reason: Add Node/pnpm workspace, backend CI, push-only decision links and updated project status
+
+## server.platform — 2026-12-29T07:03:57.022054Z
+
+- Old: `4b33777accd304639baabbd6197cd231ee66743816fdab1ff4b7aa80c4c79414`
+- New: `780ddef0c191a501ad5a38f52f12c9712d2890f7251dd979ecf8be88a3247cd4`
+- Files: 54
+- Contracts: 1
+- Reason: Add Resend email provider with env-only config, tests and CLI test command
+
+## repo.foundation — 2026-12-29T07:04:06.023228Z
+
+- Old: `345eb7ee275325c5559a8160ca99f5e92db89c430b03e02a66ce73c8c0d75d8b`
+- New: `1f111560c6d3cc8e62c89410d92c6302b212d8a63d1b94a5fab8d8394a7d7f3c`
+- Files: 14
+- Contracts: 0
+- Reason: Record Resend email decision, docs and dependency lock
+

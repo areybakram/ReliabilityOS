@@ -1,0 +1,30 @@
+id: server.platform
+title: Backend platform, Resend email provider, app-version endpoint and Drizzle base
+owns:
+  - apps/server/.env.example
+  - apps/server/.prettierignore
+  - apps/server/.prettierrc.json
+  - apps/server/.swcrc
+  - apps/server/README.md
+  - apps/server/drizzle
+  - apps/server/drizzle.config.ts
+  - apps/server/eslint.config.mjs
+  - apps/server/package.json
+  - apps/server/src
+  - apps/server/test
+  - apps/server/tsconfig.build.json
+  - apps/server/tsconfig.json
+  - apps/server/vitest.config.mts
+  - infra/docker
+contracts:
+  - file: packages/api_contracts/openapi.yaml
+    operations:
+      - GET /v1/app/version
+depends_on:
+  - api.contracts
+  - repo.foundation
+tests:
+  - pnpm --filter @reliabilityos/server typecheck
+  - pnpm --filter @reliabilityos/server lint
+  - pnpm --filter @reliabilityos/server test
+  - pnpm --filter @reliabilityos/server build

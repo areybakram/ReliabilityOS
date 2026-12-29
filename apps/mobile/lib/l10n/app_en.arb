@@ -1,0 +1,24 @@
+{
+  "@@locale": "en",
+  "appTitle": "ReliabilityOS",
+  "@appTitle": {
+    "description": "Application title used before the final product name is selected."
+  },
+  "foundationReadyTitle": "Foundation ready",
+  "@foundationReadyTitle": {
+    "description": "Temporary bootstrap screen heading shown in Phase 0."
+  },
+  "foundationReadyBody": "This build contains no product features yet.",
+  "@foundationReadyBody": {
+    "description": "Temporary bootstrap screen body shown in Phase 0."
+  },
+  "environmentLabel": "Environment: {environment}",
+  "@environmentLabel": {
+    "description": "Shows the active build environment on the bootstrap screen.",
+    "placeholders": {
+      "environment": {
+        "type": "String"
+      }
+    }
+  }
+}

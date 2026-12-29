@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "feature": "repo.foundation",
+  "title": "Repository guardrails, source export and CI",
+  "seal": "1f111560c6d3cc8e62c89410d92c6302b212d8a63d1b94a5fab8d8394a7d7f3c",
+  "files": {
+    ".editorconfig": "37454ce746c6311b46fdbbc86af5d64be02e2bc7f66042154f3dac193876ece5",
+    ".gitattributes": "6df090e0caf12f3463ecc1c7edd27dca215aca033788a749d9ac79c324d533cb",
+    ".github/workflows/ci.yml": "389d121c0a26e86c715dc6c7e37d5960de2d67694168969641649b3edb5c7dd6",
+    ".gitignore": "a176808213bbe199338c36adca2eec9ce85f98e13a20446a1483261f86add095",
+    ".node-version": "55ce66383dffcaf804e6d3b03993b0d332cb5d7c38e26e9f92fb78ab040dc70c",
+    ".npmrc": "7151cf397def0c2cb0ab65643701d27d335a72c90f775675b5f826bc7005818a",
+    "AGENTS.md": "d17ed0599a16b60d6378768a10f25c1270270c0b7afc1032492ed84616802aee",
+    "CLAUDE.md": "b230c442894ab3218a1031331b86f7c385817f9673c3ede3978ea3bfbd4418d6",
+    "README.md": "3a5ce22105b71f4827c13103f9a2f6540b73c971ebefe938f4abfab3f242f739",
+    "package.json": "cf964c0454b279b465bcdea943c879976fa1f996f06598ce597de9c0f1d82e07",
+    "pnpm-lock.yaml": "2eac644b38311dcc1600e30cd98e456614e4d72045aa964deddeea9f80ccb4c0",
+    "pnpm-workspace.yaml": "3d5f72d553a7c17df8ed3fdad81cce0241cd96358d17d95da18e0a4b576b2988",
+    "tools/sync_spec.py": "4eebb2e576229d4a85fa8dacb8d18d2bf7b56394665608ec228ce37010043348",
+    "tsconfig.base.json": "530ac47eb7d6406db0b97442ab655180ed60105b6554600ef47bef883c22dc80"
+  },
+  "contracts": [],
+  "depends_on": []
+}

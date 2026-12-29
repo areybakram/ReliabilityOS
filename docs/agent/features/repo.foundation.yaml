@@ -1,0 +1,20 @@
+id: repo.foundation
+title: Repository guardrails, source export and CI
+owns:
+  - .editorconfig
+  - .gitattributes
+  - .gitignore
+  - .node-version
+  - .npmrc
+  - AGENTS.md
+  - CLAUDE.md
+  - README.md
+  - package.json
+  - pnpm-lock.yaml
+  - pnpm-workspace.yaml
+  - tsconfig.base.json
+  - .github/workflows/ci.yml
+  - tools/sync_spec.py
+depends_on: []
+tests:
+  - py tools/sync_spec.py --check

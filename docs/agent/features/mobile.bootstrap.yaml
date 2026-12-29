@@ -1,0 +1,32 @@
+id: mobile.bootstrap
+title: Flutter bootstrap, configuration and architecture tests
+owns:
+  - apps/mobile/pubspec.yaml
+  - apps/mobile/pubspec.lock
+  - apps/mobile/analysis_options.yaml
+  - apps/mobile/l10n.yaml
+  - apps/mobile/README.md
+  - apps/mobile/.metadata
+  - apps/mobile/.gitignore
+  - apps/mobile/android
+  - apps/mobile/ios
+  - apps/mobile/lib/main_dev.dart
+  - apps/mobile/lib/main_staging.dart
+  - apps/mobile/lib/main_prod.dart
+  - apps/mobile/lib/app
+  - apps/mobile/lib/core/config
+  - apps/mobile/lib/l10n
+  - apps/mobile/test/app
+  - apps/mobile/test/architecture
+  - apps/mobile/test/core/config
+contracts:
+  - file: packages/api_contracts/openapi.yaml
+    operations:
+      - GET /v1/app/version
+depends_on:
+  - api.contracts
+  - design_system.foundation
+  - repo.foundation
+  - server.platform
+tests:
+  - cd apps/mobile && flutter test
