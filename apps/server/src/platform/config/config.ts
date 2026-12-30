@@ -48,6 +48,19 @@ export interface OutboxSettings {
   readonly pollIntervalMs: number;
 }
 
+export interface IncidentSettings {
+  readonly reopenWindowMinutes: number;
+}
+
+export interface AlertSettings {
+  readonly flappingTransitions: number;
+  readonly flappingWindowMinutes: number;
+}
+
+export interface IngestionSettings {
+  readonly rateLimitPerMinute: number;
+}
+
 export interface AppConfig {
   readonly nodeEnv: NodeEnvironment;
   readonly isProduction: boolean;
@@ -61,6 +74,9 @@ export interface AppConfig {
   readonly email: EmailSettings;
   readonly auth: AuthSettings;
   readonly outbox: OutboxSettings;
+  readonly incidents: IncidentSettings;
+  readonly alerts: AlertSettings;
+  readonly ingestion: IngestionSettings;
 }
 
 const semverPattern = /^[0-9]+\.[0-9]+\.[0-9]+([+-][A-Za-z0-9.-]+)?$/;
@@ -135,6 +151,10 @@ const environmentSchema = z
     OUTBOX_RETRY_BASE_DELAY_SECONDS: z.coerce.number().int().min(1).max(3600).default(30),
     OUTBOX_LEASE_SECONDS: z.coerce.number().int().min(5).max(3600).default(60),
     OUTBOX_POLL_INTERVAL_MS: z.coerce.number().int().min(100).max(60000).default(500),
+    INCIDENT_REOPEN_WINDOW_MINUTES: z.coerce.number().int().min(1).max(10080).default(30),
+    ALERT_FLAPPING_TRANSITIONS: z.coerce.number().int().min(2).max(100).default(4),
+    ALERT_FLAPPING_WINDOW_MINUTES: z.coerce.number().int().min(1).max(1440).default(15),
+    INGEST_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).max(100000).default(600),
   })
   .superRefine((value, context) => {
     if (value.NODE_ENV !== 'production') {
@@ -260,6 +280,16 @@ export function loadConfig(rawEnvironment: NodeJS.ProcessEnv = process.env): App
       retryBaseDelaySeconds: environment.OUTBOX_RETRY_BASE_DELAY_SECONDS,
       leaseSeconds: environment.OUTBOX_LEASE_SECONDS,
       pollIntervalMs: environment.OUTBOX_POLL_INTERVAL_MS,
+    }),
+    incidents: Object.freeze({
+      reopenWindowMinutes: environment.INCIDENT_REOPEN_WINDOW_MINUTES,
+    }),
+    alerts: Object.freeze({
+      flappingTransitions: environment.ALERT_FLAPPING_TRANSITIONS,
+      flappingWindowMinutes: environment.ALERT_FLAPPING_WINDOW_MINUTES,
+    }),
+    ingestion: Object.freeze({
+      rateLimitPerMinute: environment.INGEST_RATE_LIMIT_PER_MINUTE,
     }),
   });
 }

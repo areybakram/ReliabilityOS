@@ -33,13 +33,14 @@ docs/backend/           Deferred provider backlog and backend notes
 
 ## Current status
 
-Phase 0, Stage A and Stage B are complete (Stage B has no phone verification because SMS/voice providers are deferred):
+Phase 0, Stage A and Stage B are complete. Stage C is **partial**: backend catalog, durable ingestion and incident core are built; mobile catalog/incident screens and cache are next.
 
-- Backend: NestJS/Fastify API, validated config, PostgreSQL/Redis via Docker, migrations and forced RLS on tenant tables, Testcontainers tests, Resend email provider via transactional outbox worker, generated OpenAPI contract (app version + auth/me/invitation operations).
-- Identity and tenancy: owner registration, password login, TOTP MFA setup/verify/recovery codes, refresh rotation with reuse grace, logout, `/v1/me`, session list/revoke, invitations (create/preview/accept/revoke/expiry), forgot/reset password with single-use tokens, login/forgot rate limiting, append-only audit logs and outbox email dispatch outside transactions.
-- Mobile: design system, five-tab shell, generated Dart API client, version/update gate, and the auth feature (sign-in, MFA code/recovery, forgot/reset password, accept invitation, organisation switch, secure refresh-token storage, single-flight refresh, session-expired and access-removed handling, cache clearing on org switch/logout).
+- Backend: NestJS/Fastify API, validated config, PostgreSQL/Redis via Docker, migrations and forced RLS on tenant tables, Testcontainers tests, Resend email provider via transactional outbox worker, generated OpenAPI contract.
+- Identity and tenancy (Stage B): owner registration, password login, TOTP MFA, refresh rotation with reuse grace, logout, `/v1/me`, session list/revoke, invitations, forgot/reset password, login/forgot rate limiting, append-only audit logs and outbox email dispatch.
+- Stage C backend C1/C2: clients/projects/services/SLA targets/dependencies with archive, integrations with one-time/rotatable secrets and default service mapping, generic/Alertmanager/Uptime Kuma adapters, partitioned raw events with receipts/dedup and outbox processing, dead letters/replay, Redis-safe ingestion limits, alert dedup/ordering/flapping/auto-resolve, incident state machine/timeline/responders/actions, idempotency and version conflict handling.
+- Mobile (Stage B + Stage C pending): design system, shell, generated client, version gate and auth feature (sign-in, MFA, forgot/reset, invitations, org switch, secure token storage, single-flight refresh, session-expired/access-removed handling). Stage C mobile services/incidents/Drift cache not built yet; see `docs/agent/ROADMAP.md`.
 - Push notifications remain the only paging channel; transactional email via Resend is enabled; WhatsApp, SMS, voice and Slack stay deferred in [`docs/backend/FUTURE_PROVIDERS.md`](docs/backend/FUTURE_PROVIDERS.md).
-- Phone verification, mobile deep-link platform registration (Q-008), push flows, later incident stages, device smoke tests and remote CI remain unverified/not built.
+- Phone verification, mobile deep-link platform registration (Q-008), paging/on-call (Stage D), reports/insights/reviews (Stage E), device smoke tests and remote CI remain unbuilt/unverified.
 
 See `docs/agent/IMPLEMENTATION.md` and the latest file in `docs/agent/sessions/`.
 

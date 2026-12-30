@@ -6,7 +6,12 @@ import { APP_CONFIG, type AppConfig } from '../config/config';
 import { DatabaseService } from '../database/database.service';
 import { AppLoggerService } from '../logging/app-logger.service';
 import { EMAIL_SENDER, EmailSendError, type EmailSender } from '../email/email';
-import { EMAIL_SEND_TOPIC, type OutboxEmailPayload } from './outbox';
+import {
+  EMAIL_SEND_TOPIC,
+  OutboxHandlerError,
+  type OutboxEmailPayload,
+  type OutboxHandlerRegistration,
+} from './outbox';
 
 export interface OutboxProcessResult {
   readonly outcome: 'empty' | 'published' | 'retry_scheduled' | 'dead_lettered';
@@ -36,6 +41,8 @@ function parseEmailPayload(payload: Record<string, unknown>): OutboxEmailPayload
 
 @Injectable()
 export class OutboxRelayService {
+  private readonly handlers = new Map<string, OutboxHandlerRegistration>();
+
   constructor(
     @Inject(APP_CONFIG) private readonly config: AppConfig,
     @Inject(APP_CLOCK) private readonly clock: Clock,
@@ -44,6 +51,10 @@ export class OutboxRelayService {
     @Inject(EMAIL_SENDER) private readonly emailSender: EmailSender,
     private readonly logger: AppLoggerService,
   ) {}
+
+  registerHandler(topic: string, registration: OutboxHandlerRegistration): void {
+    this.handlers.set(topic, registration);
+  }
 
   async processAvailable(limit = 50): Promise<number> {
     let processed = 0;
@@ -81,11 +92,29 @@ export class OutboxRelayService {
       });
       return { outcome: 'published', messageId: claimed.id };
     } catch (error) {
-      const retryable = error instanceof EmailSendError ? error.retryable : true;
+      const retryable =
+        error instanceof EmailSendError || error instanceof OutboxHandlerError
+          ? error.retryable
+          : true;
       const errorCode =
-        error instanceof EmailSendError ? error.providerCode : 'unexpected_dispatch_error';
+        error instanceof EmailSendError
+          ? error.providerCode
+          : error instanceof OutboxHandlerError
+            ? error.code
+            : 'unexpected_dispatch_error';
       if (!retryable || claimed.attempts >= this.config.outbox.maxAttempts) {
         await this.deadLetter(claimed.id, now, errorCode);
+        const registration = this.handlers.get(claimed.topic);
+        if (registration?.onDeadLetter !== undefined) {
+          try {
+            await registration.onDeadLetter(claimed.payload, errorCode);
+          } catch {
+            this.logger.warn('Outbox dead-letter callback failed', {
+              outboxId: claimed.id,
+              topic: claimed.topic,
+            });
+          }
+        }
         this.logger.error('Outbox message dead-lettered', {
           outboxId: claimed.id,
           topic: claimed.topic,
@@ -156,10 +185,16 @@ export class OutboxRelayService {
 
   private async dispatch(row: ClaimedOutboxRow): Promise<void> {
     if (row.topic !== EMAIL_SEND_TOPIC) {
-      throw new EmailSendError('Unsupported outbox topic', {
-        providerCode: 'unsupported_topic',
-        retryable: false,
-      });
+      const registration = this.handlers.get(row.topic);
+      if (registration === undefined) {
+        throw new OutboxHandlerError(
+          `Unsupported outbox topic: ${row.topic}`,
+          'unsupported_topic',
+          false,
+        );
+      }
+      await registration.handle(row.payload);
+      return;
     }
     const payload = parseEmailPayload(row.payload);
     if (payload === null) {

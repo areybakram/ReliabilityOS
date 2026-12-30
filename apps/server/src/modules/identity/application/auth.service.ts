@@ -439,6 +439,13 @@ export class AuthService {
     return { codes: recovery.codes, generatedAt: now };
   }
 
+  async getUserSummary(
+    userId: string,
+  ): Promise<{ id: string; fullName: string; email: string } | null> {
+    const user = await this.repository.findUserById(userId);
+    return user === null ? null : { id: user.id, fullName: user.fullName, email: user.email };
+  }
+
   async createSessionForUser(
     user: UserRecord,
     device: dto.DeviceContext,

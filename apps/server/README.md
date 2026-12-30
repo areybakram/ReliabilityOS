@@ -4,20 +4,21 @@ Modular NestJS backend for ReliabilityOS. The mobile app and backend are built t
 
 ## Current state
 
-Stage B backend identity and tenancy are complete (phone verification remains deferred with SMS/voice providers):
+Stage B backend identity and tenancy are complete. Stage C backend catalog, durable ingestion and incident core are implemented (C1/C2); Stage C mobile is pending (phone verification and paging remain deferred).
 
 - NestJS with the Fastify adapter and strict TypeScript.
 - Runtime entrypoints for the API process (`src/main.api.ts`) and the outbox relay worker (`src/main.worker.ts`).
 - Validated environment configuration using Zod.
 - PostgreSQL and Redis connection services with readiness checks.
 - Standard request IDs, server-time headers, validation errors, error shape and structured Pino logs.
-- Identity core: owner registration, password login, TOTP MFA setup/verify/recovery codes, rotating refresh tokens, logout, `/v1/me`, session list/revoke, invitations (create/preview/accept/revoke/expiry), forgot/reset password with single-use tokens, login/forgot rate limiting and append-only audit logs.
-- Forced row-level security on `organizations`, `memberships`, `invitations` and `audit_logs`; pre-organisation invitation lookups use narrow `SECURITY DEFINER` functions. Global identity tables are outside tenant RLS.
+- Identity core (Stage B): registration, login, TOTP MFA, refresh rotation, logout, `/v1/me`, sessions, invitations, password reset, rate limiting, audit logs and RLS.
+- Catalog/integrations/ingestion/alerts/incidents (Stage C backend): clients, SLA targets, projects, services (archive + dependencies), integration secrets/default service, generic/Alertmanager/Uptime Kuma adapters, partitioned raw events, event receipts/dedup, outbox processing with retries/dead letters/replay, alert dedup/ordering/flapping/auto-resolve, incident state machine/timeline/responders/actions/read APIs with idempotency and version checks.
+- Forced RLS on all tenant tables; pre-organisation integration lookup uses a narrow `SECURITY DEFINER` function.
 - `GET /v1/app/version` and internal `/health/live`/`/health/ready` endpoints.
-- Drizzle schema and migrations for platform outbox/inbox plus identity, tenancy and audit tables.
+- Drizzle schema and migrations through `0003_condemned_timeslip.sql`.
 - OpenAPI generated from implemented DTOs into `packages/api_contracts/openapi.yaml`; generated Dart client is in sync.
-- Transactional email through Resend behind an `EmailSender` port; identity flows enqueue `email.send` outbox rows inside their transactions and the worker relays them outside transactions with retries and idempotency keys.
-- Vitest unit and Fastify HTTP tests, plus Testcontainers integration tests for migrations, runtime-role limits, RLS context, auth, invitations, password reset, outbox retries, rate limits and audit logs.
+- Transactional email through Resend behind an `EmailSender` port and the outbox relay worker.
+- Vitest unit and Fastify HTTP tests, plus Testcontainers integration tests for migrations, RLS, auth, invitations/reset/outbox, catalog/integration/ingestion/alerts/incidents.
 
 ## Prerequisites
 

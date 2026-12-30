@@ -1,0 +1,17 @@
+id: server.ingestion
+title: Durable raw event ingestion, receipts, outbox processing, dead letters and replay
+owns:
+  - apps/server/src/modules/ingestion
+contracts:
+  - file: packages/api_contracts/openapi.yaml
+    operations:
+      - POST /v1/ingest/{integrationId}
+      - POST /v1/orgs/{orgId}/integrations/{integrationId}/test
+      - GET /v1/orgs/{orgId}/ingestion/dead-letters
+      - POST /v1/orgs/{orgId}/ingestion/dead-letters/{rawEventId}/replay
+depends_on:
+  - api.contracts
+  - server.alerts
+  - server.integrations
+  - server.platform
+  - server.tenancy

@@ -11,8 +11,13 @@ import 'package:api_contracts/src/auth/bearer_auth.dart';
 import 'package:api_contracts/src/auth/oauth.dart';
 import 'package:api_contracts/src/api/app_api.dart';
 import 'package:api_contracts/src/api/auth_api.dart';
+import 'package:api_contracts/src/api/catalog_api.dart';
+import 'package:api_contracts/src/api/incidents_api.dart';
+import 'package:api_contracts/src/api/ingest_api.dart';
+import 'package:api_contracts/src/api/integrations_api.dart';
 import 'package:api_contracts/src/api/me_api.dart';
 import 'package:api_contracts/src/api/organizations_api.dart';
+import 'package:api_contracts/src/api/services_api.dart';
 
 class ApiContracts {
   static const String basePath = r'https://api.dev.reliabilityos.invalid';
@@ -142,6 +147,30 @@ class ApiContracts {
     return AuthApi(dio, serializers);
   }
 
+  /// Get CatalogApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  CatalogApi getCatalogApi() {
+    return CatalogApi(dio, serializers);
+  }
+
+  /// Get IncidentsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  IncidentsApi getIncidentsApi() {
+    return IncidentsApi(dio, serializers);
+  }
+
+  /// Get IngestApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  IngestApi getIngestApi() {
+    return IngestApi(dio, serializers);
+  }
+
+  /// Get IntegrationsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  IntegrationsApi getIntegrationsApi() {
+    return IntegrationsApi(dio, serializers);
+  }
+
   /// Get MeApi instance, base route and serializer can be overridden by a given but be careful,
   /// by doing that all interceptors will not be executed
   MeApi getMeApi() {
@@ -152,5 +181,11 @@ class ApiContracts {
   /// by doing that all interceptors will not be executed
   OrganizationsApi getOrganizationsApi() {
     return OrganizationsApi(dio, serializers);
+  }
+
+  /// Get ServicesApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  ServicesApi getServicesApi() {
+    return ServicesApi(dio, serializers);
   }
 }

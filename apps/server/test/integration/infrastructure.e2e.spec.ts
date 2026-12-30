@@ -153,7 +153,7 @@ describe('PostgreSQL, Redis and migration infrastructure', () => {
     const migrations = await migrationPool!.query<{ count: number }>(
       'select count(*)::int as count from drizzle.__drizzle_migrations',
     );
-    expect(migrations.rows[0]?.count).toBe(3);
+    expect(migrations.rows[0]?.count).toBe(4);
 
     const id = uuidv7();
     await appPool!.query(
@@ -187,13 +187,35 @@ describe('PostgreSQL, Redis and migration infrastructure', () => {
       `select count(*)::int as count from pg_tables where schemaname = 'public'`,
     );
 
-    expect(migrationCount.rows[0]?.count).toBe(3);
-    expect(tableCount.rows[0]?.count).toBe(11);
+    expect(migrationCount.rows[0]?.count).toBe(4);
+    expect(tableCount.rows[0]?.count).toBe(28);
     const db = drizzle(migrationPool!);
     await expect(db.execute(sql`select 1`)).resolves.toBeDefined();
   });
 
   it('forces tenant isolation policies and hides rows without context', async () => {
+    const expectedRlsTables = [
+      'alert_occurrences',
+      'alerts',
+      'audit_logs',
+      'client_sla_targets',
+      'clients',
+      'event_receipts',
+      'idempotency_keys',
+      'incident_alerts',
+      'incident_counters',
+      'incident_responders',
+      'incident_timeline_events',
+      'incidents',
+      'integrations',
+      'invitations',
+      'memberships',
+      'organizations',
+      'projects',
+      'raw_events',
+      'service_dependencies',
+      'services',
+    ];
     const rls = await migrationPool!.query<{
       relname: string;
       relrowsecurity: boolean;
@@ -201,32 +223,50 @@ describe('PostgreSQL, Redis and migration infrastructure', () => {
     }>(
       `select relname, relrowsecurity, relforcerowsecurity
          from pg_class
-        where relname in ('organizations', 'memberships', 'invitations', 'audit_logs')
+        where relname = any($1::text[])
+        order by relname`,
+      [expectedRlsTables],
+    );
+    expect(rls.rows).toEqual(
+      expectedRlsTables.map((relname) => ({
+        relname,
+        relrowsecurity: true,
+        relforcerowsecurity: true,
+      })),
+    );
+
+    for (const table of [
+      'organizations',
+      'memberships',
+      'invitations',
+      'audit_logs',
+      'clients',
+      'projects',
+      'services',
+      'integrations',
+      'alerts',
+      'incidents',
+      'raw_events',
+      'idempotency_keys',
+    ]) {
+      const countResult = await appPool!.query<{ count: number }>(
+        `select count(*)::int as count from public.${table}`,
+      );
+      expect(countResult.rows[0]?.count, table).toBe(0);
+    }
+
+    const partitioned = await migrationPool!.query<{
+      relname: string;
+      relkind: string;
+    }>(
+      `select relname, relkind from pg_class
+        where relname in ('raw_events', 'raw_events_default')
         order by relname`,
     );
-    expect(rls.rows).toEqual([
-      { relname: 'audit_logs', relrowsecurity: true, relforcerowsecurity: true },
-      { relname: 'invitations', relrowsecurity: true, relforcerowsecurity: true },
-      { relname: 'memberships', relrowsecurity: true, relforcerowsecurity: true },
-      { relname: 'organizations', relrowsecurity: true, relforcerowsecurity: true },
+    expect(partitioned.rows).toEqual([
+      { relname: 'raw_events', relkind: 'p' },
+      { relname: 'raw_events_default', relkind: 'r' },
     ]);
-
-    const organizations = await appPool!.query<{ count: number }>(
-      'select count(*)::int as count from public.organizations',
-    );
-    const memberships = await appPool!.query<{ count: number }>(
-      'select count(*)::int as count from public.memberships',
-    );
-    const invitations = await appPool!.query<{ count: number }>(
-      'select count(*)::int as count from public.invitations',
-    );
-    const auditLogs = await appPool!.query<{ count: number }>(
-      'select count(*)::int as count from public.audit_logs',
-    );
-    expect(organizations.rows[0]?.count).toBe(0);
-    expect(memberships.rows[0]?.count).toBe(0);
-    expect(invitations.rows[0]?.count).toBe(0);
-    expect(auditLogs.rows[0]?.count).toBe(0);
   });
 
   it('keeps audit logs append-only for the runtime role', async () => {

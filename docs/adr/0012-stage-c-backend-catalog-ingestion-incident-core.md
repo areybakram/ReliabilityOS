@@ -1,0 +1,25 @@
+# ADR-0012: Stage C backend catalog, ingestion and incident core
+
+- Status: Accepted
+- Date: 2026-12-30
+- Deciders: Implementation agent under the architecture document
+
+## Context
+
+Stage C requires catalog entities, integrations, durable ingestion and an incident core before mobile incident screens can be built. Stage C backend C1/C2 was implemented in S-0008; mobile C3 remains open, so Stage C is Partial.
+
+## Decision
+
+- **Catalog** (`server.catalog`) owns `clients`, `client_sla_targets`, `projects`, `services` and `service_dependencies` with forced RLS by `app.org_id`. Services are archived (`archived_at`) rather than hard-deleted. Dependencies are directed edges validated for self-reference; cycles are allowed and read as flat edges without recursion. Service `escalation_policy_id` is stored but policy resolution is deferred to Stage D; read models return `escalationPolicy: null` until policies exist.
+- **Integrations** (`server.integrations`) own `integrations` with an endpoint id, SHA-256 secret hash (secret shown once and rotatable), default service/severity mapping and enabled flag. Pre-organisation ingestion lookups use the narrow `SECURITY DEFINER` `integration_lookup_by_endpoint` function. Provider adapters (`generic`, `alertmanager`, `uptime_kuma`) are pure TypeScript parsers producing the shared `NormalizedAlert` shape and are invoked server-side only. Bearer secret authentication is implemented; HMAC request signing is deferred.
+- **Ingestion** (`server.ingestion`) owns `event_receipts` and a monthly RANGE-partitioned `raw_events` table with a default partition and forced RLS. The ingest endpoint authenticates the integration secret, validates content type, JSON body nesting depth (<=16) and adapter shape, then in one transaction records the event receipt, raw event and `raw_event.process` outbox row and returns 202 after commit. Repeated deliveries increment receipt count without creating new raw events. Malformed payloads return 400 and are not stored. Redis-backed rate limiting fails open to storage with a local cap and returns 503 when limited (matching Alertmanager retry behaviour). A separate outbox worker handler processes pending raw events into alerts; retryable failures use outbox backoff, exhausted/non-retryable failures dead-letter both outbox and raw event rows, and admins can list/replay dead letters.
+- **Alerts** (`server.alerts`) own `alerts`, `alert_occurrences` and `incident_alerts`. Alerts deduplicate on `(integration_id, dedup_key)`, compare provider timestamps so older events cannot override newer state, track occurrence series, and mark flapping after more than the configured number of status transitions in a window. Test events are stored as `is_test` alerts and never create incidents. Resolved alerts trigger incident auto-resolve when the service setting is enabled and all linked alerts are resolved. Incident-alert read endpoints live in the alerts module to keep module dependencies one-way (`alerts -> incidents -> catalog`).
+- **Incidents** (`server.incidents`) own `incidents`, per-organisation counters, append-only `incident_timeline_events` (database trigger rejects update/delete) and `incident_responders`. The state machine supports `triggered -> investigating` on acknowledge, resolve and reopen; timestamps are separate from status. Actions require `Idempotency-Key` and `If-Match`; versions increment on every mutation; stale versions return 409 `version_conflict` with `details.current`. `IdempotencyService` uses transaction-local advisory locks on `(org_id, scope, key)` and stores responses in an RLS-scoped `idempotency_keys` table; reuse with a different request hash returns 409 `idempotency_conflict`. Declare rejects `pageOnCall=true` with `paging_unavailable`; Stage C exposes no paging or escalation fields.
+- **Read APIs** for mobile include cursor-paginated incident list/filters/timeline, filter options, incident detail (with SLA target clocks), responders, service list/detail/client detail read composition and alert detail/series. `ServiceListResponse` omits trend sparklines from the draft; `ClientDetail.report` is null until reporting exists.
+- **Platform** adds `IdempotencyModule`, a generic outbox topic handler registry with dead-letter callbacks, and environment settings for incident reopen window, alert flapping thresholds and ingestion rate limit.
+
+## Consequences
+
+- Backend C1/C2 exit criteria are covered by 46 passing backend tests including 7 Stage C Testcontainers tests (catalog/permissions, integrations/validation, generic/Alertmanager/Uptime Kuma ingestion, flapping/ordering, incident actions/idempotency/merge, concurrency/append-only timeline, dead-letter replay/Redis outage). Mobile C3 and Stage C completion remain open (S-0009).
+- HMAC request signing, provider timestamp signature windows, compatibility with Alertmanager 503 semantics on rate limits (implemented) and webhook replays remain documented limitations.
+- Escalation policy linkage, paging fields, notification attempts, reporting and SLA report objects are intentionally absent until their stages.

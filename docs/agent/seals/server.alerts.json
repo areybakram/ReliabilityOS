@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "feature": "server.alerts",
+  "title": "Alert normalization, deduplication, ordering, flapping and incident alert links",
+  "seal": "0ac48488a6d401ff0821d062e21c9e9c883a46fdf7d103b145f3826bb35eb219",
+  "files": {
+    "apps/server/src/modules/alerts/alerts.module.ts": "b7aaca701f1119bf6a7fc6beb15e9f7ca59d119c07e6940482037c6547a74c70",
+    "apps/server/src/modules/alerts/application/alerts.service.ts": "8f87548429d01b4992154a324aed34de082c78640fbae887320c35141c62d516",
+    "apps/server/src/modules/alerts/domain/alert.ts": "801c808223c994582cf3b98bfe9f4fae6842372fe1e0244ea6889908a7fc412d",
+    "apps/server/src/modules/alerts/infrastructure/alerts.repository.ts": "66d45009187c0c611798dce706307e7a606c2cd5e9168f96ecb0226c8f63f7ca",
+    "apps/server/src/modules/alerts/infrastructure/schema.ts": "75086f3bce0f5d14486cdec76af0e18a7bd6d1e5e7d4a7fe76801ea6ae3e04da",
+    "apps/server/src/modules/alerts/interface/alerts.controller.ts": "1d46a2a610203a1b85843e4764a6132b90a3dba6f271c2daabcad81a69793db8",
+    "apps/server/src/modules/alerts/interface/alerts.dto.ts": "afebcdba3f23b9d3eb2821fa775e61da20065c401b593a0cdf8c0e4e950a8eb5"
+  },
+  "contracts": [
+    {
+      "file": "packages/api_contracts/openapi.yaml",
+      "scope": "operations",
+      "operations": {
+        "GET /v1/orgs/{orgId}/incidents/{incidentId}/alert-series": "69ad4794ac7ffec4bca94e369fd85562b295ef3f59b394c1bd64632dccd2186e",
+        "GET /v1/orgs/{orgId}/incidents/{incidentId}/alerts": "0a59f0d010d07bcf4c4368702a7b5a3dfbda46f6a7b194b8d15a063c391f25be",
+        "GET /v1/orgs/{orgId}/incidents/{incidentId}/alerts/{alertId}": "7fab9120e991817e2ae98c66df3f696b8100590de733193c8f539237bc11f87f"
+      },
+      "fingerprint": "3c58c3f7311ab201d04d0f32ea8448f7fd555807d5d45a6de2bf33c1c124f7fd"
+    }
+  ],
+  "depends_on": [
+    "api.contracts",
+    "server.catalog",
+    "server.incidents",
+    "server.platform",
+    "server.tenancy"
+  ]
+}

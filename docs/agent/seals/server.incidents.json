@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "feature": "server.incidents",
+  "title": "Incident state machine, timeline, responders, actions, read APIs and Stage C integration tests",
+  "seal": "30e14b5eb6af4937b5197b47b953f0e79d49c7cdc0495a7ac8ad6cb97075ce7d",
+  "files": {
+    "apps/server/src/modules/incidents/application/incidents.service.ts": "2756f0e74b66ed17c905ba8e478a376f64dbb8e4b8f03f9a173391de7b6a3776",
+    "apps/server/src/modules/incidents/domain/incident.ts": "95b9a8383e44d3609878c8f19463b7511d8f18bf9f6bea3db134696e0bd3dd44",
+    "apps/server/src/modules/incidents/incidents.module.ts": "c9b0fdacdfd8e21811d1a4f8bdbf5c8d8f9202348e5d13e4b208859f6355e320",
+    "apps/server/src/modules/incidents/infrastructure/incidents.repository.ts": "06d3243010fe135eee37630ea46772a3dc3bc1fe9800b0b93ac1e36d78387811",
+    "apps/server/src/modules/incidents/infrastructure/schema.ts": "c3168d69756980a5e8958b5b629ef045891fe09d2b79f43dbc55c594083be5db",
+    "apps/server/src/modules/incidents/interface/incidents.controller.ts": "815deb2729e8115a8999b32823929ceb822e26f3103c67b6bf96db3d411f6454",
+    "apps/server/src/modules/incidents/interface/incidents.dto.ts": "76b95a4185c5229ac24c9096f21c4e68e02fd2cb2b30620c7b3d79d707c11635",
+    "apps/server/src/modules/incidents/interface/service-read.controller.ts": "3d791b2d7e49b89d6f4496ff2bbee3fd325adfb8232f3fc6e7cffe0e99d23865",
+    "apps/server/test/integration/stage-c.e2e.spec.ts": "8a5d600de23a2d584debe118a2afa80c7bdf4b76c7074d89e6b375178a556118"
+  },
+  "contracts": [
+    {
+      "file": "packages/api_contracts/openapi.yaml",
+      "scope": "operations",
+      "operations": {
+        "GET /v1/orgs/{orgId}/clients/{clientId}": "8b255fc8c414c90984d0a221dcdc4bc2b815f44026678ac1a56c0101e0119c79",
+        "GET /v1/orgs/{orgId}/incidents": "93686fc7dc5ba96b3a9891d1cbccf195d3c6f95d7c9c24a89c6850712e21dbe3",
+        "GET /v1/orgs/{orgId}/incidents/filter-options": "eb4b2a4ea9131c72078ebfe7296f77ad74174c00cfbaf4571dfb4b7d1ad31f60",
+        "GET /v1/orgs/{orgId}/incidents/{incidentId}": "85549d8d93265f74f8387b9425bfbc88ab31204e50da12425b9290394a5c4579",
+        "GET /v1/orgs/{orgId}/incidents/{incidentId}/responders": "49159b439b30248202e4143ecb38159efc13b02a0a50496bc3e70ff6d50d5482",
+        "GET /v1/orgs/{orgId}/incidents/{incidentId}/timeline": "8a9df5b018a3c7af3d19f87ac6946b25db0884ea4661cf3eb692f6beebbbffc9",
+        "GET /v1/orgs/{orgId}/services": "44b9e0f0a711cf29b44cff3e8c3736046a86d0ac34d532ad531522ac4e553fef",
+        "GET /v1/orgs/{orgId}/services/{serviceId}": "4e6e5568784ca511cdcc003082749fdd7b8d043922c04ca64080153187a5007e",
+        "POST /v1/orgs/{orgId}/incidents": "b00fafe756713997df9d9be7adac95426064b4ad8f1f41a7e1bcb4aa90375fce",
+        "POST /v1/orgs/{orgId}/incidents/{incidentId}/acknowledge": "485c59c64023faa8276227d59bd4b5f3013bc7f15353f7786459dfde06c5fd9a",
+        "POST /v1/orgs/{orgId}/incidents/{incidentId}/assign": "61dd8854b3c963aafb210f201c2d730f5067473fcb8531f98af19b458c073b01",
+        "POST /v1/orgs/{orgId}/incidents/{incidentId}/merge": "ee3906b678781a46b4b239767c017483b947f59a6662b342d93032aef00d2965",
+        "POST /v1/orgs/{orgId}/incidents/{incidentId}/notes": "e51b9e75e5ae4ebd62ba19b2e0927735a203ce20dba1ee166242b9e0d7ce38e4",
+        "POST /v1/orgs/{orgId}/incidents/{incidentId}/reopen": "b318f5d23699213c4d9a70733bab61660d8e6d9932f0ec8db2783f8345919774",
+        "POST /v1/orgs/{orgId}/incidents/{incidentId}/resolve": "8df17779ae771c811c12565bf29a1de083193f5689d91fc73c129913986d8c1e",
+        "POST /v1/orgs/{orgId}/incidents/{incidentId}/responders/{userId}": "bdde4f9bde3baabbab2d7f5b6bbd9038856eb322843a84f7829aee3a3ebd2e77",
+        "POST /v1/orgs/{orgId}/incidents/{incidentId}/severity": "c6212dbc9f8396747b314f13a0747cd7fb726e625558202dce549a167f420f90"
+      },
+      "fingerprint": "905397e60d7f3997fd108ac5bb2cf28720f7ef572219c5591045c78adbdf66bc"
+    }
+  ],
+  "depends_on": [
+    "api.contracts",
+    "server.catalog",
+    "server.identity",
+    "server.platform",
+    "server.tenancy"
+  ]
+}

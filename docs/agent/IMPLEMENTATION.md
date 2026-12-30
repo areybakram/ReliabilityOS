@@ -2,105 +2,83 @@
 
 > Read this first. It always describes the real current state of the repository, not the target state.
 
-Last updated: 2026-12-30 (session `S-0007`)
+Last updated: 2026-12-30 (session `S-0008`)
 
 ## Plain-English status
 
-- **Stage B is complete for the buildable scope.** Phone verification is not built because SMS/voice providers remain deferred.
-- Backend identity/tenancy now covers owner registration, password login, TOTP MFA setup/verify/recovery codes, rotating refresh tokens with grace, logout, `/v1/me`, session list/revoke, invitations (create/preview/accept/revoke/expiry), forgot/reset password with single-use expiring tokens, login/forgot rate limiting, append-only audit logs and Resend email delivery through a transactional outbox relay.
-- Invitation and password-reset links are built from environment-configured base URLs; invitation/reset email rows are enqueued inside the identity transaction and sent by a separate outbox worker outside database transactions with retries, dead-lettering and idempotency keys. Automated tests use a fake email sender and never call Resend.
-- Migration `0002_chilly_marzipoor` adds `invitations`, `password_reset_tokens`, `audit_logs`, outbox `dead_lettered_at`, forced RLS on `invitations`/`audit_logs`, append-only audit trigger and narrow `SECURITY DEFINER` invitation/audit functions. It is applied to the local Compose database and exercised by Testcontainers integration tests. Backend tests: 39 passed across 7 files.
-- The API contract and generated Dart client were regenerated with 6 additional operations (password reset request/complete, invitation preview/accept, invitation create/revoke).
-- Mobile auth feature is built against the generated client: sign-in, MFA code/recovery, forgot/reset password, accept invitation, organisation switch, secure refresh-token storage, in-memory access tokens, single-flight refresh with one 401 retry, session-expired/access-removed handling, and org-scoped cache clearing on switch/logout. All user-facing strings are in ARB files.
-- Mobile **phone verification is not built**. Push flows and later-stage incident features are not built. The app still uses the Stage A five-tab placeholder shell after sign-in. Direct from-email deep-link handoff is awaiting platform link registration (Q-008/Q-004).
-- Eleven feature seals exist after this change (adds `server.audit` and `mobile.auth`).
-- Messaging scope unchanged: push is the only paging channel; Resend transactional email is enabled server-side; WhatsApp, SMS, voice and Slack remain deferred.
+- **Stage A and Stage B are complete. Stage C is partial: backend C1/C2 is complete; mobile C3 services/incident screens and Drift cache are not built yet.** Do not mark Stage C complete until C3/C4 exit criteria, tests and seals pass. Exact resume step is in `docs/agent/ROADMAP.md`.
+- Stage B backend identity/tenancy and mobile auth remain complete from S-0007 (37/39 tests there plus Stage C now total 46 backend tests).
+- Stage C backend now provides:
+  - Catalog: clients with SLA targets per severity, projects, services (archive instead of delete, owner team, links, auto-resolve setting), directed service dependencies (cycles allowed, flat edges), setup/admin APIs and RLS on every catalog table.
+  - Integrations: endpoint id, one-time/rotatable hashed secret, default service/severity, list/create/rotate APIs, test event.
+  - Adapters: generic webhook, Prometheus Alertmanager, Uptime Kuma (pure server-side parsing; bearer secret only, no HMAC signing yet).
+  - Ingestion: monthly RANGE-partitioned `raw_events`, `event_receipts` dedup/count, transactional outbox row `raw_event.process`, 202-after-commit, content-type/1MB body/nesting limits, malformed event rejection, outbox worker processing, dead letters list/replay, Redis outage fail-open to storage with local cap.
+  - Alerts: dedup by integration+dedup key, provider timestamp ordering, occurrence series, flapping detection, test events never create incidents, auto-resolve via per-service setting when all linked alerts resolved, incident-alert read APIs and alert series.
+  - Incidents: state machine (triggered/investigating/monitoring/resolved), versioning, append-only timeline (DB trigger), responders, actions (declare, acknowledge, assign, severity, note, merge, resolve, reopen), cursor-paginated list/filter options/detail/timeline/responders, `Idempotency-Key` with advisory-locked `idempotency_keys`, `If-Match` version checks returning 409 with current state, `pageOnCall=false` only (no fake paging), service/client read composition.
+- Migration `0003_condemned_timeslip.sql` (4th migration) adds Stage C tables, forced RLS, partitioned raw events, integration lookup `SECURITY DEFINER` function and timeline append-only trigger. It is applied to local Compose DB and Testcontainers tests. Backend tests: 46 passed across 8 files.
+- OpenAPI contract and generated Dart client regenerated with 36 new Stage C operations (20 -> 56 operations). Mobile currently still uses only Stage A/B operations; Stage C mobile is next.
+- Eleven existing feature seals from Stage B plus five new Stage C backend features will be sealed in S-0008 (`server.catalog`, `server.integrations`, `server.ingestion`, `server.alerts`, `server.incidents`).
+- Messaging scope unchanged: push-only paging (Stage D), Resend transactional email via outbox, WhatsApp/SMS/voice/Slack deferred.
 
-## Backend Stage B completed in S-0007
+## Stage C backend completed in S-0008
 
-### Invitations and password reset
+### C1 Catalog, integrations and durable ingestion
 
-- Identity schema/migration `0002_chilly_madripoor.sql`: `invitations` (org-scoped, forced RLS, token hash, expiry/accept/revoke fields), `password_reset_tokens` (token hash, single-use), `audit_logs` (RLS read by org context, append-only trigger), outbox `dead_lettered_at` column and dispatch index.
-- Invitation operations:
-  - `POST /v1/orgs/{orgId}/invitations` (owner/admin `org.manage_members`; owner-only grant of owner role; duplicate pending/existing member conflicts; enqueues email in same transaction; audits).
-  - `DELETE /v1/orgs/{orgId}/invitations/{invitationId}` (owner/admin; revoke; audits).
-  - `GET /v1/auth/invitations/{token}` public preview through `auth_invitation_preview` `SECURITY DEFINER` function.
-  - `POST /v1/auth/invitations/{token}/accept` public acceptance through `auth_invitation_for_accept` locking function; creates or links account (existing accounts must re-enter current password), adds membership atomically, marks accepted, audits, starts session on the invited organisation.
-- Password reset:
-  - `POST /v1/auth/password/forgot` always returns 202 (rate limited; unknown addresses identical; known accounts get a new single-use token + outbox email in one transaction and older tokens revoked).
-  - `POST /v1/auth/password/reset` consumes token once (expiry/reuse enforced), updates password hash, revokes all sessions and remaining reset tokens, audits.
-- Link bases/TTLs config: `INVITATION_LINK_BASE_URL`, `PASSWORD_RESET_LINK_BASE_URL` (required in production), `INVITATION_TTL_HOURS`, `PASSWORD_RESET_TTL_MINUTES`.
+- Modules: `catalog`, `integrations`, `ingestion`; platform additions: `IdempotencyModule`, generic outbox topic handler registry with dead-letter callbacks, severity/normalized-alert shared pure domain types, config values for reopen window/flapping/ingest rate limit.
+- Catalog APIs: `GET/POST /v1/orgs/{orgId}/clients`, `PATCH /clients/{clientId}`, `POST /projects`, `POST/PATCH /services`, `POST /services/{serviceId}/archive`, `PUT /services/{serviceId}/dependencies`.
+- Policy: catalog manage/integration manage/ingest manage permissions added for owner/admin; read APIs require `service.view`/`incident.view`.
+- Ingestion APIs: `POST /v1/ingest/{integrationId}` (public, bearer secret), `POST /v1/orgs/{orgId}/integrations/{integrationId}/test`, `GET /v1/orgs/{orgId}/ingestion/dead-letters`, `POST /v1/orgs/{orgId}/ingestion/dead-letters/{rawEventId}/replay`.
+- `raw_events` is partitioned by month with a default partition; `event_receipts` enforces unique integration+event hash; duplicate deliveries increment receipt count only. Processing runs through the outbox worker (`raw_event.process`), with retry backoff and dead-letter callbacks; replay re-enqueues.
+- Redis rate limiting fails open to storage with a local cap and returns 503 when limited; MIME type must be JSON, nesting depth <=16, malformed payloads return 400 `malformed_event` and are not stored.
 
-### Outbox relay and email worker
+### C2 Alerts and incident core
 
-- `platform/outbox`: `OutboxService` inserts `email.send` rows; `OutboxRelayService` claims due rows with `FOR UPDATE SKIP LOCKED` + lease, calls `EmailSender` outside the transaction with idempotency key `outbox-<id>`, retries retryable failures with exponential backoff, dead-letters permanent/exhausted failures, clears payload after publish and publishes a Redis notification hint.
-- `src/main.worker.ts` runs the relay loop in a separate process (`pnpm --filter @reliabilityos/server worker`); the API process does not poll the outbox. Config: `OUTBOX_MAX_ATTEMPTS`, `OUTBOX_RETRY_BASE_DELAY_SECONDS`, `OUTBOX_LEASE_SECONDS`, `OUTBOX_POLL_INTERVAL_MS`.
-
-### Rate limiting and audit
-
-- `AuthRateLimitService` uses Redis counters with in-process fallback; failed logins counted per email and IP, forgot-password per email and IP; 429 `rate_limited` includes `details.retryAfterSeconds`; successful login clears the email counter.
-- `AuditModule`/`AuditService` writes through `write_audit_log` `SECURITY DEFINER` function; `audit_logs` is append-only (trigger rejects update/delete). Events recorded: register, login success/failure, logout, MFA verify/enable, session revoke/revoke-others, invitation create/accept/revoke, password reset requested/completed. No passwords, raw tokens or recovery codes are stored.
+- Alerts module tables: `alerts`, `alert_occurrences`, `incident_alerts` (all forced RLS). Alert processing dedups on `(integration_id, dedup_key)`, respects provider timestamps (`startedAt`/`endedAt`), records occurrence series, marks flapping after configured transitions in window, skips incidents for `is_test`, and triggers incident auto-resolve only when service setting is on and all linked alerts are resolved.
+- Incidents module tables: `incidents`, `incident_counters`, `incident_timeline_events` (append-only trigger), `incident_responders` (all forced RLS). Unique open incident index on `(org_id, integration_id, dedup_key)`; reopen of recent resolved incident within configured window; declare requires `pageOnCall=false`.
+- Incident APIs: list (cursor/filter/q/status/severity/service/client), filter options, detail (SLA target clocks computed server-side), timeline (cursor), responders, actions with `Idempotency-Key` + `If-Match`, responder upsert, read views `GET /services`, `GET /services/{serviceId}`, `GET /clients/{clientId}`.
+- Concurrency/idempotency: `IdempotencyService` uses `pg_advisory_xact_lock` on org+scope+key and stores responses in `idempotency_keys`; same key+hash returns stored response, different hash -> 409 `idempotency_conflict`; stale incident version -> 409 `version_conflict` with `details.current`; concurrent severity action test yields [200, 409].
+- No on-call/escalation/paging fields exist in Stage C; incident detail omits paging, responders view omits page attempts, service detail returns `escalationPolicy: null`, client detail `report: null` until later stages.
 
 ### Contract/client
 
-- OpenAPI regenerated with new operations and schemas; generated Dart client regenerated with pinned OpenAPI Generator 7.29.0 (`dart-dio`).
+- OpenAPI regenerated (56 operations total) and Dart client regenerated with OpenAPI Generator 7.29.0 (`dart-dio`).
 
-## Mobile auth feature completed in S-0007
+## Stage B completed in S-0007 (summary)
 
-- Feature-first module `apps/mobile/lib/features/auth`: pure `domain`, `application`, `data`, `presentation`.
-- Domain ports/models: auth user/session/tokens/MFA/invitation/profile, failure codes, repository, token store, device info, org-scoped data cleaner, injectable clock.
-- `AuthTokenManager`: refresh token written only to secure storage, access token kept in memory, single-flight refresh, clears storage on session expiry.
-- `AuthController` (Riverpod): restore session from refresh token + `/v1/me`, sign-in and MFA/recovery, forgot/reset, invitation preview/accept, organisation switch, sign-out, session-expired and access-removed handlers; clears org-scoped storage keys through the cleaner port.
-- Dio `AuthHttpInterceptor`: attaches bearer tokens, skips public auth endpoints, refreshes and retries once on 401, raises session-expired/access-removed events, preserves network errors.
-- Generated-client repository (`ApiAuthRepository`) maps generated models/errors only.
-- `flutter_secure_storage` store for refresh token, active organisation id and installation UUID; `package_info_plus` device context provider.
-- Screens: sign-in (M01), MFA code/recovery (M02), forgot/reset password, accept invitation preview/form (M04), organisation switch sheet (M08), access removed (M50-style), session-expired notice on sign-in (M51-style); GoRouter routes and gate/version composition in `lib/app`.
-- Design system: added shared `ReliabilityTextField` component/tokens; no local visual tokens in auth screens.
-- All user-facing strings in `apps/mobile/lib/l10n/app_en.arb`; generated localization files updated.
+- Backend: registration/login/MFA/refresh/logout/me/sessions, invitations, forgot/reset password, env link bases, outbox email worker (Resend), login/forgot rate limits, append-only audit logs, forced RLS on organisations/memberships/invitations/audit_logs.
+- Mobile: auth feature (sign-in, MFA/recovery, forgot/reset, accept invitation, org switch, secure refresh token, in-memory access token, single-flight refresh, interceptors, session-expired/access-removed, org cache cleaner) and ARB strings; no phone verification (deferred).
 
-## Verification
+## Verification (S-0008)
 
 | Check | Actual result |
 | --- | --- |
-| Local migration | `db:migrate` applied `0002_chilly_madripoor` to Compose DB |
-| Backend format/typecheck/lint | Prettier check, tsc, eslint pass |
-| Backend tests | 39 passed across 7 files (unit/HTTP + infrastructure + auth + identity-email integration) |
-| Identity-email integration tests | 8 passed: invitation create/preview/accept, permissions/duplicates, revoke/expiry, existing-account link, forgot/reset/session revocation, outbox retry/idempotency/dead-letter, login rate limit, audit persistence/redaction |
+| Docker/Compose | PostgreSQL/Redis containers healthy at start |
+| Local migration | `db:migrate` applied `0003_condemned_timeslip` (4 migrations) |
+| Backend format/typecheck/lint | Prettier, tsc, eslint pass |
+| Backend tests | 46 passed across 8 files; Stage C file 7 passed |
+| Stage C integration coverage | catalog/permissions/cross-tenant, integrations/validation/test-event, generic/Alertmanager/Uptime Kuma ingestion + dedup/resolve/auto-resolve, flapping/ordering, incident actions/version/idempotency/merge, concurrency/append-only timeline, dead-letter replay/Redis outage |
 | Backend build | Pass |
-| OpenAPI drift | No drift (regenerate hash unchanged) |
-| Dart client drift | No drift (regenerate tree hash unchanged) |
-| API contracts package | Format/analyze pass; 2 tests pass |
-| Mobile format/analyze | Format check and `flutter analyze` pass |
-| Mobile tests | 54 passed across app, architecture, config, auth unit/interceptor/widget, golden shell |
-| Design system | Format/analyze pass; 6 tests pass including golden |
-| Seal tool | Checks run; 11 features sealed after reseal |
-| Source export / CI | `sync_spec` not re-run unless CI; GitHub Actions not run remotely |
+| OpenAPI/client regeneration | Regenerated from backend DTOs; drift checked in session S-0008 |
+| API contracts | Format/analyze pass; 2 tests pass |
+| Mobile | `flutter analyze` pass; 54 tests pass (existing auth/app/golden; unchanged) |
+| Design system | 6 tests pass (unchanged) |
+| GitHub Actions | Not run |
 
 ### Not done / not verified
 
-- Phone verification (SMS/voice providers deferred).
-- Live Resend send for invitation/reset flows; provider webhooks/delivery proof absent.
-- Mobile deep-link platform association (App Links/Universal Links) pending Q-004/Q-008.
-- Emulator/device UI run, iOS build, push flows, later-stage incident/on-call features.
-- GitHub Actions remote run; Resend key rotation from prior session remains an operational follow-up.
+- Stage C mobile C3 (all services/incident screens, Drift cache, ARB, tests/goldens) — next session.
+- HMAC request signing for webhook adapters (bearer secret only).
+- OpenAPI drift hash verification and feature seal reseal after this session's doc edits — run before closing session.
+- Emulator/device/iOS checks, push/on-call Stage D, insights/reviews/reports Stage E, release hardening Stage F.
+- Q-002/Q-003/Q-004/Q-005/Q-006/Q-007/Q-008 remain open; Q-005 keeps Drift cache without SQLCipher for now.
 
 ## Feature seals
 
-- `repo.foundation`
-- `api.contracts`
-- `design_system.foundation`
-- `tooling.feature_seal`
-- `server.platform`
-- `server.tenancy`
-- `server.identity`
-- `server.audit`
-- `mobile.bootstrap`
-- `mobile.system.version_gate`
-- `mobile.auth`
+Existing: `repo.foundation`, `api.contracts`, `design_system.foundation`, `tooling.feature_seal`, `server.platform`, `server.tenancy`, `server.identity`, `server.audit`, `mobile.bootstrap`, `mobile.system.version_gate`, `mobile.auth`.
+
+New in S-0008 (pending reseal): `server.catalog`, `server.integrations`, `server.ingestion`, `server.alerts`, `server.incidents`.
 
 ## Next steps
 
-1. Decide next stage assignment; do not start later stages without assignment.
-2. Resolve Q-004 (final identifiers/providers) and Q-008 (mobile deep links) before device verification of invitation/reset email links.
-3. Configure production `INVITATION_LINK_BASE_URL`, `PASSWORD_RESET_LINK_BASE_URL`, `RESEND_API_KEY`, `EMAIL_FROM`, `JWT_SECRET`, `AUTH` secrets, then rotate Resend key.
-4. Add push notification flows when assigned.
+1. Follow `docs/agent/ROADMAP.md` "Resume here": implement Stage C mobile C3 against generated endpoints with Drift cache + organisation isolation, no on-call/insights/reviews/fake paging.
+2. Run full mobile/design/contract checks, update ARB/goldens, manifests/seals, IMPLEMENTATION, ROADMAP and session S-0009 to mark Stage C Complete only when exit criteria pass.

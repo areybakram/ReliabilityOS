@@ -1,0 +1,31 @@
+id: server.incidents
+title: Incident state machine, timeline, responders, actions, read APIs and Stage C integration tests
+owns:
+  - apps/server/src/modules/incidents
+  - apps/server/test/integration/stage-c.e2e.spec.ts
+contracts:
+  - file: packages/api_contracts/openapi.yaml
+    operations:
+      - GET /v1/orgs/{orgId}/incidents
+      - POST /v1/orgs/{orgId}/incidents
+      - GET /v1/orgs/{orgId}/incidents/filter-options
+      - GET /v1/orgs/{orgId}/incidents/{incidentId}
+      - GET /v1/orgs/{orgId}/incidents/{incidentId}/timeline
+      - GET /v1/orgs/{orgId}/incidents/{incidentId}/responders
+      - POST /v1/orgs/{orgId}/incidents/{incidentId}/responders/{userId}
+      - POST /v1/orgs/{orgId}/incidents/{incidentId}/acknowledge
+      - POST /v1/orgs/{orgId}/incidents/{incidentId}/assign
+      - POST /v1/orgs/{orgId}/incidents/{incidentId}/severity
+      - POST /v1/orgs/{orgId}/incidents/{incidentId}/notes
+      - POST /v1/orgs/{orgId}/incidents/{incidentId}/merge
+      - POST /v1/orgs/{orgId}/incidents/{incidentId}/resolve
+      - POST /v1/orgs/{orgId}/incidents/{incidentId}/reopen
+      - GET /v1/orgs/{orgId}/services
+      - GET /v1/orgs/{orgId}/services/{serviceId}
+      - GET /v1/orgs/{orgId}/clients/{clientId}
+depends_on:
+  - api.contracts
+  - server.catalog
+  - server.identity
+  - server.platform
+  - server.tenancy

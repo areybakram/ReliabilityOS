@@ -13,3 +13,20 @@ export interface EnqueueOutboxMessage {
   readonly orgId?: string | null;
   readonly availableAt?: Date;
 }
+
+export class OutboxHandlerError extends Error {
+  readonly code: string;
+  readonly retryable: boolean;
+
+  constructor(message: string, code: string, retryable: boolean) {
+    super(message);
+    this.name = 'OutboxHandlerError';
+    this.code = code;
+    this.retryable = retryable;
+  }
+}
+
+export interface OutboxHandlerRegistration {
+  readonly handle: (payload: Record<string, unknown>) => Promise<void>;
+  readonly onDeadLetter?: (payload: Record<string, unknown>, errorCode: string) => Promise<void>;
+}

@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "feature": "server.integrations",
+  "title": "Integration endpoints, secrets, default service mapping and provider adapters",
+  "seal": "11e4b2d3c23b0bfed5d770f7b118e50fc2d89a000e0dd3918554365318ae964e",
+  "files": {
+    "apps/server/src/modules/integrations/application/integrations.service.ts": "9b8789d0e537132a125682b1928cbb91900caaf72cf5069fe9a42df12f555c42",
+    "apps/server/src/modules/integrations/domain/adapters.ts": "dbb443cf08ebde3e741eeac31bedde684fa13612430b43ca76d7fa2fa19f2934",
+    "apps/server/src/modules/integrations/infrastructure/schema.ts": "846860afd3e5480436dc8befa1536cd2207862152c9df4c4392b5f793860b03a",
+    "apps/server/src/modules/integrations/integrations.module.ts": "e9479d4c04cd670b9c596e6887adc0f39b990ded413da14ccbb6eaedb8c3cc23",
+    "apps/server/src/modules/integrations/interface/integrations.controller.ts": "49d4953e4c12a6ee02e1ddb376de5fd29e944e0991ca574a9ccfecda722db4ea",
+    "apps/server/src/modules/integrations/interface/integrations.dto.ts": "4e5bcb9c89cf18e72b934f75a174b075a42b01de1bff8aeda90d265b2da3b1aa"
+  },
+  "contracts": [
+    {
+      "file": "packages/api_contracts/openapi.yaml",
+      "scope": "operations",
+      "operations": {
+        "GET /v1/orgs/{orgId}/integrations": "1f46ae3a0495367799fc25118eba1d16fe79e56027938b926c74a09e31ae4e35",
+        "POST /v1/orgs/{orgId}/integrations": "b541eed8deba44954c793c4a2d380f2bd2c5bd663fccf69c894ba902b769d7ce",
+        "POST /v1/orgs/{orgId}/integrations/{integrationId}/rotate-secret": "3a2df31627f0453d8cd1f3d0bd5cf372ccc548b6fe16760a2930bec7a5eaf61a"
+      },
+      "fingerprint": "ca29180547ce5415a4fff48206bbd68a98be0ed3db624456c5a8df9a719d1b74"
+    }
+  ],
+  "depends_on": [
+    "api.contracts",
+    "server.catalog",
+    "server.platform",
+    "server.tenancy"
+  ]
+}

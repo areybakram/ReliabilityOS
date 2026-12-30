@@ -1,10 +1,11 @@
-import { Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import type { PoolClient } from 'pg';
 import { v7 as uuidv7 } from 'uuid';
 
 import { DatabaseService } from '../../../platform/database/database.service';
 import {
   type OrganizationMembership,
+  type OrgPermission,
   type OrgRole,
   type OrgStatus,
   permissionsForRole,
@@ -64,6 +65,24 @@ export class TenancyService {
         permissions: permissionsForRole(row.role),
       };
     });
+  }
+
+  async requirePermission(
+    orgId: string,
+    userId: string,
+    permission: OrgPermission,
+  ): Promise<OrganizationMembership> {
+    const membership = await this.getMembershipForUser(orgId, userId);
+    if (membership === null || membership.status !== 'active') {
+      throw new ForbiddenException({
+        code: 'access_removed',
+        message: 'You no longer have access to this organisation',
+      });
+    }
+    if (!membership.permissions.includes(permission)) {
+      throw new ForbiddenException({ code: 'forbidden', message: 'Permission denied' });
+    }
+    return membership;
   }
 
   async addMember(client: PoolClient, orgId: string, userId: string, role: OrgRole): Promise<void> {

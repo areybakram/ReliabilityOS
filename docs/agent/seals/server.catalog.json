@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "feature": "server.catalog",
+  "title": "Catalog clients, projects, services, SLA targets and dependencies",
+  "seal": "e84357cbbe4606b0e2524de0563bd0046115009c2d0ee253c27a2812c3e56062",
+  "files": {
+    "apps/server/src/modules/catalog/application/catalog.service.ts": "c0f585b6514922f493f90933c67f349b1e20e24d876ee410667947f9b89dff23",
+    "apps/server/src/modules/catalog/catalog.module.ts": "bfa8f668eda5b5c9a1c46557867d2f8def14d2b142ec45c0bfb01e30fed44713",
+    "apps/server/src/modules/catalog/domain/catalog.ts": "62d206d2766818b9077423f976d015e75e32ab392c4bca9cb8c4c3f4f7c590b1",
+    "apps/server/src/modules/catalog/infrastructure/catalog.repository.ts": "e6103b89d6e5a038dd29e737ef7e10f4ee81ae254ccb1b53e670bcd78908c02a",
+    "apps/server/src/modules/catalog/infrastructure/schema.ts": "8f22f59bdb286f834d34db0ead9d8bc0e0158a720e50fe18a4f3d55fcae2d46f",
+    "apps/server/src/modules/catalog/interface/catalog.controller.ts": "22712fa466d983f171b7408414be1525406e36329f4ee435d8c6b7fa5d6ba592",
+    "apps/server/src/modules/catalog/interface/catalog.dto.ts": "53167e811408df97b3af8a049e4a781af0f4e40ee65e972563f4a0527ae8cd8f"
+  },
+  "contracts": [
+    {
+      "file": "packages/api_contracts/openapi.yaml",
+      "scope": "operations",
+      "operations": {
+        "GET /v1/orgs/{orgId}/clients": "e8f6f1b442c5364cdf099a80db6297e9ce99a8436f8739be436a73cec67491f7",
+        "PATCH /v1/orgs/{orgId}/clients/{clientId}": "1ee82582dc047f9015491721e7945cf082a8f211f994f96198d43118faee0032",
+        "PATCH /v1/orgs/{orgId}/services/{serviceId}": "dab513ad1f923053646e419a98d47a4c323ea19d1e182cbb159acd70edf4c0db",
+        "POST /v1/orgs/{orgId}/clients": "ba249aa2d731e97041ca7ba9bfdf8414f0dbde1629f661acf33dbb7191f60ef8",
+        "POST /v1/orgs/{orgId}/projects": "290f4fc198e2cdde21865656656da272f394ac2fb12963d5323a0af91c694f85",
+        "POST /v1/orgs/{orgId}/services": "80b83d27ca065a2a94c6a66fbfdd2669e4a5c614794e36e7f7c05c91ab0e9694",
+        "POST /v1/orgs/{orgId}/services/{serviceId}/archive": "cdb9177f4fad4c409d6aa48981b7d80b9a59cf1b289995fcde46697e1a8f5c37",
+        "PUT /v1/orgs/{orgId}/services/{serviceId}/dependencies": "8ce1b302a43d9c3296f54cd22923989d83f79b605575e0fe58fa506dbaa67f7d"
+      },
+      "fingerprint": "8aec005883134cffc3f237bb9095aa5147058af8612afec2b6dd275977246581"
+    }
+  ],
+  "depends_on": [
+    "api.contracts",
+    "server.platform",
+    "server.tenancy"
+  ]
+}

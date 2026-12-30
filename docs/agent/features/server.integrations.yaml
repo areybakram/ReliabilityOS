@@ -1,0 +1,15 @@
+id: server.integrations
+title: Integration endpoints, secrets, default service mapping and provider adapters
+owns:
+  - apps/server/src/modules/integrations
+contracts:
+  - file: packages/api_contracts/openapi.yaml
+    operations:
+      - GET /v1/orgs/{orgId}/integrations
+      - POST /v1/orgs/{orgId}/integrations
+      - POST /v1/orgs/{orgId}/integrations/{integrationId}/rotate-secret
+depends_on:
+  - api.contracts
+  - server.catalog
+  - server.platform
+  - server.tenancy

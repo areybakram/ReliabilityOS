@@ -1,0 +1,16 @@
+id: server.alerts
+title: Alert normalization, deduplication, ordering, flapping and incident alert links
+owns:
+  - apps/server/src/modules/alerts
+contracts:
+  - file: packages/api_contracts/openapi.yaml
+    operations:
+      - GET /v1/orgs/{orgId}/incidents/{incidentId}/alerts
+      - GET /v1/orgs/{orgId}/incidents/{incidentId}/alerts/{alertId}
+      - GET /v1/orgs/{orgId}/incidents/{incidentId}/alert-series
+depends_on:
+  - api.contracts
+  - server.catalog
+  - server.incidents
+  - server.platform
+  - server.tenancy

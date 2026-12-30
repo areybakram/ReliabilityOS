@@ -1,0 +1,21 @@
+id: server.catalog
+title: Catalog clients, projects, services, SLA targets and dependencies
+owns:
+  - apps/server/src/modules/catalog
+contracts:
+  - file: packages/api_contracts/openapi.yaml
+    operations:
+      - GET /v1/orgs/{orgId}/clients
+      - POST /v1/orgs/{orgId}/clients
+      - PATCH /v1/orgs/{orgId}/clients/{clientId}
+      - POST /v1/orgs/{orgId}/projects
+      - POST /v1/orgs/{orgId}/services
+      - PATCH /v1/orgs/{orgId}/services/{serviceId}
+      - POST /v1/orgs/{orgId}/services/{serviceId}/archive
+      - PUT /v1/orgs/{orgId}/services/{serviceId}/dependencies
+depends_on:
+  - api.contracts
+  - server.platform
+  - server.tenancy
+tests:
+  - pnpm --filter @reliabilityos/server exec vitest run test/integration/stage-c.e2e.spec.ts

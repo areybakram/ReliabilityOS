@@ -24,6 +24,7 @@ Accepted decisions that affect implementation. Detailed records live in `docs/ad
 | D-016 | Identity slice uses Argon2id, 10-minute JWT access tokens, rotating hashed refresh tokens with 30-second grace, DB-checked sessions, AES-256-GCM TOTP secrets, hashed one-time recovery codes and forced RLS on organisations/memberships. | ADR-0010 |
 | D-017 | Stage B backend adds hashed single-use invitation/reset tokens, env-configured link bases, transactional outbox email relay using Resend outside transactions with idempotency/retries/dead letters, Redis-backed login/forgot rate limiting with local fallback, and append-only RLS-scoped audit logs. | ADR-0011 |
 | D-018 | Mobile auth uses the generated client, secure refresh-token storage with in-memory access tokens, single-flight refresh with one 401 retry, session-expired/access-removed routing, org-switch/logout cache clearing, ARB strings and no phone verification until SMS/voice providers exist. | ADR-0011 |
+| D-019 | Stage C backend uses RLS-owned catalog/integrations/ingestion/alerts/incidents modules, partitioned raw events with receipts/dedup and outbox processing, pure provider adapters, idempotency keys plus If-Match version checks, append-only timelines, and no paging/on-call until Stage D. Mobile C3 remains pending. | ADR-0012 |
 
 ## How to add a decision
 

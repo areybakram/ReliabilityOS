@@ -14,7 +14,10 @@ export type OrgPermission =
   | 'notification.manage_self'
   | 'session.manage_self'
   | 'org.manage_members'
-  | 'audit.view';
+  | 'audit.view'
+  | 'catalog.manage'
+  | 'integrations.manage'
+  | 'ingestion.manage';
 
 const allPermissions: readonly OrgPermission[] = [
   'incident.view',
@@ -30,6 +33,9 @@ const allPermissions: readonly OrgPermission[] = [
   'session.manage_self',
   'org.manage_members',
   'audit.view',
+  'catalog.manage',
+  'integrations.manage',
+  'ingestion.manage',
 ];
 
 const responderPermissions: readonly OrgPermission[] = [

@@ -282,3 +282,83 @@ Append-only log of reseals. Every entry needs passing tests and a reason.
 - Contracts: 0
 - Reason: Added member management permissions and membership lookup/add helpers for invitations
 
+## api.contracts — 2026-12-30T08:32:17.406775Z
+
+- Old: `396fc58ad3393dd8026314cade27800698c00b9be0c36a821478b75be7a55858`
+- New: `aed6c7a81da7f0c08ae9ced581fd1e9856922569ff36ac4ea3d213e0162771ee`
+- Files: 210
+- Contracts: 1
+- Reason: Regenerated OpenAPI contract and Dart client for Stage C catalog, integrations, ingestion, incident and alert operations
+
+## repo.foundation — 2026-12-30T08:32:27.027447Z
+
+- Old: `af59b742650c243c46b9c1107d268a386ad645b92f055b8c3cf44c98ba60b0ed`
+- New: `4f618260e5cd6c323d5b81286c398b553acefa2f9a64cc469ff4c40fbe7a64ea`
+- Files: 14
+- Contracts: 0
+- Reason: Updated AGENTS/README current Stage C partial status
+
+## server.alerts — 2026-12-30T08:32:36.623750Z
+
+- Old: none
+- New: `0ac48488a6d401ff0821d062e21c9e9c883a46fdf7d103b145f3826bb35eb219`
+- Files: 7
+- Contracts: 1
+- Reason: New alert dedup, ordering, flapping, auto-resolve and incident-alert read feature
+
+## server.catalog — 2026-12-30T08:32:46.327981Z
+
+- Old: none
+- New: `e84357cbbe4606b0e2524de0563bd0046115009c2d0ee253c27a2812c3e56062`
+- Files: 7
+- Contracts: 1
+- Reason: New catalog clients/projects/services/dependencies/SLA feature
+
+## server.identity — 2026-12-30T08:32:56.241595Z
+
+- Old: `4a05999c1b79fdcc33020ee573d629c4c5ca92aa227e7f144abd9880e6df95e0`
+- New: `09214fa367a766aa47d651f08b734d43bfdd1b5fa4977b8d0b05490ad67eee92`
+- Files: 22
+- Contracts: 1
+- Reason: Added public user summary lookup used by incident read/action responses
+
+## server.incidents — 2026-12-30T08:33:06.041172Z
+
+- Old: none
+- New: `30e14b5eb6af4937b5197b47b953f0e79d49c7cdc0495a7ac8ad6cb97075ce7d`
+- Files: 9
+- Contracts: 1
+- Reason: New incident state machine, timeline, responders, actions, idempotency, read APIs and Stage C integration tests
+
+## server.ingestion — 2026-12-30T08:33:16.082015Z
+
+- Old: none
+- New: `150df9b780f5863c30a26531db63af0236d590c0233daba7b2c2035766a282f4`
+- Files: 9
+- Contracts: 1
+- Reason: New partitioned raw event ingestion, receipts, outbox processing, dead letters and replay feature
+
+## server.integrations — 2026-12-30T08:33:25.650347Z
+
+- Old: none
+- New: `11e4b2d3c23b0bfed5d770f7b118e50fc2d89a000e0dd3918554365318ae964e`
+- Files: 6
+- Contracts: 1
+- Reason: New integrations endpoints, one-time secrets, adapters and default service mapping feature
+
+## server.platform — 2026-12-30T08:33:35.285322Z
+
+- Old: `e55052d955d2fcf10adfadf380fe539a9c27f948cac56764129d02ac58a7c179`
+- New: `0d53e18d682bd95c8cfc0914d5ae19dff2ab2471bcf2179cc831650a2085cbc9`
+- Files: 74
+- Contracts: 1
+- Reason: Added idempotency module, outbox handler registry, domain types, config, migration 0003 and updated infrastructure tests
+
+## server.tenancy — 2026-12-30T08:33:44.976912Z
+
+- Old: `2b44da0545a9d2e46a1410d9c2e00ef8691c51a4193b401e5b0d3d8a37923905`
+- New: `5d7d4e47e6beb359d218f6cb9182e6be934d3a4d095541ae3488ace770094cb7`
+- Files: 4
+- Contracts: 0
+- Reason: Added catalog/integration/ingestion permissions and requirePermission helper
+

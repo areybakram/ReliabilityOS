@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "feature": "server.ingestion",
+  "title": "Durable raw event ingestion, receipts, outbox processing, dead letters and replay",
+  "seal": "150df9b780f5863c30a26531db63af0236d590c0233daba7b2c2035766a282f4",
+  "files": {
+    "apps/server/src/modules/ingestion/application/ingestion-processor.service.ts": "50c7751f89dbe802d0afe49186947b20383e90b3263642b42bdd43f781e36c44",
+    "apps/server/src/modules/ingestion/application/ingestion-rate-limit.service.ts": "904cb97d650dc022881108206988c401f5bbd31305a6abd2cbed607431a7a41c",
+    "apps/server/src/modules/ingestion/application/ingestion.service.ts": "5bb01b87c118461aa5912ee549ca3485b8c1c973de5d8f066e4fde74db5dd786",
+    "apps/server/src/modules/ingestion/infrastructure/ingestion.constants.ts": "feab21f0ea8ca8c7e009a264fe452c974e5d9583480b65ca5fb719a2c55da1d9",
+    "apps/server/src/modules/ingestion/infrastructure/ingestion.repository.ts": "a121bde000f34245b9644d2212ccb8566a9bc313228f953ea90233631da3a4f2",
+    "apps/server/src/modules/ingestion/infrastructure/schema.ts": "71daea2ddc1785746e129c0cfd9c7a7fb17e5accda1aa65a2882851ae310ad87",
+    "apps/server/src/modules/ingestion/ingestion.module.ts": "205dcff1a4604a7fc741ebac016de347d04b0c188c45e3601e0bbcf410e716e7",
+    "apps/server/src/modules/ingestion/interface/ingestion.controller.ts": "917eb8ae4bd7b94de67064b53685d3985c4df12b97f81d928c39950ba674fcd8",
+    "apps/server/src/modules/ingestion/interface/ingestion.dto.ts": "c9a05fcdead5bb5e2936f24c6d320fe5402cb68dd7fb018b3da18c7d9a79b786"
+  },
+  "contracts": [
+    {
+      "file": "packages/api_contracts/openapi.yaml",
+      "scope": "operations",
+      "operations": {
+        "GET /v1/orgs/{orgId}/ingestion/dead-letters": "38b0c075c23328b2cd6f0d635d96568502227a64134d2d526ef090671bd8263f",
+        "POST /v1/ingest/{integrationId}": "8644fe458566aca8993358bfdf6be3aaf19210536ca13c02b68ff5dc71494bdc",
+        "POST /v1/orgs/{orgId}/ingestion/dead-letters/{rawEventId}/replay": "3f6cbbd5e81b2c1fc5d3f206d6273040ca7a10004e357b4954398a51313098a5",
+        "POST /v1/orgs/{orgId}/integrations/{integrationId}/test": "66c221887b61861148b95a66298c5d28a3267d41cc62f78a564086e453da486d"
+      },
+      "fingerprint": "08db98d47845e1b751eec4e08920713df7dfd38971a518429b474753712a2ddb"
+    }
+  ],
+  "depends_on": [
+    "api.contracts",
+    "server.alerts",
+    "server.integrations",
+    "server.platform",
+    "server.tenancy"
+  ]
+}
