@@ -12,6 +12,7 @@ owns:
   - apps/server/package.json
   - apps/server/src/app
   - apps/server/src/main.api.ts
+  - apps/server/src/main.worker.ts
   - apps/server/src/platform
   - apps/server/test/app-version.e2e.spec.ts
   - apps/server/test/integration/infrastructure.e2e.spec.ts

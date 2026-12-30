@@ -22,6 +22,13 @@ export enum MfaMethod {
   RecoveryCode = 'recovery_code',
 }
 
+export enum OrgRole {
+  Owner = 'owner',
+  Admin = 'admin',
+  Responder = 'responder',
+  Observer = 'observer',
+}
+
 export class DeviceContext {
   @ApiProperty({ format: 'uuid' })
   @IsUUID()
@@ -357,4 +364,90 @@ export class SessionList {
 export class RevokeOthersResponse {
   @ApiProperty({ minimum: 0 })
   revokedCount!: number;
+}
+
+export class ForgotPasswordRequest {
+  @ApiProperty({ format: 'email' })
+  @IsEmail()
+  email!: string;
+}
+
+export class ResetPasswordRequest {
+  @ApiProperty({ minLength: 20, maxLength: 256 })
+  @IsString()
+  @MinLength(20)
+  @MaxLength(256)
+  token!: string;
+
+  @ApiProperty({ minLength: 12, maxLength: 512 })
+  @IsString()
+  @MinLength(12)
+  @MaxLength(512)
+  newPassword!: string;
+}
+
+export class CreateInvitationRequest {
+  @ApiProperty({ format: 'email' })
+  @IsEmail()
+  email!: string;
+
+  @ApiProperty({ enum: OrgRole, enumName: 'OrgRole' })
+  @IsEnum(OrgRole)
+  role!: OrgRole;
+}
+
+export class InvitationSummary {
+  @ApiProperty({ format: 'uuid' })
+  id!: string;
+
+  @ApiProperty({ format: 'email' })
+  email!: string;
+
+  @ApiProperty({ enum: OrgRole, enumName: 'OrgRole' })
+  role!: OrgRole;
+
+  @ApiProperty({ enum: ['pending'] })
+  status!: 'pending';
+
+  @ApiProperty({ type: String, format: 'date-time' })
+  expiresAt!: Date;
+
+  @ApiProperty({ type: String, format: 'date-time' })
+  createdAt!: Date;
+}
+
+export class InvitationPreview {
+  @ApiProperty()
+  organizationName!: string;
+
+  @ApiProperty()
+  inviterName!: string;
+
+  @ApiProperty({ format: 'email' })
+  email!: string;
+
+  @ApiProperty({ enum: OrgRole, enumName: 'OrgRole' })
+  role!: OrgRole;
+
+  @ApiProperty({ type: String, format: 'date-time' })
+  expiresAt!: Date;
+}
+
+export class AcceptInvitationRequest {
+  @ApiProperty({ minLength: 1, maxLength: 120 })
+  @IsString()
+  @MinLength(1)
+  @MaxLength(120)
+  fullName!: string;
+
+  @ApiProperty({ minLength: 12, maxLength: 512 })
+  @IsString()
+  @MinLength(12)
+  @MaxLength(512)
+  password!: string;
+
+  @ApiProperty({ type: DeviceContext })
+  @ValidateNested()
+  @Type(() => DeviceContext)
+  device!: DeviceContext;
 }

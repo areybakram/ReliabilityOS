@@ -1,0 +1,10 @@
+id: server.audit
+title: Append-only audit log schema and write service
+owns:
+  - apps/server/src/modules/audit
+depends_on:
+  - server.platform
+tests:
+  - pnpm --filter @reliabilityos/server typecheck
+  - pnpm --filter @reliabilityos/server lint
+  - pnpm --filter @reliabilityos/server exec vitest run test/integration/identity-email.e2e.spec.ts

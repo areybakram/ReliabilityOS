@@ -202,3 +202,83 @@ Append-only log of reseals. Every entry needs passing tests and a reason.
 - Contracts: 0
 - Reason: Record Stage B backend auth slice, dependencies and status/CI docs
 
+## api.contracts — 2026-12-30T07:01:10.744137Z
+
+- Old: `cc224c91929319a66846bcc285ee969e4c3065a61bb363d6c672f8acb92eb43f`
+- New: `396fc58ad3393dd8026314cade27800698c00b9be0c36a821478b75be7a55858`
+- Files: 91
+- Contracts: 1
+- Reason: Regenerated OpenAPI contract and Dart client for Stage B invitation/password-reset operations
+
+## design_system.foundation — 2026-12-30T07:01:21.217519Z
+
+- Old: `e8018faf2472c5d01d8414fc65fdf5a6edb8e8102a75fdbfdc6384072d74fb25`
+- New: `6571ef4d6f4984dae40b4e8a7e9941724e712fa58acba10955217c4ce4214e50`
+- Files: 27
+- Contracts: 0
+- Reason: Added shared ReliabilityTextField component for auth forms
+
+## mobile.auth — 2026-12-30T07:01:31.523540Z
+
+- Old: none
+- New: `fb015287a3a443dcbdbeae82e20c79473cb589761b42efd5b17a82170ab7f205`
+- Files: 33
+- Contracts: 1
+- Reason: New mobile auth feature with generated-client flows, token management, routing and tests
+
+## mobile.bootstrap — 2026-12-30T07:01:41.711044Z
+
+- Old: `de2f002b8f2d68265bfdb0f2ff92a21eb2922700777af34ed06eb853685d84b5`
+- New: `9c6c24f32eff1d52dd12fcb00bf166be444540819f8241e89e4141650ed67fe2`
+- Files: 83
+- Contracts: 1
+- Reason: Updated app router, bootstrap wiring, localisations, app tests and golden harness for auth
+
+## mobile.system.version_gate — 2026-12-30T07:01:51.841252Z
+
+- Old: `e4a27915391afdead2c0ffa028338011662623df378e6e3067761bef76ef6189`
+- New: `3bc72233ed9e216fbc3709ad398a62d8af3de25e67d362d432d1d05ff2079bc8`
+- Files: 12
+- Contracts: 1
+- Reason: Version gate now composes with auth routing via optional child
+
+## repo.foundation — 2026-12-30T07:02:01.496174Z
+
+- Old: `6d3f58b5b2785e070dc1337b4c8d59f3d44f93771ce383d30ad2ee1747e0f5d8`
+- New: `af59b742650c243c46b9c1107d268a386ad645b92f055b8c3cf44c98ba60b0ed`
+- Files: 14
+- Contracts: 0
+- Reason: Updated README, AGENTS current phase and root state after Stage B completion
+
+## server.audit — 2026-12-30T07:02:12.156300Z
+
+- Old: none
+- New: `e19e1bd3d5736da8ce78b6f38ea2268d9dd969602a1dc58784a6b19f390017a0`
+- Files: 4
+- Contracts: 0
+- Reason: New append-only audit module and schema
+
+## server.identity — 2026-12-30T07:02:21.601652Z
+
+- Old: `9ed3c6f7e8938835302104d53fb2894467bdf7bd31e725384b1609011d243f7c`
+- New: `4a05999c1b79fdcc33020ee573d629c4c5ca92aa227e7f144abd9880e6df95e0`
+- Files: 22
+- Contracts: 1
+- Reason: Completed Stage B invitations, password reset, outbox email enqueue, rate limiting, audit calls and tests
+
+## server.platform — 2026-12-30T07:02:31.240034Z
+
+- Old: `4e7b832dc8d8095ff93ba2cd2653e6d65918b82dc79f7712820c969ba5c6fe3c`
+- New: `e55052d955d2fcf10adfadf380fe539a9c27f948cac56764129d02ac58a7c179`
+- Files: 65
+- Contracts: 1
+- Reason: Added outbox relay worker, config/link/outbox settings, migration 0002 and updated infrastructure tests
+
+## server.tenancy — 2026-12-30T07:02:41.395116Z
+
+- Old: `139d7b60813e1008644451148de2cd57129a2c664df860ac4a2768e37647da5a`
+- New: `2b44da0545a9d2e46a1410d9c2e00ef8691c51a4193b401e5b0d3d8a37923905`
+- Files: 4
+- Contracts: 0
+- Reason: Added member management permissions and membership lookup/add helpers for invitations
+

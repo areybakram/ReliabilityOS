@@ -129,6 +129,34 @@ export class AuthRepository {
     );
   }
 
+  async updatePasswordHash(
+    client: PoolClient,
+    userId: string,
+    passwordHash: string,
+    now: Date,
+  ): Promise<void> {
+    await client.query(
+      `update users
+          set password_hash = $2, updated_at = $3
+        where id = $1`,
+      [userId, passwordHash, now],
+    );
+  }
+
+  async revokeAllSessionsForUser(
+    client: PoolClient,
+    userId: string,
+    reason: string,
+    now: Date,
+  ): Promise<void> {
+    await client.query(
+      `update sessions
+          set revoked_at = $3, revoked_reason = $2
+        where user_id = $1 and revoked_at is null`,
+      [userId, reason, now],
+    );
+  }
+
   async setPendingTotp(
     userId: string,
     setupId: string,
@@ -337,14 +365,17 @@ export class AuthRepository {
     refreshTokenHash: string,
     reason: string,
     now: Date,
-  ): Promise<void> {
-    await this.database.pool.query(
+  ): Promise<{ userId: string; sessionId: string } | null> {
+    const result = await this.database.pool.query<{ user_id: string; id: string }>(
       `update sessions s
           set revoked_at = $3, revoked_reason = $2
          from refresh_tokens rt
-        where rt.session_id = s.id and rt.token_hash = $1 and s.revoked_at is null`,
+        where rt.session_id = s.id and rt.token_hash = $1 and s.revoked_at is null
+        returning s.user_id, s.id`,
       [refreshTokenHash, reason, now],
     );
+    const row = result.rows[0];
+    return row === undefined ? null : { userId: row.user_id, sessionId: row.id };
   }
 
   async findActiveSession(sessionId: string, userId: string, now: Date): Promise<boolean> {

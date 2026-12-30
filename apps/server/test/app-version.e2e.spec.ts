@@ -144,9 +144,15 @@ describe('API HTTP surface', () => {
     expect(document.openapi).toBe('3.0.3');
     expect(paths).toHaveProperty('/v1/app/version');
     expect(paths).toHaveProperty('/v1/auth/login');
+    expect(paths).toHaveProperty('/v1/auth/password/forgot');
+    expect(paths).toHaveProperty('/v1/auth/password/reset');
+    expect(paths).toHaveProperty('/v1/auth/invitations/{token}');
+    expect(paths).toHaveProperty('/v1/auth/invitations/{token}/accept');
+    expect(paths).toHaveProperty('/v1/orgs/{orgId}/invitations');
     expect(paths).toHaveProperty('/v1/me');
     expect(document.components?.schemas).toHaveProperty('AppVersionPolicy');
     expect(document.components?.schemas).toHaveProperty('LoginResult');
+    expect(document.components?.schemas).toHaveProperty('InvitationPreview');
     expect(document.components?.schemas).toHaveProperty('ErrorResponse');
   });
 });

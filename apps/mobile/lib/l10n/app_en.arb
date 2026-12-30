@@ -76,5 +76,127 @@
   "navProfile": "Profile",
   "@navProfile": {
     "description": "Bottom navigation label for Profile."
-  }
+  },
+  "authTagline": "Sign in to receive your pages.",
+  "emailLabel": "Email",
+  "passwordLabel": "Password",
+  "signInButton": "Sign in",
+  "forgotPasswordLink": "Forgot password?",
+  "invitationHint": "Have an invitation? Open the link in your email.",
+  "restoringSessionTitle": "Restoring your session",
+  "restoringSessionBody": "Checking your saved sign-in.",
+  "restoreSessionFailedTitle": "Could not restore your session",
+  "restoreSessionFailedBody": "Check your connection and try again.",
+  "sessionExpiredTitle": "Sign in again",
+  "sessionExpiredBody": "Your session ended. Sign in to continue.",
+  "fieldRequired": "This field is required.",
+  "invalidEmail": "Enter a valid email address.",
+  "passwordTooShort": "Use at least 12 characters.",
+  "passwordMismatch": "Passwords do not match.",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "errorInvalidCredentials": "Invalid email or password.",
+  "errorRateLimited": "Too many attempts. Try again in {seconds} seconds.",
+  "@errorRateLimited": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "errorNetwork": "Check your connection and try again.",
+  "errorTimeout": "The request timed out. Try again.",
+  "errorUnexpected": "Something went wrong. Try again.",
+  "errorValidation": "Check the details and try again.",
+  "errorInvitationExpired": "This invitation is no longer valid.",
+  "errorInvitationNotFound": "This invitation could not be found.",
+  "errorAlreadyMember": "That account already belongs to this organisation.",
+  "errorForbidden": "You do not have permission to do that.",
+  "errorSessionExpired": "Your session ended. Sign in again.",
+  "errorAccessRemoved": "Your access changed. Switch organisation or sign in again.",
+  "errorInvalidCode": "That code did not work. Try again.",
+  "errorInvalidRecoveryCode": "That recovery code did not work. Try again.",
+  "errorInvalidResetToken": "This reset link is invalid or has expired.",
+  "errorMfaNotEnabled": "Two-step sign-in is not enabled for this account.",
+  "errorInvalidChallenge": "Sign in again to continue.",
+  "mfaTitle": "Enter your code",
+  "mfaSubtitle": "From your authenticator app",
+  "mfaCodeLabel": "6-digit code",
+  "mfaCodeInvalid": "Enter the 6-digit code.",
+  "mfaVerifyButton": "Verify and continue",
+  "mfaUseRecovery": "Use a recovery code",
+  "mfaUseAuthenticator": "Use authenticator code",
+  "mfaRecoveryTitle": "Use a recovery code",
+  "mfaRecoverySubtitle": "Enter one of your saved recovery codes.",
+  "recoveryCodeLabel": "Recovery code",
+  "mfaVerifyRecoveryButton": "Verify recovery code",
+  "forgotPasswordTitle": "Reset your password",
+  "forgotPasswordSubtitle": "We email a link that works once.",
+  "sendResetLink": "Send reset link",
+  "resetLinkSent": "If that address has an account, a link is on its way.",
+  "resetPasswordTitle": "Choose a new password",
+  "resetPasswordSubtitle": "Use at least 12 characters.",
+  "newPasswordLabel": "New password",
+  "confirmPasswordLabel": "Confirm password",
+  "setPasswordButton": "Set new password",
+  "resetPasswordSuccessTitle": "Password updated",
+  "resetPasswordSuccessBody": "Sign in with your new password.",
+  "goToSignIn": "Go to sign in",
+  "missingResetTokenTitle": "This reset link is incomplete",
+  "missingResetTokenBody": "Open the link from your email again.",
+  "invitationLoadingTitle": "Loading invitation",
+  "invitationLoadingBody": "Checking the invitation details.",
+  "invitationExpiredTitle": "Invitation unavailable",
+  "invitationExpiredBody": "This invitation is no longer valid. Ask an admin for a new one.",
+  "invitationLoadFailedTitle": "Could not load this invitation",
+  "acceptInvitationJoin": "Join {org}",
+  "@acceptInvitationJoin": {
+    "placeholders": {
+      "org": {
+        "type": "String"
+      }
+    }
+  },
+  "acceptInvitationInvited": "{inviter} invited you as {role}",
+  "@acceptInvitationInvited": {
+    "placeholders": {
+      "inviter": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "fullNameLabel": "Full name",
+  "createPasswordLabel": "Create password",
+  "passwordHint": "Use at least 12 characters.",
+  "passwordStrengthWeak": "Keep going",
+  "passwordStrengthMedium": "Getting stronger",
+  "passwordStrengthStrong": "Strong password",
+  "roleCapabilityTitle": "As a {role} you can",
+  "@roleCapabilityTitle": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "roleCapabilityOwner": "Manage everything in the organisation, including members, billing and ownership.",
+  "roleCapabilityAdmin": "Manage members, services, integrations, schedules and policies.",
+  "roleCapabilityResponder": "View, acknowledge, update and resolve incidents, and manage your own notification settings.",
+  "roleCapabilityObserver": "Read incidents and reports. Operational actions are not available.",
+  "acceptInvitationButton": "Accept and continue",
+  "roleOwner": "Owner",
+  "roleAdmin": "Admin",
+  "roleResponder": "Responder",
+  "roleObserver": "Observer",
+  "organisationSwitchTitle": "Organisations",
+  "organisationSwitchSubtitle": "Switching clears cached data on this phone",
+  "done": "Done",
+  "switchOrganisation": "Switch organisation",
+  "signOut": "Sign out",
+  "accessRemovedTitle": "You cannot open this",
+  "accessRemovedBody": "Your access changed, or this link is no longer valid. Nothing about the incident is shown.",
+  "accessRemovedSignInAgain": "Sign in again"
 }

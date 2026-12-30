@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "feature": "server.audit",
+  "title": "Append-only audit log schema and write service",
+  "seal": "e19e1bd3d5736da8ce78b6f38ea2268d9dd969602a1dc58784a6b19f390017a0",
+  "files": {
+    "apps/server/src/modules/audit/application/audit.service.ts": "e786ed514f96d4e0d1f3a1d240a05da9911e57484c9795a0eb7e9f298af99d8e",
+    "apps/server/src/modules/audit/audit.module.ts": "de73278eb9c437e9b0d603a9d00d31ba6431016035ccfd28f1179aeba9ac396f",
+    "apps/server/src/modules/audit/domain/audit-entry.ts": "4d4e857641c71312835e330ceb187db3dbd5836a853ca7a161e7f345f4f2bef9",
+    "apps/server/src/modules/audit/infrastructure/schema.ts": "7568f0a983ce201037d7d283f32f0ab8e4ba5e2a29b50f664e3ce07c303d4b3e"
+  },
+  "contracts": [],
+  "depends_on": [
+    "server.platform"
+  ]
+}

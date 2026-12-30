@@ -12,6 +12,7 @@ import 'package:api_contracts/src/auth/oauth.dart';
 import 'package:api_contracts/src/api/app_api.dart';
 import 'package:api_contracts/src/api/auth_api.dart';
 import 'package:api_contracts/src/api/me_api.dart';
+import 'package:api_contracts/src/api/organizations_api.dart';
 
 class ApiContracts {
   static const String basePath = r'https://api.dev.reliabilityos.invalid';
@@ -145,5 +146,11 @@ class ApiContracts {
   /// by doing that all interceptors will not be executed
   MeApi getMeApi() {
     return MeApi(dio, serializers);
+  }
+
+  /// Get OrganizationsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  OrganizationsApi getOrganizationsApi() {
+    return OrganizationsApi(dio, serializers);
   }
 }

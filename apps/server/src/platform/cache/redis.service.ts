@@ -18,10 +18,36 @@ export class RedisService implements OnApplicationShutdown {
   }
 
   async check(): Promise<void> {
+    await this.ensureConnected();
+    await this.client.ping();
+  }
+
+  async ensureConnected(): Promise<void> {
     if (this.client.status === 'wait' || this.client.status === 'end') {
       await this.client.connect();
+      return;
     }
-    await this.client.ping();
+    if (this.client.status === 'connecting' || this.client.status === 'connect') {
+      await new Promise<void>((resolve, reject) => {
+        const timer = setTimeout(() => {
+          this.client.off('ready', onReady);
+          this.client.off('error', onError);
+          reject(new Error('Redis connection timed out'));
+        }, 2000);
+        const onReady = (): void => {
+          clearTimeout(timer);
+          this.client.off('error', onError);
+          resolve();
+        };
+        const onError = (error: Error): void => {
+          clearTimeout(timer);
+          this.client.off('ready', onReady);
+          reject(error);
+        };
+        this.client.once('ready', onReady);
+        this.client.once('error', onError);
+      });
+    }
   }
 
   async onApplicationShutdown(): Promise<void> {

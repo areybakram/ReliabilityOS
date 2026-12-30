@@ -2,10 +2,10 @@
   "schema": 1,
   "feature": "server.tenancy",
   "title": "Organization membership schema, role permissions and tenancy service",
-  "seal": "139d7b60813e1008644451148de2cd57129a2c664df860ac4a2768e37647da5a",
+  "seal": "2b44da0545a9d2e46a1410d9c2e00ef8691c51a4193b401e5b0d3d8a37923905",
   "files": {
-    "apps/server/src/modules/tenancy/application/tenancy.service.ts": "b3b287ffc8527b4dffea9ba40d645961f87090ba2161e76abea74ddebfabcd26",
-    "apps/server/src/modules/tenancy/domain/membership.ts": "c7d1a6b112fa76bee0b4736de507179ff04d5ee12d23fa28d597126c0905f229",
+    "apps/server/src/modules/tenancy/application/tenancy.service.ts": "cdcaff50057ac123bdf10a092ae09c18846adca9a17665ae7c80940125717b62",
+    "apps/server/src/modules/tenancy/domain/membership.ts": "918cb442b2d710113bcb73b9512500f6bc13d6113f21b8608da43280b1bfb32e",
     "apps/server/src/modules/tenancy/infrastructure/schema.ts": "168cd579e6a0bac188cbe35686326fa9354d0b495b6def410ca1386361b908a2",
     "apps/server/src/modules/tenancy/tenancy.module.ts": "67674c6e32ee5d3a7570866ca3610ed17193f65f165102054d82d959818f77a2"
   },

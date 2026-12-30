@@ -16,6 +16,13 @@ describe('loadConfig', () => {
     expect(config.appVersion.recommendedVersion).toBeNull();
     expect(config.email.resendApiKey).toBeNull();
     expect(config.email.from).toBe('onboarding@resend.dev');
+    expect(config.auth.invitationLinkBaseUrl).toBe('https://app.reliabilityos.invalid/invitations');
+    expect(config.auth.passwordResetLinkBaseUrl).toBe(
+      'https://app.reliabilityos.invalid/reset-password',
+    );
+    expect(config.auth.invitationTtlHours).toBe(72);
+    expect(config.auth.passwordResetTtlMinutes).toBe(60);
+    expect(config.outbox.maxAttempts).toBe(8);
   });
 
   it('requires explicit production settings', () => {
@@ -52,6 +59,8 @@ describe('loadConfig', () => {
       EMAIL_FROM: 'ReliabilityOS <notifications@example.com>',
       JWT_SECRET: 'production-test-secret-that-is-long-enough-0123456789',
       MFA_ENCRYPTION_KEY: 'MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=',
+      INVITATION_LINK_BASE_URL: 'https://app.example.com/invitations',
+      PASSWORD_RESET_LINK_BASE_URL: 'https://app.example.com/reset-password',
     });
 
     expect(config.isProduction).toBe(true);

@@ -14,11 +14,16 @@ import 'package:built_value/iso_8601_date_time_serializer.dart';
 import 'package:api_contracts/src/date_serializer.dart';
 import 'package:api_contracts/src/model/date.dart';
 
+import 'package:api_contracts/src/model/accept_invitation_request.dart';
 import 'package:api_contracts/src/model/app_version_policy.dart';
 import 'package:api_contracts/src/model/auth_session.dart';
+import 'package:api_contracts/src/model/create_invitation_request.dart';
 import 'package:api_contracts/src/model/device_context.dart';
 import 'package:api_contracts/src/model/device_platform.dart';
 import 'package:api_contracts/src/model/error_response.dart';
+import 'package:api_contracts/src/model/forgot_password_request.dart';
+import 'package:api_contracts/src/model/invitation_preview.dart';
+import 'package:api_contracts/src/model/invitation_summary.dart';
 import 'package:api_contracts/src/model/login_request.dart';
 import 'package:api_contracts/src/model/login_result.dart';
 import 'package:api_contracts/src/model/logout_request.dart';
@@ -26,12 +31,14 @@ import 'package:api_contracts/src/model/me_response.dart';
 import 'package:api_contracts/src/model/mfa_enable_response.dart';
 import 'package:api_contracts/src/model/mfa_recovery_request.dart';
 import 'package:api_contracts/src/model/mfa_verify_request.dart';
+import 'package:api_contracts/src/model/org_role.dart';
 import 'package:api_contracts/src/model/organization_membership.dart';
 import 'package:api_contracts/src/model/platform.dart';
 import 'package:api_contracts/src/model/recovery_code_set.dart';
 import 'package:api_contracts/src/model/refresh_request.dart';
 import 'package:api_contracts/src/model/regenerate_recovery_codes_request.dart';
 import 'package:api_contracts/src/model/register_request.dart';
+import 'package:api_contracts/src/model/reset_password_request.dart';
 import 'package:api_contracts/src/model/revoke_others_response.dart';
 import 'package:api_contracts/src/model/session_info.dart';
 import 'package:api_contracts/src/model/session_list.dart';
@@ -43,11 +50,16 @@ import 'package:api_contracts/src/model/user.dart';
 part 'serializers.g.dart';
 
 @SerializersFor([
+  AcceptInvitationRequest,
   AppVersionPolicy,
   AuthSession,
+  CreateInvitationRequest,
   DeviceContext,
   DevicePlatform,
   ErrorResponse,
+  ForgotPasswordRequest,
+  InvitationPreview,
+  InvitationSummary,
   LoginRequest,
   LoginResult,
   LogoutRequest,
@@ -55,12 +67,14 @@ part 'serializers.g.dart';
   MfaEnableResponse,
   MfaRecoveryRequest,
   MfaVerifyRequest,
+  OrgRole,
   OrganizationMembership,
   Platform,
   RecoveryCodeSet,
   RefreshRequest,
   RegenerateRecoveryCodesRequest,
   RegisterRequest,
+  ResetPasswordRequest,
   RevokeOthersResponse,
   SessionInfo,
   SessionList,

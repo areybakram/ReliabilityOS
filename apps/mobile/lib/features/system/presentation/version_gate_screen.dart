@@ -9,7 +9,9 @@ import '../application/version_gate_controller.dart';
 import '../domain/version_policy.dart';
 
 class VersionGateScreen extends ConsumerWidget {
-  const VersionGateScreen({super.key});
+  const VersionGateScreen({this.child, super.key});
+
+  final Widget? child;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -35,7 +37,7 @@ class VersionGateScreen extends ConsumerWidget {
       ),
       data: (decision) {
         if (!decision.updateRequired) {
-          return const AppShell();
+          return child ?? const AppShell();
         }
         return _UpdateRequiredView(policy: decision.policy);
       },

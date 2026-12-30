@@ -33,12 +33,13 @@ docs/backend/           Deferred provider backlog and backend notes
 
 ## Current status
 
-Phase 0 and Stage A are complete. Stage B backend identity slice is in progress:
+Phase 0, Stage A and Stage B are complete (Stage B has no phone verification because SMS/voice providers are deferred):
 
-- Backend: NestJS/Fastify API, validated config, PostgreSQL/Redis via Docker, migrations and forced RLS on organisations/memberships, Testcontainers tests, Resend email provider, generated OpenAPI contract (app version + auth core operations).
-- Auth core now supports owner registration, password login, TOTP MFA setup/verify/recovery codes, refresh rotation with reuse grace, logout, `/v1/me` and session list/revoke. Invitations, forgot/reset email, email outbox worker, login rate limiting and audit persistence are still pending.
-- Mobile: design system, five-tab shell, generated Dart API client and real version/update gate are complete (Stage A). Mobile auth screens have not started.
+- Backend: NestJS/Fastify API, validated config, PostgreSQL/Redis via Docker, migrations and forced RLS on tenant tables, Testcontainers tests, Resend email provider via transactional outbox worker, generated OpenAPI contract (app version + auth/me/invitation operations).
+- Identity and tenancy: owner registration, password login, TOTP MFA setup/verify/recovery codes, refresh rotation with reuse grace, logout, `/v1/me`, session list/revoke, invitations (create/preview/accept/revoke/expiry), forgot/reset password with single-use tokens, login/forgot rate limiting, append-only audit logs and outbox email dispatch outside transactions.
+- Mobile: design system, five-tab shell, generated Dart API client, version/update gate, and the auth feature (sign-in, MFA code/recovery, forgot/reset password, accept invitation, organisation switch, secure refresh-token storage, single-flight refresh, session-expired and access-removed handling, cache clearing on org switch/logout).
 - Push notifications remain the only paging channel; transactional email via Resend is enabled; WhatsApp, SMS, voice and Slack stay deferred in [`docs/backend/FUTURE_PROVIDERS.md`](docs/backend/FUTURE_PROVIDERS.md).
+- Phone verification, mobile deep-link platform registration (Q-008), push flows, later incident stages, device smoke tests and remote CI remain unverified/not built.
 
 See `docs/agent/IMPLEMENTATION.md` and the latest file in `docs/agent/sessions/`.
 

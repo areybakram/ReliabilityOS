@@ -4,22 +4,20 @@ Modular NestJS backend for ReliabilityOS. The mobile app and backend are built t
 
 ## Current state
 
-Stage B backend identity slice in progress:
+Stage B backend identity and tenancy are complete (phone verification remains deferred with SMS/voice providers):
 
 - NestJS with the Fastify adapter and strict TypeScript.
-- Runtime entrypoint for the API process (`src/main.api.ts`); ingest, worker, scheduler and outbox-relay entrypoints arrive with their modules.
+- Runtime entrypoints for the API process (`src/main.api.ts`) and the outbox relay worker (`src/main.worker.ts`).
 - Validated environment configuration using Zod.
 - PostgreSQL and Redis connection services with readiness checks.
 - Standard request IDs, server-time headers, validation errors, error shape and structured Pino logs.
-- Identity core: owner registration, password login, TOTP MFA setup/verify/recovery codes, rotating refresh tokens, logout, `/v1/me` and session list/revoke.
-- Forced row-level security on `organizations` and `memberships`; global identity tables are outside tenant RLS.
+- Identity core: owner registration, password login, TOTP MFA setup/verify/recovery codes, rotating refresh tokens, logout, `/v1/me`, session list/revoke, invitations (create/preview/accept/revoke/expiry), forgot/reset password with single-use tokens, login/forgot rate limiting and append-only audit logs.
+- Forced row-level security on `organizations`, `memberships`, `invitations` and `audit_logs`; pre-organisation invitation lookups use narrow `SECURITY DEFINER` functions. Global identity tables are outside tenant RLS.
 - `GET /v1/app/version` and internal `/health/live`/`/health/ready` endpoints.
-- Drizzle schema and migrations for platform outbox/inbox plus identity/tenancy tables.
+- Drizzle schema and migrations for platform outbox/inbox plus identity, tenancy and audit tables.
 - OpenAPI generated from implemented DTOs into `packages/api_contracts/openapi.yaml`; generated Dart client is in sync.
-- Transactional email provider through Resend behind an `EmailSender` port, with environment-only credentials and a CLI test command.
-- Vitest unit and Fastify HTTP tests, plus Testcontainers integration tests for migrations, runtime-role limits, RLS context and auth flows.
-
-Auth core still lacks invitations, forgot/reset email delivery through outbox, login rate limiting and audit persistence.
+- Transactional email through Resend behind an `EmailSender` port; identity flows enqueue `email.send` outbox rows inside their transactions and the worker relays them outside transactions with retries and idempotency keys.
+- Vitest unit and Fastify HTTP tests, plus Testcontainers integration tests for migrations, runtime-role limits, RLS context, auth, invitations, password reset, outbox retries, rate limits and audit logs.
 
 ## Prerequisites
 
@@ -36,6 +34,12 @@ pnpm infra:up
 Copy-Item apps\server\.env.example apps\server\.env
 pnpm --filter @reliabilityos/server db:migrate
 pnpm --filter @reliabilityos/server dev
+```
+
+Run the outbox relay worker in a separate process to deliver invitation and password-reset email:
+
+```powershell
+pnpm --filter @reliabilityos/server worker
 ```
 
 Health checks:
@@ -86,7 +90,9 @@ Send a manual provider test (this does not expose an API endpoint):
 pnpm --filter @reliabilityos/server run email:test -- --to <address>
 ```
 
-The command prints only the provider message id or a safe error code. Provider acceptance is not delivery proof; delivery callbacks/webhooks are future work. Email flows still need to use the outbox/worker once identity and notification modules exist.
+The command prints only the provider message id or a safe error code. Provider acceptance is not delivery proof; delivery callbacks/webhooks are future work. Invitation and password-reset flows enqueue `email.send` rows through the transactional outbox; the worker claims due rows, calls Resend outside database transactions with `outbox-<id>` idempotency keys, retries retryable failures with backoff and dead-letters permanent failures. Automated tests use a fake sender and never call Resend.
+
+Invitation/reset links are built from `INVITATION_LINK_BASE_URL` and `PASSWORD_RESET_LINK_BASE_URL` (required in production). TTLs, login/forgot rate limits and outbox retry/lease/poll settings are configurable through environment variables; see `.env.example`.
 
 ## Provider scope
 

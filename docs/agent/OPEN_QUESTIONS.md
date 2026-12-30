@@ -73,3 +73,13 @@ These need product-owner answers. Do not silently choose an answer in code.
 **Default while open:** Read destinations from environment configuration. Hide or disable actions when not configured; do not hard-code URLs.
 
 **Blocks:** Release completeness for screens that link to the web console.
+
+## Q-008 — Mobile deep links for invitation and reset emails
+
+**Question:** Which production URLs and app-link scheme should open invitation and password-reset links directly in the mobile app?
+
+**Why it matters:** The backend builds links from `INVITATION_LINK_BASE_URL` and `PASSWORD_RESET_LINK_BASE_URL`, and GoRouter routes `/accept-invitation` and `/reset-password` with a `token` query parameter. Android App Links and iOS Universal Links need final hosts, package/bundle identifiers and signing, which depend on Q-004.
+
+**Default while open:** Keep link bases in environment configuration and query-token routes in the app. Do not hard-code production hosts or claim that email links open the installed app on a device until platform association is configured and verified.
+
+**Blocks:** Direct from-email app handoff on Android/iOS; release verification of invitation and reset links on devices.

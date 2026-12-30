@@ -7,6 +7,7 @@ export default defineConfig({
     './src/platform/database/schema/index.ts',
     './src/modules/tenancy/infrastructure/schema.ts',
     './src/modules/identity/infrastructure/schema.ts',
+    './src/modules/audit/infrastructure/schema.ts',
   ],
   out: './drizzle',
   dialect: 'postgresql',

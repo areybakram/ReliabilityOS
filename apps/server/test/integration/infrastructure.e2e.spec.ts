@@ -153,7 +153,7 @@ describe('PostgreSQL, Redis and migration infrastructure', () => {
     const migrations = await migrationPool!.query<{ count: number }>(
       'select count(*)::int as count from drizzle.__drizzle_migrations',
     );
-    expect(migrations.rows[0]?.count).toBe(2);
+    expect(migrations.rows[0]?.count).toBe(3);
 
     const id = uuidv7();
     await appPool!.query(
@@ -187,8 +187,8 @@ describe('PostgreSQL, Redis and migration infrastructure', () => {
       `select count(*)::int as count from pg_tables where schemaname = 'public'`,
     );
 
-    expect(migrationCount.rows[0]?.count).toBe(2);
-    expect(tableCount.rows[0]?.count).toBe(8);
+    expect(migrationCount.rows[0]?.count).toBe(3);
+    expect(tableCount.rows[0]?.count).toBe(11);
     const db = drizzle(migrationPool!);
     await expect(db.execute(sql`select 1`)).resolves.toBeDefined();
   });
@@ -201,10 +201,12 @@ describe('PostgreSQL, Redis and migration infrastructure', () => {
     }>(
       `select relname, relrowsecurity, relforcerowsecurity
          from pg_class
-        where relname in ('organizations', 'memberships')
+        where relname in ('organizations', 'memberships', 'invitations', 'audit_logs')
         order by relname`,
     );
     expect(rls.rows).toEqual([
+      { relname: 'audit_logs', relrowsecurity: true, relforcerowsecurity: true },
+      { relname: 'invitations', relrowsecurity: true, relforcerowsecurity: true },
       { relname: 'memberships', relrowsecurity: true, relforcerowsecurity: true },
       { relname: 'organizations', relrowsecurity: true, relforcerowsecurity: true },
     ]);
@@ -215,7 +217,30 @@ describe('PostgreSQL, Redis and migration infrastructure', () => {
     const memberships = await appPool!.query<{ count: number }>(
       'select count(*)::int as count from public.memberships',
     );
+    const invitations = await appPool!.query<{ count: number }>(
+      'select count(*)::int as count from public.invitations',
+    );
+    const auditLogs = await appPool!.query<{ count: number }>(
+      'select count(*)::int as count from public.audit_logs',
+    );
     expect(organizations.rows[0]?.count).toBe(0);
     expect(memberships.rows[0]?.count).toBe(0);
+    expect(invitations.rows[0]?.count).toBe(0);
+    expect(auditLogs.rows[0]?.count).toBe(0);
+  });
+
+  it('keeps audit logs append-only for the runtime role', async () => {
+    const id = uuidv7();
+    const orgId = uuidv7();
+    await migrationPool!.query(
+      `select public.write_audit_log($1, $2, null, 'test.action', 'test', '1', '127.0.0.1', '{"ok":true}'::jsonb, now())`,
+      [id, orgId],
+    );
+    await expect(
+      migrationPool!.query(`update public.audit_logs set action = 'changed' where id = $1`, [id]),
+    ).rejects.toThrow(/append-only/);
+    await expect(
+      migrationPool!.query(`delete from public.audit_logs where id = $1`, [id]),
+    ).rejects.toThrow(/append-only/);
   });
 });

@@ -3,6 +3,7 @@ title: Identity auth foundation, MFA, sessions, guards and me endpoints
 owns:
   - apps/server/src/modules/identity
   - apps/server/test/integration/auth.e2e.spec.ts
+  - apps/server/test/integration/identity-email.e2e.spec.ts
 contracts:
   - file: packages/api_contracts/openapi.yaml
     operations:
@@ -12,6 +13,10 @@ contracts:
       - POST /v1/auth/mfa/recovery
       - POST /v1/auth/refresh
       - POST /v1/auth/logout
+      - POST /v1/auth/password/forgot
+      - POST /v1/auth/password/reset
+      - GET /v1/auth/invitations/{token}
+      - POST /v1/auth/invitations/{token}/accept
       - POST /v1/auth/mfa/totp/setup
       - POST /v1/auth/mfa/totp/enable
       - POST /v1/auth/mfa/recovery-codes/regenerate
@@ -19,11 +24,15 @@ contracts:
       - GET /v1/me/sessions
       - POST /v1/me/sessions/revoke-others
       - DELETE /v1/me/sessions/{sessionId}
+      - POST /v1/orgs/{orgId}/invitations
+      - DELETE /v1/orgs/{orgId}/invitations/{invitationId}
 depends_on:
   - api.contracts
+  - server.audit
   - server.platform
   - server.tenancy
 tests:
   - pnpm --filter @reliabilityos/server typecheck
   - pnpm --filter @reliabilityos/server lint
   - pnpm --filter @reliabilityos/server exec vitest run test/integration/auth.e2e.spec.ts
+  - pnpm --filter @reliabilityos/server exec vitest run test/integration/identity-email.e2e.spec.ts

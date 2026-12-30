@@ -12,7 +12,9 @@ export type OrgPermission =
   | 'review.view'
   | 'review.update_action_item'
   | 'notification.manage_self'
-  | 'session.manage_self';
+  | 'session.manage_self'
+  | 'org.manage_members'
+  | 'audit.view';
 
 const allPermissions: readonly OrgPermission[] = [
   'incident.view',
@@ -26,6 +28,8 @@ const allPermissions: readonly OrgPermission[] = [
   'review.update_action_item',
   'notification.manage_self',
   'session.manage_self',
+  'org.manage_members',
+  'audit.view',
 ];
 
 const responderPermissions: readonly OrgPermission[] = [

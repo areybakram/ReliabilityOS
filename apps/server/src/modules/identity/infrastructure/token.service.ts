@@ -113,11 +113,19 @@ export class TokenService {
   }
 
   generateRefreshToken(): GeneratedRefreshToken {
-    const token = `rt_${randomBytes(32).toString('base64url')}`;
-    return { token, hash: this.hashRefreshToken(token) };
+    return this.generateOpaqueToken('rt');
+  }
+
+  generateOpaqueToken(prefix: string): GeneratedRefreshToken {
+    const token = `${prefix}_${randomBytes(32).toString('base64url')}`;
+    return { token, hash: this.hashOpaqueToken(token) };
   }
 
   hashRefreshToken(token: string): string {
+    return this.hashOpaqueToken(token);
+  }
+
+  hashOpaqueToken(token: string): string {
     return createHash('sha256').update(token, 'utf8').digest('hex');
   }
 

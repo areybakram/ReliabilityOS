@@ -13,10 +13,12 @@ import { v7 as uuidv7 } from 'uuid';
 
 import { APP_CLOCK, type Clock } from '../../../platform/clock/clock';
 import { DatabaseService } from '../../../platform/database/database.service';
+import { AuditService } from '../../audit/application/audit.service';
 import { TenancyService } from '../../tenancy/application/tenancy.service';
 import { type OrganizationMembership as DomainMembership } from '../../tenancy/domain/membership';
 import * as dto from '../interface/auth.dto';
 import { type AuthContext } from './auth-context';
+import { AuthRateLimitService } from './auth-rate-limit.service';
 import { AuthRepository, type UserRecord } from '../infrastructure/auth.repository';
 import { MfaSecretCipher } from '../infrastructure/mfa-secret.cipher';
 import { PasswordHasher } from '../infrastructure/password-hasher';
@@ -68,9 +70,11 @@ export class AuthService {
     private readonly tokens: TokenService,
     private readonly totp: TotpService,
     private readonly mfaCipher: MfaSecretCipher,
+    private readonly rateLimiter: AuthRateLimitService,
+    private readonly audit: AuditService,
   ) {}
 
-  async register(input: dto.RegisterRequest): Promise<dto.AuthSession> {
+  async register(input: dto.RegisterRequest, ip: string | null = null): Promise<dto.AuthSession> {
     const email = normalizeEmail(input.email);
     if ((await this.repository.findUserByEmail(email)) !== null) {
       throw new ConflictException({ code: 'email_taken', message: 'Email already registered' });
@@ -91,7 +95,22 @@ export class AuthService {
           passwordHash,
           createdAt: now,
         });
-        await this.tenancy.createOwnerOrganization(client, userId, organizationName);
+        const organizationId = await this.tenancy.createOwnerOrganization(
+          client,
+          userId,
+          organizationName,
+        );
+        await this.audit.record(
+          {
+            orgId: organizationId,
+            actorUserId: userId,
+            action: 'auth.registered',
+            targetType: 'user',
+            targetId: userId,
+            ip,
+          },
+          client,
+        );
       });
     } catch (error) {
       if (this.isUniqueViolation(error)) {
@@ -101,19 +120,39 @@ export class AuthService {
     }
 
     const user = await this.requireUserById(userId);
-    return this.createSession(user, input.device);
+    return this.createSessionForUser(user, input.device);
   }
 
-  async login(input: dto.LoginRequest): Promise<dto.LoginResult> {
-    const user = await this.repository.findUserByEmail(normalizeEmail(input.email));
+  async login(input: dto.LoginRequest, ip: string | null = null): Promise<dto.LoginResult> {
+    const email = normalizeEmail(input.email);
+    await this.rateLimiter.assertLoginAllowed(email, ip);
+    const user = await this.repository.findUserByEmail(email);
     const passwordMatches =
       user === null ? false : await this.passwords.verify(user.passwordHash, input.password);
     if (user === null || !passwordMatches) {
+      await this.rateLimiter.recordLoginFailure(email, ip);
+      await this.audit.record({
+        actorUserId: user?.id ?? null,
+        action: 'auth.login_failed',
+        targetType: 'user',
+        targetId: user?.id ?? null,
+        ip,
+        data: { reason: 'invalid_credentials' },
+      });
       throw new UnauthorizedException({
         code: 'invalid_credentials',
         message: 'Invalid email or password',
       });
     }
+
+    await this.rateLimiter.recordLoginSuccess(email);
+    await this.audit.record({
+      actorUserId: user.id,
+      action: 'auth.login_succeeded',
+      targetType: 'user',
+      targetId: user.id,
+      ip,
+    });
 
     if (user.mfaEnabledAt !== null) {
       const challenge = await this.tokens.issueMfaChallenge(
@@ -128,14 +167,14 @@ export class AuthService {
       };
     }
 
-    const session = await this.createSession(user, input.device);
+    const session = await this.createSessionForUser(user, input.device);
     return {
       ...session,
       status: 'authenticated',
     };
   }
 
-  async verifyMfa(input: dto.MfaVerifyRequest): Promise<dto.AuthSession> {
+  async verifyMfa(input: dto.MfaVerifyRequest, ip: string | null = null): Promise<dto.AuthSession> {
     const challenge = await this.verifyChallenge(input.challengeToken);
     const user = await this.requireUserById(challenge.userId);
     if (user.mfaEnabledAt === null || user.mfaSecretEncrypted === null) {
@@ -145,10 +184,21 @@ export class AuthService {
     if (!this.totp.verify(secret, user.email, input.code)) {
       throw new UnauthorizedException({ code: 'invalid_mfa_code', message: 'Invalid code' });
     }
-    return this.createSession(user, this.toDeviceContext(challenge.device));
+    await this.audit.record({
+      actorUserId: user.id,
+      action: 'auth.mfa_verified',
+      targetType: 'user',
+      targetId: user.id,
+      ip,
+      data: { method: 'totp' },
+    });
+    return this.createSessionForUser(user, this.toDeviceContext(challenge.device));
   }
 
-  async verifyRecovery(input: dto.MfaRecoveryRequest): Promise<dto.AuthSession> {
+  async verifyRecovery(
+    input: dto.MfaRecoveryRequest,
+    ip: string | null = null,
+  ): Promise<dto.AuthSession> {
     const challenge = await this.verifyChallenge(input.challengeToken);
     const user = await this.requireUserById(challenge.userId);
     if (user.mfaEnabledAt === null) {
@@ -165,7 +215,15 @@ export class AuthService {
         message: 'Invalid recovery code',
       });
     }
-    return this.createSession(user, this.toDeviceContext(challenge.device));
+    await this.audit.record({
+      actorUserId: user.id,
+      action: 'auth.mfa_verified',
+      targetType: 'user',
+      targetId: user.id,
+      ip,
+      data: { method: 'recovery_code' },
+    });
+    return this.createSessionForUser(user, this.toDeviceContext(challenge.device));
   }
 
   async refresh(refreshToken: string): Promise<dto.TokenPair> {
@@ -188,12 +246,21 @@ export class AuthService {
     };
   }
 
-  async logout(refreshToken: string): Promise<void> {
-    await this.repository.revokeSessionByRefreshHash(
+  async logout(refreshToken: string, ip: string | null = null): Promise<void> {
+    const revoked = await this.repository.revokeSessionByRefreshHash(
       this.tokens.hashRefreshToken(refreshToken),
       'logout',
       this.clock.now(),
     );
+    if (revoked !== null) {
+      await this.audit.record({
+        actorUserId: revoked.userId,
+        action: 'auth.logout',
+        targetType: 'session',
+        targetId: revoked.sessionId,
+        ip,
+      });
+    }
   }
 
   async validateAccessToken(token: string): Promise<AuthContext> {
@@ -254,6 +321,12 @@ export class AuthService {
     if (!revoked) {
       throw new NotFoundException({ code: 'session_not_found', message: 'Session not found' });
     }
+    await this.audit.record({
+      actorUserId: auth.userId,
+      action: 'session.revoked',
+      targetType: 'session',
+      targetId: sessionId,
+    });
   }
 
   async revokeOtherSessions(auth: AuthContext): Promise<dto.RevokeOthersResponse> {
@@ -263,6 +336,13 @@ export class AuthService {
       'user_revoked_others',
       this.clock.now(),
     );
+    await this.audit.record({
+      actorUserId: auth.userId,
+      action: 'session.revoked_others',
+      targetType: 'user',
+      targetId: auth.userId,
+      data: { revokedCount },
+    });
     return { revokedCount };
   }
 
@@ -323,6 +403,12 @@ export class AuthService {
     if (!enabled) {
       throw new ConflictException({ code: 'mfa_setup_expired', message: 'MFA setup expired' });
     }
+    await this.audit.record({
+      actorUserId: user.id,
+      action: 'mfa.enabled',
+      targetType: 'user',
+      targetId: user.id,
+    });
     return {
       enabledAt: now,
       recoveryCodes: { codes: recovery.codes, generatedAt: now },
@@ -353,9 +439,10 @@ export class AuthService {
     return { codes: recovery.codes, generatedAt: now };
   }
 
-  private async createSession(
+  async createSessionForUser(
     user: UserRecord,
     device: dto.DeviceContext,
+    preferredOrganizationId: string | null = null,
   ): Promise<dto.AuthSession> {
     const now = this.clock.now();
     const sessionId = uuidv7();
@@ -377,6 +464,11 @@ export class AuthService {
     });
 
     const organizations = await this.tenancy.listForUser(user.id);
+    const activeOrganizationId =
+      preferredOrganizationId !== null &&
+      organizations.some((item) => item.organizationId === preferredOrganizationId)
+        ? preferredOrganizationId
+        : (organizations[0]?.organizationId ?? null);
     return {
       status: 'authenticated',
       accessToken: access.token,
@@ -385,7 +477,7 @@ export class AuthService {
       refreshTokenExpiresAt: refreshExpiresAt,
       user: this.toUserDto(user),
       organizations: organizations.map(mapMembership),
-      activeOrganizationId: organizations[0]?.organizationId ?? null,
+      activeOrganizationId,
     };
   }
 

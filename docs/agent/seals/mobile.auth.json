@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "feature": "mobile.auth",
+  "title": "Mobile authentication, MFA, password reset, invitation acceptance and organisation switching",
+  "seal": "fb015287a3a443dcbdbeae82e20c79473cb589761b42efd5b17a82170ab7f205",
+  "files": {
+    "apps/mobile/lib/features/auth/application/auth_controller.dart": "5afb2748ebad0de9176a6d38a3b829439abb10a4bc9da852895070afc57471b6",
+    "apps/mobile/lib/features/auth/application/auth_event_sink.dart": "90a3a00c2fda4a01328d5624e038ca766004afc45ccca0fd40117d5ce0139070",
+    "apps/mobile/lib/features/auth/application/auth_token_manager.dart": "38e01ce2acef5e0a36d69a65e3171dab572d964d3bad756bbc16ca8425d24a7a",
+    "apps/mobile/lib/features/auth/data/api_auth_repository.dart": "9cbf52ede7782c1e473c3742bc60eb9481290a8832fc5b01bd93ebf71e850d14",
+    "apps/mobile/lib/features/auth/data/auth_error_mapping.dart": "970043aa5d6c4d3de5b862f3fdb1f73afaa3659f6fe901b17a5a4590f1b07a40",
+    "apps/mobile/lib/features/auth/data/auth_http_interceptor.dart": "cfc640778ed5a6d7b1c67bab2062897287cd9c28669759e38aad55a3775f3c38",
+    "apps/mobile/lib/features/auth/data/device_info_provider.dart": "e9868c255bca0f22993ddd21b1322df83f18351361398db6cc11b7d05167ee94",
+    "apps/mobile/lib/features/auth/data/secure_auth_token_store.dart": "d0faa62744087a18654b926a49b249b1983176fe8d597a426a784eb63830ad63",
+    "apps/mobile/lib/features/auth/data/secure_org_scoped_data_cleaner.dart": "2cadb2375fac1f4cdbbceda13a930e6a1d970da55d9dbc26a3f500d78dc52f5e",
+    "apps/mobile/lib/features/auth/domain/auth_environment_ports.dart": "b03d660d15b4bbc16a1f5438f8599402547c09a15c582bf74d411fde39f8f30b",
+    "apps/mobile/lib/features/auth/domain/auth_failure.dart": "af13abfef927aefbbf8872d848306dc367c87867e451bcf5a896b612efce9e21",
+    "apps/mobile/lib/features/auth/domain/auth_models.dart": "a3ae2acd8f851a5c32c6b7affd0ed2610d6df4d9be24f49aebef96eededef2a6",
+    "apps/mobile/lib/features/auth/domain/auth_repository.dart": "2c532445614de2d1ed1f4f91bffadf8cdc5599ef30abe1b463b53123676e7250",
+    "apps/mobile/lib/features/auth/domain/auth_state.dart": "ee9753198b132f709bb1f6c8fe9f587e2e39320365ef302d500a2631db5f352a",
+    "apps/mobile/lib/features/auth/domain/auth_token_store.dart": "fdc3a2514f69e2b0e4ca52cdc1adc9cabcf4014e93ed7ff41cdc2953b7b1d400",
+    "apps/mobile/lib/features/auth/domain/auth_tokens.dart": "4c4e38a649ecda3246eb55b723c04a9d79acec3487f3f36cec908ee7c7a21522",
+    "apps/mobile/lib/features/auth/domain/auth_user.dart": "89808410c58f367dce214cad21bb8645c1599ef5a5d12be52e4a7833ea1305a7",
+    "apps/mobile/lib/features/auth/domain/organisation_membership.dart": "3b6bd11859779f44695a34074a83d64ec3564b6b0493e4501d6609bf36deca63",
+    "apps/mobile/lib/features/auth/presentation/accept_invitation_screen.dart": "64f13a9b84a8b13da4ca299774357a338d0ba548b56f692c14e1db67eb8200bb",
+    "apps/mobile/lib/features/auth/presentation/access_removed_screen.dart": "4eb5a8fc565b6d2862fa2699795ac9fd3c523017ba2fdddcb782a88658467dfd",
+    "apps/mobile/lib/features/auth/presentation/auth_error_text.dart": "15f908943e5e05c50504e8c9ba925180a3995a2eed043544bbd5ef6a1031daa9",
+    "apps/mobile/lib/features/auth/presentation/auth_scaffold.dart": "cd541815b96f0c9d6c9cb35ea6c2ad22d01f01d18dc7ae9f151df2b788fe4f1a",
+    "apps/mobile/lib/features/auth/presentation/forgot_password_screen.dart": "59fd954b445883c55d6e973f2e09b3dc1fd777c2bbd1cf29cd0f4614e274efc0",
+    "apps/mobile/lib/features/auth/presentation/mfa_screen.dart": "f7b17da112f017ac97ca8cc591744261a6a0357e1d7b64e14ed7c32eeb9f5812",
+    "apps/mobile/lib/features/auth/presentation/organisation_switcher_sheet.dart": "7e023b9523bbcc1fb44e570148e093cfcc411de0603dc7b362d6efbc3bacfdb4",
+    "apps/mobile/lib/features/auth/presentation/reset_password_screen.dart": "6d968f76a564a2b527e246fe16cb9c422f2e2cfeae5ec0107d8b3d6f15098d3b",
+    "apps/mobile/lib/features/auth/presentation/session_restore_screen.dart": "639512e69fcec1877c446e23ec3b2fa148af8b10ebff635bf0b00709c6c2124d",
+    "apps/mobile/lib/features/auth/presentation/sign_in_screen.dart": "864e0398b0e5f812d5a89e0a2550631ad47356c250eaa8a4aa36c9d46048cfab",
+    "apps/mobile/test/features/auth/auth_controller_test.dart": "7f6ec49edab2929a9bc74708f98781de370495dbb4265bc821c07a6c9ddd809f",
+    "apps/mobile/test/features/auth/auth_http_interceptor_test.dart": "7abdda5db1b600154616c2eae7995061eefe9db240e33d94767f7d6b0304c502",
+    "apps/mobile/test/features/auth/auth_token_manager_test.dart": "2fe191a2d5bf3efb785d83b5ba4c7532b530f023bae603e15a19cca2bd053ba7",
+    "apps/mobile/test/features/auth/auth_widget_test.dart": "b977a6e16b49039fac93cb6109a42255cea25a5f2001e0a471e1edb185e52a5b",
+    "apps/mobile/test/features/auth/fakes.dart": "d94792aa2781958acc3d872a496045ea2fd59342ea4d8423e53b3c61d21625c8"
+  },
+  "contracts": [
+    {
+      "file": "packages/api_contracts/openapi.yaml",
+      "scope": "operations",
+      "operations": {
+        "GET /v1/auth/invitations/{token}": "8c8d3261eb363ce8fb7b273869602fcdbc50aa10ebc6bded4f021a095b9be8e3",
+        "GET /v1/me": "e20474aa823e99f5e2b3a7e7393b8d9314d68b4e725e9590fac022f214875a35",
+        "POST /v1/auth/invitations/{token}/accept": "14f47cd16b649ddbdd2bcf95df89e05b8229c66149790e0c7ffa1d3d7c1a44b5",
+        "POST /v1/auth/login": "c6a3901c765b90dc3a880780c0cec0fc7d706d85017c74ed446f706b4ec64c2a",
+        "POST /v1/auth/logout": "2e0589ac98e5fd1a18cb6623839110b7ba3b5e9bc8df4500230038dd1d703c71",
+        "POST /v1/auth/mfa/recovery": "670ea37d2928c16f2582940de40c17d2711c529b9389da4b056db7e3f83a1b33",
+        "POST /v1/auth/mfa/verify": "6d1e7f1f369503628c14e3cab19bc62842f5793837cf497f612ac6274a2ebcc9",
+        "POST /v1/auth/password/forgot": "2201b7eaad0f65ee9d306f56dc5913d33306258bc7e5c3980a33663a1c86b26d",
+        "POST /v1/auth/password/reset": "8d8be4c6df320b4d829d8ba7027cac83ef4e117bef69fd0ad21a4f380486a27d",
+        "POST /v1/auth/refresh": "9716a8bf2fab1508cf4a131f42fd0d978a854a72c1d8a5e23c556dff240da7c8"
+      },
+      "fingerprint": "f0b3f02905c8f6a1caf61a0cd85171bdffa0b3d1d8c42870b165d4a2a0cf4956"
+    }
+  ],
+  "depends_on": [
+    "api.contracts",
+    "design_system.foundation",
+    "mobile.bootstrap"
+  ]
+}

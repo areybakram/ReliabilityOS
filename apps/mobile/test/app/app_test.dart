@@ -1,14 +1,19 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reliabilityos_mobile/app/app.dart';
+import 'package:reliabilityos_mobile/features/auth/application/auth_controller.dart';
+import 'package:reliabilityos_mobile/features/auth/application/auth_event_sink.dart';
+import 'package:reliabilityos_mobile/features/auth/domain/auth_models.dart';
 import 'package:reliabilityos_mobile/features/system/application/version_gate_controller.dart';
 import 'package:reliabilityos_mobile/features/system/domain/app_build_info.dart';
 import 'package:reliabilityos_mobile/features/system/domain/version_number.dart';
 import 'package:reliabilityos_mobile/features/system/domain/version_policy.dart';
 import 'package:reliabilityos_mobile/features/system/domain/version_policy_repository.dart';
+
+import '../features/auth/fakes.dart';
 
 const _currentBuild = AppBuildInfo(
   versionLabel: '0.1.0',
@@ -33,6 +38,8 @@ VersionPolicy _policy({
 Widget _app({
   required Future<VersionPolicy> Function(AppBuildInfo) fetchPolicy,
   AppBuildInfo buildInfo = _currentBuild,
+  FakeAuthRepository? repository,
+  FakeAuthTokenStore? store,
 }) {
   return ProviderScope(
     overrides: [
@@ -40,6 +47,14 @@ Widget _app({
       versionPolicyRepositoryProvider.overrideWithValue(
         _FakeRepository(fetchPolicy),
       ),
+      authRepositoryProvider.overrideWithValue(
+        repository ?? FakeAuthRepository(),
+      ),
+      authTokenStoreProvider.overrideWithValue(store ?? FakeAuthTokenStore()),
+      deviceInfoProvider.overrideWithValue(FakeDeviceInfoProvider()),
+      orgDataCleanerProvider.overrideWithValue(FakeOrgScopedDataCleaner()),
+      authClockProvider.overrideWithValue(FakeAuthClock()),
+      authEventSinkProvider.overrideWithValue(AuthEventSink()),
     ],
     child: const ReliabilityOsApp(),
   );
@@ -57,9 +72,26 @@ class _FakeRepository implements VersionPolicyRepository {
 
 void main() {
   testWidgets(
-    'shows the shell after a successful version check and switches tabs',
+    'shows sign-in after a successful version check and opens the shell',
     (tester) async {
-      await tester.pumpWidget(_app(fetchPolicy: (_) async => _policy()));
+      final repository = FakeAuthRepository()
+        ..loginHandler = (_, _, _) async => LoginAuthenticated(testSession());
+      await tester.pumpWidget(
+        _app(fetchPolicy: (_) async => _policy(), repository: repository),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Sign in to receive your pages.'), findsOneWidget);
+
+      await tester.enterText(
+        find.byType(TextField).at(0),
+        'sara@northpeak.dev',
+      );
+      await tester.enterText(
+        find.byType(TextField).at(1),
+        'Correct-Horse-Battery-9',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
       await tester.pumpAndSettle();
 
       expect(
@@ -80,20 +112,22 @@ void main() {
         find.text('The Profile screen will be connected in later slices.'),
         findsOneWidget,
       );
+      expect(find.text('Sign out'), findsOneWidget);
     },
   );
 
-  testWidgets('shell meets basic Android tap target and label guidelines', (
-    tester,
-  ) async {
-    final handle = tester.ensureSemantics();
-    await tester.pumpWidget(_app(fetchPolicy: (_) async => _policy()));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'sign-in screen meets basic Android tap target and label guidelines',
+    (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(_app(fetchPolicy: (_) async => _policy()));
+      await tester.pumpAndSettle();
 
-    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    handle.dispose();
-  });
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      handle.dispose();
+    },
+  );
 
   testWidgets('shows loading while the version check is in flight', (
     tester,
@@ -106,7 +140,7 @@ void main() {
 
     completer.complete(_policy());
     await tester.pumpAndSettle();
-    expect(find.text('Not built yet'), findsOneWidget);
+    expect(find.text('Sign in to receive your pages.'), findsOneWidget);
   });
 
   testWidgets('shows the update-required screen when below minimum version', (

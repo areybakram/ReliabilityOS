@@ -2,68 +2,87 @@
 
 > Read this first. It always describes the real current state of the repository, not the target state.
 
-Last updated: 2026-12-30 (session `S-0006`)
+Last updated: 2026-12-30 (session `S-0007`)
 
 ## Plain-English status
 
-- **Stage A is complete. Stage B is in progress — backend identity slice only.**
-- Backend now has real user accounts, owner registration with an organisation, password login, TOTP MFA setup/verify and recovery codes, rotating refresh tokens with a 30-second grace window, logout, `/v1/me`, and session list/revoke.
-- `organizations` and `memberships` use forced PostgreSQL row-level security driven by transaction-local `app.org_id`/`app.user_id`; registration creates user + organisation + owner membership atomically.
-- The new identity migration is applied to the local Compose database and exercised by auth integration tests with disposable PostgreSQL 17 + Redis 7 containers. Backend tests: 30 passed.
-- The API contract and generated Dart client were regenerated with the 13 new auth/me operations. Mobile **auth UI has not been built yet** — the app still shows the Stage A five-tab "Not built yet" shell after the version gate.
-- Still missing from Stage B: invitations, forgot/reset password endpoints and email outbox delivery, login rate limiting, audit persistence, phone verification (blocked by no SMS provider), and all mobile auth/organisation screens.
-- Messaging scope unchanged: push is the only paging channel; Resend transactional email provider exists but is not yet called by auth flows. WhatsApp, SMS, voice and Slack are deferred.
-- Nine feature seals exist after this change.
+- **Stage B is complete for the buildable scope.** Phone verification is not built because SMS/voice providers remain deferred.
+- Backend identity/tenancy now covers owner registration, password login, TOTP MFA setup/verify/recovery codes, rotating refresh tokens with grace, logout, `/v1/me`, session list/revoke, invitations (create/preview/accept/revoke/expiry), forgot/reset password with single-use expiring tokens, login/forgot rate limiting, append-only audit logs and Resend email delivery through a transactional outbox relay.
+- Invitation and password-reset links are built from environment-configured base URLs; invitation/reset email rows are enqueued inside the identity transaction and sent by a separate outbox worker outside database transactions with retries, dead-lettering and idempotency keys. Automated tests use a fake email sender and never call Resend.
+- Migration `0002_chilly_marzipoor` adds `invitations`, `password_reset_tokens`, `audit_logs`, outbox `dead_lettered_at`, forced RLS on `invitations`/`audit_logs`, append-only audit trigger and narrow `SECURITY DEFINER` invitation/audit functions. It is applied to the local Compose database and exercised by Testcontainers integration tests. Backend tests: 39 passed across 7 files.
+- The API contract and generated Dart client were regenerated with 6 additional operations (password reset request/complete, invitation preview/accept, invitation create/revoke).
+- Mobile auth feature is built against the generated client: sign-in, MFA code/recovery, forgot/reset password, accept invitation, organisation switch, secure refresh-token storage, in-memory access tokens, single-flight refresh with one 401 retry, session-expired/access-removed handling, and org-scoped cache clearing on switch/logout. All user-facing strings are in ARB files.
+- Mobile **phone verification is not built**. Push flows and later-stage incident features are not built. The app still uses the Stage A five-tab placeholder shell after sign-in. Direct from-email deep-link handoff is awaiting platform link registration (Q-008/Q-004).
+- Eleven feature seals exist after this change (adds `server.audit` and `mobile.auth`).
+- Messaging scope unchanged: push is the only paging channel; Resend transactional email is enabled server-side; WhatsApp, SMS, voice and Slack remain deferred.
 
-## What was built in S-0006
+## Backend Stage B completed in S-0007
 
-### Backend identity and tenancy
+### Invitations and password reset
 
-- Drizzle schema: `users`, `sessions`, `refresh_tokens`, `mfa_recovery_codes`, `organizations`, `memberships`; migration `0001_big_harry_osborn.sql` includes forced RLS and member-read policy on organisations.
-- Tenant context helpers: `DatabaseService.withUserContext`, `withOrgContext`, `withTransaction`, `setOrgContext`.
-- Tenancy module: organisation provisioning, membership listing, role → permission mapping.
-- Identity module:
-  - `POST /v1/auth/register` (email, password, fullName, organisationName, device) → owner account + org + session.
-  - `POST /v1/auth/login` → session or MFA challenge.
-  - `POST /v1/auth/mfa/verify`, `POST /v1/auth/mfa/recovery`.
-  - `POST /v1/auth/refresh`, `POST /v1/auth/logout`.
-  - `POST /v1/auth/mfa/totp/setup`, `POST /v1/auth/mfa/totp/enable`, `POST /v1/auth/mfa/recovery-codes/regenerate`.
-  - `GET /v1/me`, `GET /v1/me/sessions`, `POST /v1/me/sessions/revoke-others`, `DELETE /v1/me/sessions/{sessionId}`.
-- Global auth guard with `@Public()` exceptions for app version, health and public auth endpoints. Protected requests verify the JWT and confirm the DB session is active, so logout/revocation takes effect immediately.
-- Password hashing Argon2id; JWT access tokens 10 minutes; opaque refresh tokens stored as SHA-256 hashes; rotation + reuse handling; MFA secrets AES-256-GCM encrypted; 96-bit recovery codes stored hashed and consumed atomically.
-- Config additions: `JWT_SECRET`, `MFA_ENCRYPTION_KEY` (production required; local defaults). New dependencies: `argon2 0.45.3`, `jose 6.3.1`, `otpauth 9.6.0`.
+- Identity schema/migration `0002_chilly_madripoor.sql`: `invitations` (org-scoped, forced RLS, token hash, expiry/accept/revoke fields), `password_reset_tokens` (token hash, single-use), `audit_logs` (RLS read by org context, append-only trigger), outbox `dead_lettered_at` column and dispatch index.
+- Invitation operations:
+  - `POST /v1/orgs/{orgId}/invitations` (owner/admin `org.manage_members`; owner-only grant of owner role; duplicate pending/existing member conflicts; enqueues email in same transaction; audits).
+  - `DELETE /v1/orgs/{orgId}/invitations/{invitationId}` (owner/admin; revoke; audits).
+  - `GET /v1/auth/invitations/{token}` public preview through `auth_invitation_preview` `SECURITY DEFINER` function.
+  - `POST /v1/auth/invitations/{token}/accept` public acceptance through `auth_invitation_for_accept` locking function; creates or links account (existing accounts must re-enter current password), adds membership atomically, marks accepted, audits, starts session on the invited organisation.
+- Password reset:
+  - `POST /v1/auth/password/forgot` always returns 202 (rate limited; unknown addresses identical; known accounts get a new single-use token + outbox email in one transaction and older tokens revoked).
+  - `POST /v1/auth/password/reset` consumes token once (expiry/reuse enforced), updates password hash, revokes all sessions and remaining reset tokens, audits.
+- Link bases/TTLs config: `INVITATION_LINK_BASE_URL`, `PASSWORD_RESET_LINK_BASE_URL` (required in production), `INVITATION_TTL_HOURS`, `PASSWORD_RESET_TTL_MINUTES`.
+
+### Outbox relay and email worker
+
+- `platform/outbox`: `OutboxService` inserts `email.send` rows; `OutboxRelayService` claims due rows with `FOR UPDATE SKIP LOCKED` + lease, calls `EmailSender` outside the transaction with idempotency key `outbox-<id>`, retries retryable failures with exponential backoff, dead-letters permanent/exhausted failures, clears payload after publish and publishes a Redis notification hint.
+- `src/main.worker.ts` runs the relay loop in a separate process (`pnpm --filter @reliabilityos/server worker`); the API process does not poll the outbox. Config: `OUTBOX_MAX_ATTEMPTS`, `OUTBOX_RETRY_BASE_DELAY_SECONDS`, `OUTBOX_LEASE_SECONDS`, `OUTBOX_POLL_INTERVAL_MS`.
+
+### Rate limiting and audit
+
+- `AuthRateLimitService` uses Redis counters with in-process fallback; failed logins counted per email and IP, forgot-password per email and IP; 429 `rate_limited` includes `details.retryAfterSeconds`; successful login clears the email counter.
+- `AuditModule`/`AuditService` writes through `write_audit_log` `SECURITY DEFINER` function; `audit_logs` is append-only (trigger rejects update/delete). Events recorded: register, login success/failure, logout, MFA verify/enable, session revoke/revoke-others, invitation create/accept/revoke, password reset requested/completed. No passwords, raw tokens or recovery codes are stored.
 
 ### Contract/client
 
-- OpenAPI regenerated with the 13 new operations and auth/me schemas; generated Dart client regenerated into `packages/api_contracts/lib`.
-- Existing app version gate still compiles/tests against the regenerated client.
+- OpenAPI regenerated with new operations and schemas; generated Dart client regenerated with pinned OpenAPI Generator 7.29.0 (`dart-dio`).
+
+## Mobile auth feature completed in S-0007
+
+- Feature-first module `apps/mobile/lib/features/auth`: pure `domain`, `application`, `data`, `presentation`.
+- Domain ports/models: auth user/session/tokens/MFA/invitation/profile, failure codes, repository, token store, device info, org-scoped data cleaner, injectable clock.
+- `AuthTokenManager`: refresh token written only to secure storage, access token kept in memory, single-flight refresh, clears storage on session expiry.
+- `AuthController` (Riverpod): restore session from refresh token + `/v1/me`, sign-in and MFA/recovery, forgot/reset, invitation preview/accept, organisation switch, sign-out, session-expired and access-removed handlers; clears org-scoped storage keys through the cleaner port.
+- Dio `AuthHttpInterceptor`: attaches bearer tokens, skips public auth endpoints, refreshes and retries once on 401, raises session-expired/access-removed events, preserves network errors.
+- Generated-client repository (`ApiAuthRepository`) maps generated models/errors only.
+- `flutter_secure_storage` store for refresh token, active organisation id and installation UUID; `package_info_plus` device context provider.
+- Screens: sign-in (M01), MFA code/recovery (M02), forgot/reset password, accept invitation preview/form (M04), organisation switch sheet (M08), access removed (M50-style), session-expired notice on sign-in (M51-style); GoRouter routes and gate/version composition in `lib/app`.
+- Design system: added shared `ReliabilityTextField` component/tokens; no local visual tokens in auth screens.
+- All user-facing strings in `apps/mobile/lib/l10n/app_en.arb`; generated localization files updated.
 
 ## Verification
 
 | Check | Actual result |
 | --- | --- |
-| Local migration | `db:migrate` applied migration 0001 to Compose DB |
-| Backend format/typecheck/lint | Pass |
-| Backend tests | 30 passed across 6 files (19 unit/HTTP + 6 infrastructure integration + 5 auth integration) |
-| Auth integration tests | 5 passed: register/duplicate/me, bad/good login, MFA enrollment/verify/recovery single-use, refresh/grace/revoke-others/logout, unknown fields/tampered JWT |
-| Infrastructure integration tests | 6 passed incl. RLS enabled/forced and zero rows without context |
+| Local migration | `db:migrate` applied `0002_chilly_madripoor` to Compose DB |
+| Backend format/typecheck/lint | Prettier check, tsc, eslint pass |
+| Backend tests | 39 passed across 7 files (unit/HTTP + infrastructure + auth + identity-email integration) |
+| Identity-email integration tests | 8 passed: invitation create/preview/accept, permissions/duplicates, revoke/expiry, existing-account link, forgot/reset/session revocation, outbox retry/idempotency/dead-letter, login rate limit, audit persistence/redaction |
 | Backend build | Pass |
-| OpenAPI drift | No drift |
-| API contracts | 2 tests pass; analyze passes |
-| Mobile Stage A tests | 24 non-golden + 1 golden pass; analyze passes |
-| Design system | 5 non-golden + 1 golden pass |
-| Seal tool | 6 tests pass |
-| Source export | Pass |
-| GitHub Actions | Not run remotely |
+| OpenAPI drift | No drift (regenerate hash unchanged) |
+| Dart client drift | No drift (regenerate tree hash unchanged) |
+| API contracts package | Format/analyze pass; 2 tests pass |
+| Mobile format/analyze | Format check and `flutter analyze` pass |
+| Mobile tests | 54 passed across app, architecture, config, auth unit/interceptor/widget, golden shell |
+| Design system | Format/analyze pass; 6 tests pass including golden |
+| Seal tool | Checks run; 11 features sealed after reseal |
+| Source export / CI | `sync_spec` not re-run unless CI; GitHub Actions not run remotely |
 
 ### Not done / not verified
 
-- Forgot/reset password, invitations and email outbox relay/worker (Resend not yet called by auth).
-- Login rate limiting and audit-log persistence.
-- Mobile auth screens, secure token storage/single-flight refresh in app, org switch UI.
-- Phone verification (SMS/voice deferred).
-- Emulator/device UI; iOS build; CI remote run.
-- Rotate Resend key shared in chat.
+- Phone verification (SMS/voice providers deferred).
+- Live Resend send for invitation/reset flows; provider webhooks/delivery proof absent.
+- Mobile deep-link platform association (App Links/Universal Links) pending Q-004/Q-008.
+- Emulator/device UI run, iOS build, push flows, later-stage incident/on-call features.
+- GitHub Actions remote run; Resend key rotation from prior session remains an operational follow-up.
 
 ## Feature seals
 
@@ -72,13 +91,16 @@ Last updated: 2026-12-30 (session `S-0006`)
 - `design_system.foundation`
 - `tooling.feature_seal`
 - `server.platform`
-- `server.tenancy` (new)
-- `server.identity` (new)
+- `server.tenancy`
+- `server.identity`
+- `server.audit`
 - `mobile.bootstrap`
 - `mobile.system.version_gate`
+- `mobile.auth`
 
 ## Next steps
 
-1. Finish remaining Stage B backend: invitations, forgot/reset password, outbox worker email dispatch, login rate limiting, audit persistence, sessions endpoint polish.
-2. Build mobile auth feature (sign-in, MFA code/recovery, accept invitation, forgot/reset, org switch, secure session storage + single-flight refresh) against regenerated client.
-3. Regenerate client per endpoint additions; run full affected tests and seals.
+1. Decide next stage assignment; do not start later stages without assignment.
+2. Resolve Q-004 (final identifiers/providers) and Q-008 (mobile deep links) before device verification of invitation/reset email links.
+3. Configure production `INVITATION_LINK_BASE_URL`, `PASSWORD_RESET_LINK_BASE_URL`, `RESEND_API_KEY`, `EMAIL_FROM`, `JWT_SECRET`, `AUTH` secrets, then rotate Resend key.
+4. Add push notification flows when assigned.

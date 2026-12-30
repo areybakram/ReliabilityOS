@@ -1,0 +1,24 @@
+id: mobile.auth
+title: Mobile authentication, MFA, password reset, invitation acceptance and organisation switching
+owns:
+  - apps/mobile/lib/features/auth
+  - apps/mobile/test/features/auth
+contracts:
+  - file: packages/api_contracts/openapi.yaml
+    operations:
+      - POST /v1/auth/login
+      - POST /v1/auth/mfa/verify
+      - POST /v1/auth/mfa/recovery
+      - POST /v1/auth/refresh
+      - POST /v1/auth/logout
+      - POST /v1/auth/password/forgot
+      - POST /v1/auth/password/reset
+      - GET /v1/auth/invitations/{token}
+      - POST /v1/auth/invitations/{token}/accept
+      - GET /v1/me
+depends_on:
+  - api.contracts
+  - design_system.foundation
+  - mobile.bootstrap
+tests:
+  - cd apps/mobile && flutter test test/features/auth

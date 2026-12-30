@@ -39,6 +39,11 @@ void main() {
     expect(contract, contains('operationId: getAppVersionPolicy'));
     expect(contract, contains('/v1/auth/login'));
     expect(contract, contains('operationId: login'));
+    expect(contract, contains('operationId: requestPasswordReset'));
+    expect(contract, contains('operationId: resetPassword'));
+    expect(contract, contains('operationId: getInvitationPreview'));
+    expect(contract, contains('operationId: acceptInvitation'));
+    expect(contract, contains('operationId: createInvitation'));
   });
 
   test('generated client deserializes the app version policy', () async {

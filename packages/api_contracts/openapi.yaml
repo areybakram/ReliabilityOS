@@ -66,6 +66,82 @@ paths:
       summary: ""
       tags:
         - Auth
+  /v1/auth/password/forgot:
+    post:
+      operationId: requestPasswordReset
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForgotPasswordRequest"
+      responses:
+        "202":
+          description: Request accepted; same response for unknown addresses
+      summary: ""
+      tags:
+        - Auth
+  /v1/auth/password/reset:
+    post:
+      operationId: resetPassword
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetPasswordRequest"
+      responses:
+        "204":
+          description: Password changed and existing sessions revoked
+      summary: ""
+      tags:
+        - Auth
+  /v1/auth/invitations/{token}:
+    get:
+      operationId: getInvitationPreview
+      parameters:
+        - name: token
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InvitationPreview"
+      summary: ""
+      tags:
+        - Auth
+  /v1/auth/invitations/{token}/accept:
+    post:
+      operationId: acceptInvitation
+      parameters:
+        - name: token
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcceptInvitationRequest"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthSession"
+      summary: ""
+      tags:
+        - Auth
   /v1/auth/mfa/verify:
     post:
       operationId: verifyMfaChallenge
@@ -267,6 +343,55 @@ paths:
       summary: ""
       tags:
         - Me
+  /v1/orgs/{orgId}/invitations:
+    post:
+      operationId: createInvitation
+      parameters:
+        - name: orgId
+          required: true
+          in: path
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateInvitationRequest"
+      responses:
+        "201":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InvitationSummary"
+      security:
+        - bearerAuth: []
+      summary: ""
+      tags:
+        - Organizations
+  /v1/orgs/{orgId}/invitations/{invitationId}:
+    delete:
+      operationId: revokeInvitation
+      parameters:
+        - name: orgId
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: invitationId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "204":
+          description: ""
+      security:
+        - bearerAuth: []
+      summary: ""
+      tags:
+        - Organizations
   /v1/app/version:
     get:
       operationId: getAppVersionPolicy
@@ -578,6 +703,74 @@ components:
               - recovery_code
       required:
         - status
+    ForgotPasswordRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+      required:
+        - email
+    ResetPasswordRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 20
+          maxLength: 256
+        newPassword:
+          type: string
+          minLength: 12
+          maxLength: 512
+      required:
+        - token
+        - newPassword
+    OrgRole:
+      type: string
+      enum:
+        - owner
+        - admin
+        - responder
+        - observer
+    InvitationPreview:
+      type: object
+      properties:
+        organizationName:
+          type: string
+        inviterName:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          allOf:
+            - $ref: "#/components/schemas/OrgRole"
+        expiresAt:
+          type: string
+          format: date-time
+      required:
+        - organizationName
+        - inviterName
+        - email
+        - role
+        - expiresAt
+    AcceptInvitationRequest:
+      type: object
+      properties:
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 120
+        password:
+          type: string
+          minLength: 12
+          maxLength: 512
+        device:
+          $ref: "#/components/schemas/DeviceContext"
+      required:
+        - fullName
+        - password
+        - device
     MfaVerifyRequest:
       type: object
       properties:
@@ -772,6 +965,47 @@ components:
           minimum: 0
       required:
         - revokedCount
+    CreateInvitationRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        role:
+          allOf:
+            - $ref: "#/components/schemas/OrgRole"
+      required:
+        - email
+        - role
+    InvitationSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        role:
+          allOf:
+            - $ref: "#/components/schemas/OrgRole"
+        status:
+          type: string
+          enum:
+            - pending
+        expiresAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - email
+        - role
+        - status
+        - expiresAt
+        - createdAt
     Platform:
       type: string
       enum:

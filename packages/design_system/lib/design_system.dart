@@ -5,6 +5,7 @@ export 'src/components/floating_nav_bar.dart';
 export 'src/components/glass_surface.dart';
 export 'src/components/glow_background.dart';
 export 'src/components/reliability_buttons.dart';
+export 'src/components/reliability_text_field.dart';
 export 'src/components/severity_badge.dart';
 export 'src/components/state_view.dart';
 export 'src/theme/reliability_theme.dart';

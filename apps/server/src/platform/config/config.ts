@@ -31,6 +31,21 @@ export interface EmailSettings {
 export interface AuthSettings {
   readonly jwtSecret: string;
   readonly mfaEncryptionKey: string;
+  readonly invitationLinkBaseUrl: string;
+  readonly passwordResetLinkBaseUrl: string;
+  readonly invitationTtlHours: number;
+  readonly passwordResetTtlMinutes: number;
+  readonly loginRateLimitMaxAttempts: number;
+  readonly loginRateLimitWindowSeconds: number;
+  readonly loginRateLimitIpMaxAttempts: number;
+  readonly forgotRateLimitMaxAttempts: number;
+}
+
+export interface OutboxSettings {
+  readonly maxAttempts: number;
+  readonly retryBaseDelaySeconds: number;
+  readonly leaseSeconds: number;
+  readonly pollIntervalMs: number;
 }
 
 export interface AppConfig {
@@ -45,6 +60,7 @@ export interface AppConfig {
   readonly appVersion: AppVersionSettings;
   readonly email: EmailSettings;
   readonly auth: AuthSettings;
+  readonly outbox: OutboxSettings;
 }
 
 const semverPattern = /^[0-9]+\.[0-9]+\.[0-9]+([+-][A-Za-z0-9.-]+)?$/;
@@ -107,6 +123,18 @@ const environmentSchema = z
         }
       }, 'MFA_ENCRYPTION_KEY must be a base64-encoded 32-byte key'),
     ),
+    INVITATION_LINK_BASE_URL: optionalUrl,
+    PASSWORD_RESET_LINK_BASE_URL: optionalUrl,
+    INVITATION_TTL_HOURS: z.coerce.number().int().min(1).max(720).default(72),
+    PASSWORD_RESET_TTL_MINUTES: z.coerce.number().int().min(5).max(1440).default(60),
+    LOGIN_RATE_LIMIT_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(100).default(8),
+    LOGIN_RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().min(30).max(86400).default(900),
+    LOGIN_RATE_LIMIT_IP_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(1000).default(30),
+    FORGOT_RATE_LIMIT_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(100).default(5),
+    OUTBOX_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(100).default(8),
+    OUTBOX_RETRY_BASE_DELAY_SECONDS: z.coerce.number().int().min(1).max(3600).default(30),
+    OUTBOX_LEASE_SECONDS: z.coerce.number().int().min(5).max(3600).default(60),
+    OUTBOX_POLL_INTERVAL_MS: z.coerce.number().int().min(100).max(60000).default(500),
   })
   .superRefine((value, context) => {
     if (value.NODE_ENV !== 'production') {
@@ -140,6 +168,20 @@ const environmentSchema = z
         message: 'MFA_ENCRYPTION_KEY is required in production',
       });
     }
+    if (value.INVITATION_LINK_BASE_URL === undefined) {
+      context.addIssue({
+        code: 'custom',
+        path: ['INVITATION_LINK_BASE_URL'],
+        message: 'INVITATION_LINK_BASE_URL is required in production',
+      });
+    }
+    if (value.PASSWORD_RESET_LINK_BASE_URL === undefined) {
+      context.addIssue({
+        code: 'custom',
+        path: ['PASSWORD_RESET_LINK_BASE_URL'],
+        message: 'PASSWORD_RESET_LINK_BASE_URL is required in production',
+      });
+    }
   });
 
 function developmentDefaults(environment: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
@@ -152,6 +194,8 @@ function developmentDefaults(environment: NodeJS.ProcessEnv): NodeJS.ProcessEnv 
     EMAIL_FROM: 'onboarding@resend.dev',
     JWT_SECRET: 'local-development-jwt-secret-change-before-production-0123456789',
     MFA_ENCRYPTION_KEY: 'MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=',
+    INVITATION_LINK_BASE_URL: 'https://app.reliabilityos.invalid/invitations',
+    PASSWORD_RESET_LINK_BASE_URL: 'https://app.reliabilityos.invalid/reset-password',
     ...environment,
   };
 }
@@ -202,6 +246,20 @@ export function loadConfig(rawEnvironment: NodeJS.ProcessEnv = process.env): App
     auth: Object.freeze({
       jwtSecret: environment.JWT_SECRET ?? '',
       mfaEncryptionKey: environment.MFA_ENCRYPTION_KEY ?? '',
+      invitationLinkBaseUrl: environment.INVITATION_LINK_BASE_URL ?? '',
+      passwordResetLinkBaseUrl: environment.PASSWORD_RESET_LINK_BASE_URL ?? '',
+      invitationTtlHours: environment.INVITATION_TTL_HOURS,
+      passwordResetTtlMinutes: environment.PASSWORD_RESET_TTL_MINUTES,
+      loginRateLimitMaxAttempts: environment.LOGIN_RATE_LIMIT_MAX_ATTEMPTS,
+      loginRateLimitWindowSeconds: environment.LOGIN_RATE_LIMIT_WINDOW_SECONDS,
+      loginRateLimitIpMaxAttempts: environment.LOGIN_RATE_LIMIT_IP_MAX_ATTEMPTS,
+      forgotRateLimitMaxAttempts: environment.FORGOT_RATE_LIMIT_MAX_ATTEMPTS,
+    }),
+    outbox: Object.freeze({
+      maxAttempts: environment.OUTBOX_MAX_ATTEMPTS,
+      retryBaseDelaySeconds: environment.OUTBOX_RETRY_BASE_DELAY_SECONDS,
+      leaseSeconds: environment.OUTBOX_LEASE_SECONDS,
+      pollIntervalMs: environment.OUTBOX_POLL_INTERVAL_MS,
     }),
   });
 }

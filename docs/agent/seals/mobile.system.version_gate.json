@@ -2,7 +2,7 @@
   "schema": 1,
   "feature": "mobile.system.version_gate",
   "title": "Version gate, generated client wiring and system state flow",
-  "seal": "e4a27915391afdead2c0ffa028338011662623df378e6e3067761bef76ef6189",
+  "seal": "3bc72233ed9e216fbc3709ad398a62d8af3de25e67d362d432d1d05ff2079bc8",
   "files": {
     "apps/mobile/lib/features/system/application/check_app_version.dart": "015e6bdd5855268ff3ae45a66cc20f4a216156f48f6de6d6a7a69feb0c8f8a83",
     "apps/mobile/lib/features/system/application/version_gate_controller.dart": "d248dd383e3157ca8995cf5ae2af17d608fc4f898ab6294bf5342fb19585139d",
@@ -13,7 +13,7 @@
     "apps/mobile/lib/features/system/domain/version_number.dart": "090882a7eaafea8522eafab0246cb9af479d303e028ac65f280da8f9013401e4",
     "apps/mobile/lib/features/system/domain/version_policy.dart": "0a514f49b849073db0eb58a3f5edfd4e66caa3a42b52fd925a686974a70f45bf",
     "apps/mobile/lib/features/system/domain/version_policy_repository.dart": "3ce855c98620e5ee52e13944624459d1d60f5998afb0e0cd8f6e1cc7fddbb3cf",
-    "apps/mobile/lib/features/system/presentation/version_gate_screen.dart": "c16af41a71a56cb5ea8ebb8e220fab8421540eddcf277716b74730dcb224b0bd",
+    "apps/mobile/lib/features/system/presentation/version_gate_screen.dart": "c88cefe27734f73dfb821eab7749e149c60b887eebb2e93aa9ff468fd955de7d",
     "apps/mobile/test/features/system/check_app_version_test.dart": "9a4019a25a1b7fedddcd0c9e8313ffdfb3938e37217d658eea41599b8e8c0192",
     "apps/mobile/test/features/system/version_number_test.dart": "ac12d8fada459e7f42eca21861c38afd201dc663c55075b4ce5cde69c05a2326"
   },

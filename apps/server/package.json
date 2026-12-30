@@ -10,6 +10,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "dev": "ts-node --transpile-only src/main.api.ts",
+    "worker": "ts-node --transpile-only src/main.worker.ts",
     "start": "node dist/main.api.js",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint . --max-warnings=0",
