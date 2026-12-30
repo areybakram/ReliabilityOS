@@ -1,5 +1,5 @@
 id: mobile.bootstrap
-title: Flutter bootstrap, configuration and architecture tests
+title: Flutter bootstrap, configuration, shell wiring, localisation and architecture tests
 owns:
   - apps/mobile/pubspec.yaml
   - apps/mobile/pubspec.lock
@@ -14,14 +14,11 @@ owns:
   - apps/mobile/lib/main_staging.dart
   - apps/mobile/lib/main_prod.dart
   - apps/mobile/lib/app
-  - apps/mobile/lib/core/config
   - apps/mobile/lib/l10n
   - apps/mobile/test/app
   - apps/mobile/test/architecture
-  - apps/mobile/test/core/config
   - apps/mobile/test/flutter_test_config.dart
-  - apps/mobile/test/golden/app_shell_golden_test.dart
-  - apps/mobile/test/golden/goldens/app_shell.png
+  - apps/mobile/test/golden
 contracts:
   - file: packages/api_contracts/openapi.yaml
     operations:
@@ -29,6 +26,9 @@ contracts:
 depends_on:
   - api.contracts
   - design_system.foundation
+  - mobile.catalog
+  - mobile.core
+  - mobile.incidents
   - mobile.system.version_gate
   - repo.foundation
   - server.platform

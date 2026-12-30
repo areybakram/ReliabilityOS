@@ -1,0 +1,31 @@
+id: mobile.incidents
+title: Mobile incident list, detail, timeline, responders, alerts and incident actions
+owns:
+  - apps/mobile/lib/features/incidents
+  - apps/mobile/test/features/incidents
+contracts:
+  - file: packages/api_contracts/openapi.yaml
+    operations:
+      - GET /v1/orgs/{orgId}/incidents
+      - POST /v1/orgs/{orgId}/incidents
+      - GET /v1/orgs/{orgId}/incidents/filter-options
+      - GET /v1/orgs/{orgId}/incidents/{incidentId}
+      - GET /v1/orgs/{orgId}/incidents/{incidentId}/timeline
+      - GET /v1/orgs/{orgId}/incidents/{incidentId}/responders
+      - POST /v1/orgs/{orgId}/incidents/{incidentId}/responders/{userId}
+      - POST /v1/orgs/{orgId}/incidents/{incidentId}/acknowledge
+      - POST /v1/orgs/{orgId}/incidents/{incidentId}/assign
+      - POST /v1/orgs/{orgId}/incidents/{incidentId}/severity
+      - POST /v1/orgs/{orgId}/incidents/{incidentId}/notes
+      - POST /v1/orgs/{orgId}/incidents/{incidentId}/merge
+      - POST /v1/orgs/{orgId}/incidents/{incidentId}/resolve
+      - POST /v1/orgs/{orgId}/incidents/{incidentId}/reopen
+      - GET /v1/orgs/{orgId}/incidents/{incidentId}/alerts
+      - GET /v1/orgs/{orgId}/incidents/{incidentId}/alerts/{alertId}
+      - GET /v1/orgs/{orgId}/incidents/{incidentId}/alert-series
+depends_on:
+  - api.contracts
+  - design_system.foundation
+  - mobile.core
+tests:
+  - cd apps/mobile && flutter test test/features/incidents

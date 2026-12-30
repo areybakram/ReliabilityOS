@@ -68,6 +68,7 @@ lib/src/model/merge_result_dto.dart
 lib/src/model/mfa_enable_response.dart
 lib/src/model/mfa_recovery_request.dart
 lib/src/model/mfa_verify_request.dart
+lib/src/model/note_only_request.dart
 lib/src/model/open_incident_ref_dto.dart
 lib/src/model/org_role.dart
 lib/src/model/organization_membership.dart

@@ -18,6 +18,7 @@ String authErrorText(AppLocalizations l10n, Object error) {
     'forbidden' => l10n.errorForbidden,
     'session_expired' || 'unauthenticated' => l10n.errorSessionExpired,
     'access_removed' => l10n.errorAccessRemoved,
+    'pending_acknowledgement' => l10n.errorPendingAcknowledgement,
     'invalid_mfa_code' => l10n.errorInvalidCode,
     'invalid_recovery_code' => l10n.errorInvalidRecoveryCode,
     'invalid_reset_token' => l10n.errorInvalidResetToken,

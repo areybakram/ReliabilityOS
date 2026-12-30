@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiBody,
   ApiCreatedResponse,
   ApiOkResponse,
   ApiOperation,
@@ -172,6 +173,7 @@ export class IncidentsController {
   @Post(':incidentId/resolve')
   @HttpCode(200)
   @ApiOperation({ operationId: 'resolveIncident' })
+  @ApiBody({ type: dto.NoteOnlyRequest, required: false })
   @ApiOkResponse({ type: dto.IncidentMutationResultDto })
   resolve(
     @CurrentAuth() auth: AuthContext,
@@ -194,6 +196,7 @@ export class IncidentsController {
   @Post(':incidentId/reopen')
   @HttpCode(200)
   @ApiOperation({ operationId: 'reopenIncident' })
+  @ApiBody({ type: dto.NoteOnlyRequest, required: false })
   @ApiOkResponse({ type: dto.IncidentMutationResultDto })
   reopen(
     @CurrentAuth() auth: AuthContext,

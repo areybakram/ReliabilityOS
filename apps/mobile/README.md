@@ -4,12 +4,13 @@ Flutter application for Android and iOS. This is a production application, not a
 
 ## Current state
 
-Stage A foundation is complete:
+Phases through Stage C are complete:
 
 - Design system, Outfit typography, glass surfaces with solid fallback, severity badges, buttons, state views and floating navigation are wired.
 - The app checks the backend version policy from `GET /v1/app/version` through the generated Dart client before opening the five-tab shell.
-- The shell tabs are honest "Not built yet" placeholders until their vertical slices land.
-- Product features (auth, incidents, on-call, services, reviews, notifications, profile data) are not built yet.
+- Auth (Stages A/B) is complete: sign-in, MFA/recovery, forgot/reset password, invitations, session restore, secure token storage, single-flight refresh, org switching and access-removed handling.
+- Stage C mobile is complete: services list/detail and client targets (M33–M35), incidents list/filters/detail/timeline/responders/linked alerts/alert detail and core incident actions (declare, acknowledge, assign, severity, note, merge, resolve, reopen, responder upsert) against the generated client. Reads use an org-scoped Drift cache with visible cache age. Only acknowledgement may queue offline and pending acknowledgements block org switch/sign-out.
+- On-call/escalation/paging (Stage D), overview/insights/reviews/reports (Stage E), notification health and profile (later slices) are not built yet; non-Stage-C tabs remain honest placeholders. `escalationPolicy` and client `report` are shown as not available yet rather than faked.
 
 ## Entrypoints
 
@@ -66,4 +67,4 @@ pnpm api:dart:generate
 
 ## Local cache
 
-Drift and secure storage are installed, but SQLCipher cache encryption is pending approval (open question Q-005).
+Drift stores org-scoped read caches and pending acknowledgements in `lib/core/cache`. The database accepts an injected `QueryExecutor` so an encrypted executor can be plugged in later. SQLCipher cache encryption is still pending approval (open question Q-005); do not add SQLCipher until that question is answered. Cache and pending work are cleared on organisation switch, logout, session expiry and access removal through the composed org-scoped cleaner.

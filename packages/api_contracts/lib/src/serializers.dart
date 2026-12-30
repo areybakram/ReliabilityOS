@@ -65,6 +65,7 @@ import 'package:api_contracts/src/model/merge_result_dto.dart';
 import 'package:api_contracts/src/model/mfa_enable_response.dart';
 import 'package:api_contracts/src/model/mfa_recovery_request.dart';
 import 'package:api_contracts/src/model/mfa_verify_request.dart';
+import 'package:api_contracts/src/model/note_only_request.dart';
 import 'package:api_contracts/src/model/open_incident_ref_dto.dart';
 import 'package:api_contracts/src/model/org_role.dart';
 import 'package:api_contracts/src/model/organization_membership.dart';
@@ -158,6 +159,7 @@ part 'serializers.g.dart';
   MfaEnableResponse,
   MfaRecoveryRequest,
   MfaVerifyRequest,
+  NoteOnlyRequest,
   OpenIncidentRefDto,
   OrgRole,
   OrganizationMembership,

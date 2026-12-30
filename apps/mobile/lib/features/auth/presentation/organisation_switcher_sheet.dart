@@ -2,10 +2,8 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/shell/app_shell.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/auth_controller.dart';
-import '../domain/auth_state.dart';
 import '../domain/organisation_membership.dart';
 import 'auth_error_text.dart';
 
@@ -228,26 +226,6 @@ class _OrganisationRow extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class AuthenticatedShell extends ConsumerWidget {
-  const AuthenticatedShell({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(authControllerProvider).value;
-    if (state == null) {
-      return const SizedBox.shrink();
-    }
-    final active = state.phase == AuthPhase.authenticated
-        ? state.activeOrganisation
-        : null;
-    return AppShell(
-      organisationName: active?.name,
-      onSwitchOrganisation: () => showOrganisationSwitcher(context, ref),
-      onSignOut: () => ref.read(authControllerProvider.notifier).signOut(),
     );
   }
 }

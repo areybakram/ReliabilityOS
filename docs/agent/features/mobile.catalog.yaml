@@ -1,0 +1,18 @@
+id: mobile.catalog
+title: Mobile services list and detail, client targets and catalog Drift cache
+owns:
+  - apps/mobile/lib/features/catalog
+  - apps/mobile/test/features/catalog
+contracts:
+  - file: packages/api_contracts/openapi.yaml
+    operations:
+      - GET /v1/orgs/{orgId}/clients
+      - GET /v1/orgs/{orgId}/services
+      - GET /v1/orgs/{orgId}/services/{serviceId}
+      - GET /v1/orgs/{orgId}/clients/{clientId}
+depends_on:
+  - api.contracts
+  - design_system.foundation
+  - mobile.core
+tests:
+  - cd apps/mobile && flutter test test/features/catalog

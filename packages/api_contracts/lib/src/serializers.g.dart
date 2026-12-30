@@ -85,6 +85,7 @@ Serializers _$serializers =
           ..add(MfaEnableResponse.serializer)
           ..add(MfaRecoveryRequest.serializer)
           ..add(MfaVerifyRequest.serializer)
+          ..add(NoteOnlyRequest.serializer)
           ..add(OpenIncidentRefDto.serializer)
           ..add(OpenIncidentRefDtoSeverityEnum.serializer)
           ..add(OpenIncidentRefDtoStatusEnum.serializer)

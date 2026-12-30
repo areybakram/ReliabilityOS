@@ -21,6 +21,7 @@ import 'package:api_contracts/src/model/incident_mutation_result_dto.dart';
 import 'package:api_contracts/src/model/incident_page_dto.dart';
 import 'package:api_contracts/src/model/merge_request.dart';
 import 'package:api_contracts/src/model/merge_result_dto.dart';
+import 'package:api_contracts/src/model/note_only_request.dart';
 import 'package:api_contracts/src/model/responder_upsert_request.dart';
 import 'package:api_contracts/src/model/responders_view_dto.dart';
 import 'package:api_contracts/src/model/time_series_dto.dart';
@@ -1477,6 +1478,7 @@ class IncidentsApi {
   /// Parameters:
   /// * [orgId]
   /// * [incidentId]
+  /// * [noteOnlyRequest]
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -1489,6 +1491,7 @@ class IncidentsApi {
   Future<Response<IncidentMutationResultDto>> reopenIncident({
     required String orgId,
     required String incidentId,
+    NoteOnlyRequest? noteOnlyRequest,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -1518,11 +1521,29 @@ class IncidentsApi {
         ],
         ...?extra,
       },
+      contentType: 'application/json',
       validateStatus: validateStatus,
     );
 
+    dynamic _bodyData;
+
+    try {
+      const _type = FullType(NoteOnlyRequest);
+      _bodyData = noteOnlyRequest == null
+          ? null
+          : _serializers.serialize(noteOnlyRequest, specifiedType: _type);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _options.compose(_dio.options, _path),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
     final _response = await _dio.request<Object>(
       _path,
+      data: _bodyData,
       options: _options,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
@@ -1567,6 +1588,7 @@ class IncidentsApi {
   /// Parameters:
   /// * [orgId]
   /// * [incidentId]
+  /// * [noteOnlyRequest]
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -1579,6 +1601,7 @@ class IncidentsApi {
   Future<Response<IncidentMutationResultDto>> resolveIncident({
     required String orgId,
     required String incidentId,
+    NoteOnlyRequest? noteOnlyRequest,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -1608,11 +1631,29 @@ class IncidentsApi {
         ],
         ...?extra,
       },
+      contentType: 'application/json',
       validateStatus: validateStatus,
     );
 
+    dynamic _bodyData;
+
+    try {
+      const _type = FullType(NoteOnlyRequest);
+      _bodyData = noteOnlyRequest == null
+          ? null
+          : _serializers.serialize(noteOnlyRequest, specifiedType: _type);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _options.compose(_dio.options, _path),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
     final _response = await _dio.request<Object>(
       _path,
+      data: _bodyData,
       options: _options,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,

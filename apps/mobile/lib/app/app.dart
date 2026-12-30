@@ -9,7 +9,6 @@ import '../features/auth/presentation/accept_invitation_screen.dart';
 import '../features/auth/presentation/access_removed_screen.dart';
 import '../features/auth/presentation/forgot_password_screen.dart';
 import '../features/auth/presentation/mfa_screen.dart';
-import '../features/auth/presentation/organisation_switcher_sheet.dart';
 import '../features/auth/presentation/reset_password_screen.dart';
 import '../features/auth/presentation/session_restore_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
@@ -17,6 +16,7 @@ import '../features/system/application/version_gate_controller.dart';
 import '../features/system/domain/app_update_decision.dart';
 import '../features/system/presentation/version_gate_screen.dart';
 import '../l10n/app_localizations.dart';
+import 'authenticated_shell.dart';
 
 class ReliabilityOsApp extends ConsumerStatefulWidget {
   const ReliabilityOsApp({super.key});
@@ -74,6 +74,39 @@ class _ReliabilityOsAppState extends ConsumerState<ReliabilityOsApp> {
         GoRoute(
           path: '/app',
           builder: (context, state) => const AuthenticatedShell(),
+          routes: [
+            GoRoute(
+              path: 'declare-incident',
+              builder: (context, state) => const AuthenticatedDeclareRoute(),
+            ),
+            GoRoute(
+              path: 'incidents/:incidentId',
+              builder: (context, state) => AuthenticatedIncidentRoute(
+                incidentId: state.pathParameters['incidentId'] ?? '',
+              ),
+              routes: [
+                GoRoute(
+                  path: 'alerts/:alertId',
+                  builder: (context, state) => AuthenticatedAlertRoute(
+                    incidentId: state.pathParameters['incidentId'] ?? '',
+                    alertId: state.pathParameters['alertId'] ?? '',
+                  ),
+                ),
+              ],
+            ),
+            GoRoute(
+              path: 'services/:serviceId',
+              builder: (context, state) => AuthenticatedServiceRoute(
+                serviceId: state.pathParameters['serviceId'] ?? '',
+              ),
+            ),
+            GoRoute(
+              path: 'clients/:clientId',
+              builder: (context, state) => AuthenticatedClientRoute(
+                clientId: state.pathParameters['clientId'] ?? '',
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -108,7 +141,8 @@ class _ReliabilityOsAppState extends ConsumerState<ReliabilityOsApp> {
       AuthPhase.mfaRequired => location == '/mfa' ? null : '/mfa',
       AuthPhase.accessRemoved =>
         location == '/access-removed' ? null : '/access-removed',
-      AuthPhase.authenticated => location == '/app' ? null : '/app',
+      AuthPhase.authenticated =>
+        location == '/app' || location.startsWith('/app/') ? null : '/app',
       AuthPhase.signedOut =>
         const {
               '/sign-in',

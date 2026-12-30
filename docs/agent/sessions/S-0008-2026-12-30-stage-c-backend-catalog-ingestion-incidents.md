@@ -138,3 +138,8 @@ Stage C is **not complete yet**: the mobile services/incident screens, Drift cac
 1. Read `docs/agent/ROADMAP.md` "Resume here" and implement Stage C mobile C3 using the regenerated client.
 2. Build `apps/mobile/lib/features/catalog` and `apps/mobile/lib/features/incidents` (domain/application/data/presentation), Drift cache with age/organisation isolation, ARB strings, screens M13–M28/M33–M35, no on-call/notification health/insights/reviews/fake paging.
 3. Add mobile unit/widget/golden tests, run all checks, update manifests/seals/IMPLEMENTATION/ROADMAP and write S-0009; only then mark Stage C Complete.
+
+## Addendum (S-0009, 2026-12-30)
+
+- Correction: the S-0008 working-tree changes were committed as `d17e164` (Implement Stage C backend catalog, ingestion and incident core). S-0009 started from a clean tree at `d17e164`; status lines in ROADMAP/IMPLEMENTATION written before that commit were corrected in S-0009. No original S-0008 content was rewritten.
+

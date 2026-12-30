@@ -16,11 +16,13 @@ class _Harness {
     FakeOrgScopedDataCleaner? cleaner,
     FakeDeviceInfoProvider? device,
     FakeAuthClock? clock,
+    FakePendingActionGuard? pendingGuard,
   }) : repository = repository ?? FakeAuthRepository(),
        store = store ?? FakeAuthTokenStore(),
        cleaner = cleaner ?? FakeOrgScopedDataCleaner(),
        device = device ?? FakeDeviceInfoProvider(),
        clock = clock ?? FakeAuthClock(),
+       pendingGuard = pendingGuard ?? FakePendingActionGuard(),
        events = AuthEventSink() {
     container = ProviderContainer(
       overrides: [
@@ -30,6 +32,7 @@ class _Harness {
         orgDataCleanerProvider.overrideWithValue(this.cleaner),
         authClockProvider.overrideWithValue(this.clock),
         authEventSinkProvider.overrideWithValue(events),
+        pendingActionGuardProvider.overrideWithValue(this.pendingGuard),
       ],
     );
     addTearDown(container.dispose);
@@ -40,6 +43,7 @@ class _Harness {
   final FakeOrgScopedDataCleaner cleaner;
   final FakeDeviceInfoProvider device;
   final FakeAuthClock clock;
+  final FakePendingActionGuard pendingGuard;
   final AuthEventSink events;
   late final ProviderContainer container;
 
@@ -340,6 +344,53 @@ void main() {
       await harness.controller.switchOrganisation(_orgB.organizationId);
       expect(harness.state.phase, AuthPhase.authenticated);
       expect(harness.state.activeOrganisationId, _orgB.organizationId);
+    },
+  );
+
+  test(
+    'pending acknowledgement blocks organisation switch and sign out',
+    () async {
+      final guard = FakePendingActionGuard(pending: true);
+      final harness = _Harness(pendingGuard: guard);
+      await harness.restore();
+      harness.repository.loginHandler = (_, _, _) async =>
+          LoginAuthenticated(testSession(organisations: const [_orgA, _orgB]));
+      await harness.controller.signIn(
+        email: 'sara@northpeak.dev',
+        password: 'Correct-Horse-Battery-9',
+      );
+
+      await expectLater(
+        harness.controller.switchOrganisation(_orgB.organizationId),
+        throwsA(
+          isA<AuthFailure>().having(
+            (failure) => failure.code,
+            'code',
+            'pending_acknowledgement',
+          ),
+        ),
+      );
+      expect(harness.state.activeOrganisationId, _orgA.organizationId);
+      expect(harness.cleaner.clearCount, 0);
+
+      await expectLater(
+        harness.controller.signOut(),
+        throwsA(
+          isA<AuthFailure>().having(
+            (failure) => failure.code,
+            'code',
+            'pending_acknowledgement',
+          ),
+        ),
+      );
+      expect(harness.state.phase, AuthPhase.authenticated);
+      expect(harness.repository.logoutCalls, 0);
+      expect(harness.cleaner.clearCount, 0);
+
+      guard.pending = false;
+      await harness.controller.signOut();
+      expect(harness.state.phase, AuthPhase.signedOut);
+      expect(harness.cleaner.clearCount, 1);
     },
   );
 }

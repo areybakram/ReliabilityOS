@@ -33,12 +33,12 @@ docs/backend/           Deferred provider backlog and backend notes
 
 ## Current status
 
-Phase 0, Stage A and Stage B are complete. Stage C is **partial**: backend catalog, durable ingestion and incident core are built; mobile catalog/incident screens and cache are next.
+Phase 0, Stage A, Stage B and Stage C are complete. Stage C covers the backend catalog, durable ingestion and incident core plus the mobile services/client and incident screens with org-scoped Drift cache and offline acknowledgement queuing; Stage D is next.
 
 - Backend: NestJS/Fastify API, validated config, PostgreSQL/Redis via Docker, migrations and forced RLS on tenant tables, Testcontainers tests, Resend email provider via transactional outbox worker, generated OpenAPI contract.
 - Identity and tenancy (Stage B): owner registration, password login, TOTP MFA, refresh rotation with reuse grace, logout, `/v1/me`, session list/revoke, invitations, forgot/reset password, login/forgot rate limiting, append-only audit logs and outbox email dispatch.
 - Stage C backend C1/C2: clients/projects/services/SLA targets/dependencies with archive, integrations with one-time/rotatable secrets and default service mapping, generic/Alertmanager/Uptime Kuma adapters, partitioned raw events with receipts/dedup and outbox processing, dead letters/replay, Redis-safe ingestion limits, alert dedup/ordering/flapping/auto-resolve, incident state machine/timeline/responders/actions, idempotency and version conflict handling.
-- Mobile (Stage B + Stage C pending): design system, shell, generated client, version gate and auth feature (sign-in, MFA, forgot/reset, invitations, org switch, secure token storage, single-flight refresh, session-expired/access-removed handling). Stage C mobile services/incidents/Drift cache not built yet; see `docs/agent/ROADMAP.md`.
+- Mobile (Stages A–C): design system, shell, generated client, version gate and auth feature (sign-in, MFA, forgot/reset, invitations, org switch, secure token storage, single-flight refresh, session-expired/access-removed handling), services list/detail and client targets (M33–M35), incidents list/filters/detail/timeline/responders/linked alerts/alert detail and declare/ack/assign/severity/note/merge/resolve/reopen/responder actions (M13–M28 as applicable), with org-scoped Drift read cache, visible cache age and offline acknowledgement queue. See `docs/agent/ROADMAP.md` for Stage D next.
 - Push notifications remain the only paging channel; transactional email via Resend is enabled; WhatsApp, SMS, voice and Slack stay deferred in [`docs/backend/FUTURE_PROVIDERS.md`](docs/backend/FUTURE_PROVIDERS.md).
 - Phone verification, mobile deep-link platform registration (Q-008), paging/on-call (Stage D), reports/insights/reviews (Stage E), device smoke tests and remote CI remain unbuilt/unverified.
 

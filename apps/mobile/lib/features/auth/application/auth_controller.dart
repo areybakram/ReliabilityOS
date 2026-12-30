@@ -28,6 +28,17 @@ final orgDataCleanerProvider = Provider<OrgScopedDataCleaner>((ref) {
   throw UnimplementedError('orgDataCleanerProvider must be overridden.');
 });
 
+final pendingActionGuardProvider = Provider<PendingActionGuard>((ref) {
+  return const _NoPendingActionsGuard();
+});
+
+class _NoPendingActionsGuard implements PendingActionGuard {
+  const _NoPendingActionsGuard();
+
+  @override
+  Future<bool> hasPendingActions() async => false;
+}
+
 final authClockProvider = Provider<AuthClock>((ref) {
   throw UnimplementedError('authClockProvider must be overridden.');
 });
@@ -54,6 +65,7 @@ class AuthController extends AsyncNotifier<AuthState> {
   late AuthTokenStore _store;
   late DeviceInfoProvider _deviceInfo;
   late OrgScopedDataCleaner _cacheCleaner;
+  late PendingActionGuard _pendingActions;
   late AuthTokenManager _tokens;
   late AuthEventSink _events;
 
@@ -63,6 +75,7 @@ class AuthController extends AsyncNotifier<AuthState> {
     _store = ref.watch(authTokenStoreProvider);
     _deviceInfo = ref.watch(deviceInfoProvider);
     _cacheCleaner = ref.watch(orgDataCleanerProvider);
+    _pendingActions = ref.watch(pendingActionGuardProvider);
     _tokens = ref.watch(authTokenManagerProvider);
     _events = ref.watch(authEventSinkProvider);
 
@@ -225,6 +238,9 @@ class AuthController extends AsyncNotifier<AuthState> {
         current.phase == AuthPhase.authenticated) {
       return;
     }
+    if (await _pendingActions.hasPendingActions()) {
+      throw const AuthFailure(code: 'pending_acknowledgement');
+    }
     await _cacheCleaner.clearOrganisationScopedData();
     await _store.writeActiveOrganisationId(organisationId);
     state = AsyncData(
@@ -237,6 +253,9 @@ class AuthController extends AsyncNotifier<AuthState> {
   }
 
   Future<void> signOut() async {
+    if (await _pendingActions.hasPendingActions()) {
+      throw const AuthFailure(code: 'pending_acknowledgement');
+    }
     final refreshToken = await _store.readRefreshToken();
     if (refreshToken != null) {
       try {

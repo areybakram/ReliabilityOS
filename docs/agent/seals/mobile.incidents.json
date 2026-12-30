@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "feature": "mobile.incidents",
+  "title": "Mobile incident list, detail, timeline, responders, alerts and incident actions",
+  "seal": "0073076aa8f9ebd9356166b51f29bf86397258f91cfa5b8fae1210de46ba2158",
+  "files": {
+    "apps/mobile/lib/features/incidents/application/incident_detail_controller.dart": "dfb2eae17739ee6fae2fcb0f3b8a38f7b8545136e6f8e4444eedc9e1ab2682d7",
+    "apps/mobile/lib/features/incidents/application/incident_filter_options_controller.dart": "39dc4769172907c2a126aa5aeb9e59b77d5f727867cd3084e4c2598e147f72fc",
+    "apps/mobile/lib/features/incidents/application/incident_list_controller.dart": "51885549305b296117777d2fd5988ce231bac09eed3fbb5292e89730f0dfbc1f",
+    "apps/mobile/lib/features/incidents/application/incident_related_controllers.dart": "829a33763cf38cf754b3df0063c8ffe81af6d850baf39d992df1a169c173e6c4",
+    "apps/mobile/lib/features/incidents/application/incidents_providers.dart": "598742072c43ef865149d29e86fcb2a0bd676cb49fa93753413a6396af147267",
+    "apps/mobile/lib/features/incidents/data/api_incident_repository.dart": "02ef2ea84563518bea080108e92b8bfa409ac645b13dce2f0cc707c00e621e15",
+    "apps/mobile/lib/features/incidents/data/incident_data_mappers.dart": "237b10027272462992cf62beeb5399a5d043924b77f1b051372b2e468ed7f0b5",
+    "apps/mobile/lib/features/incidents/domain/incident_models.dart": "18690d69788db653dca00ad64af488e10772959c732c1aa88348de044c59dcde",
+    "apps/mobile/lib/features/incidents/domain/incident_repository.dart": "ccd91bbb10021a277c9ef0240b17eb6952c0d148e68c184e10fa01eb6cf405d1",
+    "apps/mobile/lib/features/incidents/presentation/alert_detail_screen.dart": "4e17ad37112b276e379d6dd8c775c73d9c4bc079f0cd0900544a8036ead11e6b",
+    "apps/mobile/lib/features/incidents/presentation/declare_incident_screen.dart": "f3cd676ff30bfb43e4e4c6ae46e0e3cce4bc61773ee63c812656c292c193b209",
+    "apps/mobile/lib/features/incidents/presentation/incident_action_sheets.dart": "e8ccbf11406bf85763b7a5ca0810fa714dc56886f7fe1441f5a88020dfab03f8",
+    "apps/mobile/lib/features/incidents/presentation/incident_detail_screen.dart": "33b116e404fe6bf035e294839f2f8f5979ed25cd6a0ddd592d479c074f8e9603",
+    "apps/mobile/lib/features/incidents/presentation/incident_filter_sheet.dart": "e9a9f4ee5c81a42302b197fcf08c23ce56c4ee07d13945623582a28e539ac73a",
+    "apps/mobile/lib/features/incidents/presentation/incident_tabs.dart": "8cf11c0c44f1e01509fd07065990827a7096f2960ed97793539b417d66a9338d",
+    "apps/mobile/lib/features/incidents/presentation/incident_ui.dart": "dae6fc557fe85e9eead2d6e03c8f3a3c46587c76621aea8f32d50a7d14cbacc8",
+    "apps/mobile/lib/features/incidents/presentation/incidents_screen.dart": "ee24cb82ac43754152646fb1d453390ca26ee02745b6ef0887137a1cb92d9291",
+    "apps/mobile/test/features/incidents/api_incident_repository_test.dart": "6bb407f9e42b3fc0ed24db60b7689f40678311b40899fa97f75de911bf93a2a2",
+    "apps/mobile/test/features/incidents/fakes.dart": "53a6e7c6f32e1e691e8f069a5044e9d137ce92fb74c054982cd2bb00f1521061",
+    "apps/mobile/test/features/incidents/incident_detail_controller_test.dart": "3f646b4b9753a277e869b1490aaad937dac43272562b141eb4132cc88193aa4c",
+    "apps/mobile/test/features/incidents/incident_widget_test.dart": "1146640717105ad07c17a0f5116eba2ac84a6f1b958feea5c7ddb3141e725c32"
+  },
+  "contracts": [
+    {
+      "file": "packages/api_contracts/openapi.yaml",
+      "scope": "operations",
+      "operations": {
+        "GET /v1/orgs/{orgId}/incidents": "93686fc7dc5ba96b3a9891d1cbccf195d3c6f95d7c9c24a89c6850712e21dbe3",
+        "GET /v1/orgs/{orgId}/incidents/filter-options": "eb4b2a4ea9131c72078ebfe7296f77ad74174c00cfbaf4571dfb4b7d1ad31f60",
+        "GET /v1/orgs/{orgId}/incidents/{incidentId}": "85549d8d93265f74f8387b9425bfbc88ab31204e50da12425b9290394a5c4579",
+        "GET /v1/orgs/{orgId}/incidents/{incidentId}/alert-series": "69ad4794ac7ffec4bca94e369fd85562b295ef3f59b394c1bd64632dccd2186e",
+        "GET /v1/orgs/{orgId}/incidents/{incidentId}/alerts": "0a59f0d010d07bcf4c4368702a7b5a3dfbda46f6a7b194b8d15a063c391f25be",
+        "GET /v1/orgs/{orgId}/incidents/{incidentId}/alerts/{alertId}": "7fab9120e991817e2ae98c66df3f696b8100590de733193c8f539237bc11f87f",
+        "GET /v1/orgs/{orgId}/incidents/{incidentId}/responders": "49159b439b30248202e4143ecb38159efc13b02a0a50496bc3e70ff6d50d5482",
+        "GET /v1/orgs/{orgId}/incidents/{incidentId}/timeline": "8a9df5b018a3c7af3d19f87ac6946b25db0884ea4661cf3eb692f6beebbbffc9",
+        "POST /v1/orgs/{orgId}/incidents": "b00fafe756713997df9d9be7adac95426064b4ad8f1f41a7e1bcb4aa90375fce",
+        "POST /v1/orgs/{orgId}/incidents/{incidentId}/acknowledge": "485c59c64023faa8276227d59bd4b5f3013bc7f15353f7786459dfde06c5fd9a",
+        "POST /v1/orgs/{orgId}/incidents/{incidentId}/assign": "61dd8854b3c963aafb210f201c2d730f5067473fcb8531f98af19b458c073b01",
+        "POST /v1/orgs/{orgId}/incidents/{incidentId}/merge": "ee3906b678781a46b4b239767c017483b947f59a6662b342d93032aef00d2965",
+        "POST /v1/orgs/{orgId}/incidents/{incidentId}/notes": "e51b9e75e5ae4ebd62ba19b2e0927735a203ce20dba1ee166242b9e0d7ce38e4",
+        "POST /v1/orgs/{orgId}/incidents/{incidentId}/reopen": "eb8f409d49b185065db90274d6af2f318c126bbb9ac01b561ef87c09a77c98cc",
+        "POST /v1/orgs/{orgId}/incidents/{incidentId}/resolve": "d01a82b6b59c8b0c116a98e98d66978b115abb88b5526de90ec0c9ebb6a7f18d",
+        "POST /v1/orgs/{orgId}/incidents/{incidentId}/responders/{userId}": "bdde4f9bde3baabbab2d7f5b6bbd9038856eb322843a84f7829aee3a3ebd2e77",
+        "POST /v1/orgs/{orgId}/incidents/{incidentId}/severity": "c6212dbc9f8396747b314f13a0747cd7fb726e625558202dce549a167f420f90"
+      },
+      "fingerprint": "48d2cff6f498b2c08413d8db6b2c2410bd336b3f976ac70623e42db4ca761a91"
+    }
+  ],
+  "depends_on": [
+    "api.contracts",
+    "design_system.foundation",
+    "mobile.core"
+  ]
+}

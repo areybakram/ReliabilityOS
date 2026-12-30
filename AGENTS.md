@@ -28,7 +28,7 @@ If the specification, design and code disagree, stop and record the conflict. Do
 
 ## 3. Current phase
 
-Phase 0, Stage A and Stage B are complete. Stage C (catalog, durable ingestion and incident core) is in progress/partial: backend C1/C2 (catalog clients/projects/services/dependencies/SLA targets, integrations + generic/Alertmanager/Uptime Kuma adapters, durable partitioned raw events + receipts + outbox processing + dead letters/replay, alerts dedup/ordering/flapping/auto-resolve, incident state machine/versioning/timeline/responders/actions/read APIs) is complete and tested; Stage C mobile services and incident screens/cache are not built yet. Phone verification is not built because SMS/voice providers are deferred, and on-call/escalation/paging belongs to Stage D. Read `docs/agent/ROADMAP.md` for the exact resume step; do not start later stages until explicitly assigned.
+Phase 0, Stage A, Stage B and Stage C are complete. Stage C includes the backend catalog/integrations/ingestion/alerts/incident core and the mobile catalog (`services`, service detail, client targets) and incidents (`incidents`, filters, detail, timeline, responders, linked alerts, alert detail, declare/ack/assign/severity/note/merge/resolve/reopen/responder) features with org-scoped Drift cache, cache age, offline acknowledgement queue and generated-client wiring. Phone verification is not built because SMS/voice providers are deferred, and on-call/escalation/paging belongs to Stage D. Read `docs/agent/ROADMAP.md` for the exact resume step; do not start later stages until explicitly assigned.
 
 Docker Desktop and WSL2 are running on the current Windows machine; PostgreSQL/Redis Compose services, migrations and Testcontainers integration tests are verified.
 

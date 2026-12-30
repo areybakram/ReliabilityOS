@@ -1181,6 +1181,12 @@ paths:
           in: path
           schema:
             type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NoteOnlyRequest"
       responses:
         "200":
           description: ""
@@ -1207,6 +1213,12 @@ paths:
           in: path
           schema:
             type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NoteOnlyRequest"
       responses:
         "200":
           description: ""
@@ -3132,6 +3144,12 @@ components:
         - survivingIncident
         - mergedIncidentId
         - mergedIncidentNumber
+    NoteOnlyRequest:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 2000
     ResponderUpsertRequest:
       type: object
       properties:

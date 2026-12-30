@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "feature": "mobile.core",
+  "title": "Shared mobile clock, API failure mapping, Drift cache and org-scoped cache cleaner",
+  "seal": "537cfb2fad2fddace85258177a2e1245731c0ff17b97d5c3ffdc1b0acb7d4850",
+  "files": {
+    "apps/mobile/lib/core/cache/app_cache_cleaner.dart": "fcd3776c86ff6820a6e4a2a05cd6c2df0373900db2fc33af2682c1f257ef2ef7",
+    "apps/mobile/lib/core/cache/app_database.dart": "7db0719e9a6517b51cf30647cdee246282e9779c68f85dd6124f1f5743cb4995",
+    "apps/mobile/lib/core/cache/app_database.g.dart": "117c6248fc7fe5f79f83cbc0250efcc55b894d08988178250c691f244556551b",
+    "apps/mobile/lib/core/cache/document_cache.dart": "86c2ae9e77982d73eb4cac52c83c00685d546c3a5cbb948ba21aa747db9972e3",
+    "apps/mobile/lib/core/cache/pending_ack_store.dart": "6548602415a03966b286a4fda2d110e2d677ff61fe6ac1405214dadb1eaf09c1",
+    "apps/mobile/lib/core/clock/app_clock.dart": "b3be771c373435399707759880df8b52b35e00a7bb1cb4104612e758640a3141",
+    "apps/mobile/lib/core/config/app_config.dart": "a4f4cb9be328f33200f4025ed7c9c8b6a82e84137791f5d684b19568baf8a30b",
+    "apps/mobile/lib/core/config/app_environment.dart": "b7c7cf438829cf3675fe867f5547ab1dea95c4357f6221a108652c2a9e920af2",
+    "apps/mobile/lib/core/domain/severity.dart": "6a8bdd13be1bd7a2ab15f20a934d29fcb1c44f418c1700ecf691d63b5f91fe98",
+    "apps/mobile/lib/core/errors/api_failure.dart": "458d783b29d2489b1f032f0d3332104dae5cb155c6a045c95158c22f4795477a",
+    "apps/mobile/test/core/cache/app_database_test.dart": "50be33a52e621e1bffa83c6acfee91e3982e6526a7434ec8a04df041ade37c6a",
+    "apps/mobile/test/core/config/app_config_test.dart": "900a4805d51c90deee6f9af539ded4a9dea357869a9a9554abba14bc024bc787"
+  },
+  "contracts": [],
+  "depends_on": [
+    "repo.foundation"
+  ]
+}

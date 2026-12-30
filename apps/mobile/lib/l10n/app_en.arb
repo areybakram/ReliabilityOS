@@ -198,5 +198,491 @@
   "signOut": "Sign out",
   "accessRemovedTitle": "You cannot open this",
   "accessRemovedBody": "Your access changed, or this link is no longer valid. Nothing about the incident is shown.",
-  "accessRemovedSignInAgain": "Sign in again"
+  "accessRemovedSignInAgain": "Sign in again",
+  "errorPendingAcknowledgement": "Finish sending your pending acknowledgement before switching organisation or signing out.",
+  "errorVersionConflict": "Someone else changed this incident. The latest version is shown.",
+  "errorNotFound": "That item could not be found.",
+  "refresh": "Refresh",
+  "loadingLabel": "Loading",
+  "loadErrorTitle": "Could not load this",
+  "loadErrorBody": "Check your connection and try again.",
+  "offlineTitle": "You are offline",
+  "offlineBody": "Showing saved data if available. Check your connection and try again.",
+  "forbiddenTitle": "You do not have permission",
+  "forbiddenBody": "Your role does not include access to this screen.",
+  "notFoundTitle": "Not found",
+  "notFoundBody": "It may have been removed or you may not have access.",
+  "updatedJustNow": "Updated just now",
+  "updatedMinutesAgo": "Updated {minutes} min ago",
+  "@updatedMinutesAgo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "updatedHoursAgo": "Updated {hours} h ago",
+  "@updatedHoursAgo": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "cachedJustNow": "Saved just now",
+  "cachedAge": "Saved {age}",
+  "@cachedAge": {
+    "placeholders": {
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "statusTriggered": "Triggered",
+  "statusInvestigating": "Investigating",
+  "statusMonitoring": "Monitoring",
+  "statusResolved": "Resolved",
+  "criticalityCritical": "Critical",
+  "criticalityHigh": "High",
+  "criticalityMedium": "Medium",
+  "criticalityLow": "Low",
+  "responderRoleCommander": "Commander",
+  "responderRoleResponder": "Responder",
+  "responderRoleCommunicator": "Communicator",
+  "alertStatusFiring": "Firing",
+  "alertStatusResolved": "Resolved",
+  "servicesTitle": "Services",
+  "servicesSummary": "{services} services, {clients} clients",
+  "@servicesSummary": {
+    "placeholders": {
+      "services": {
+        "type": "int"
+      },
+      "clients": {
+        "type": "int"
+      }
+    }
+  },
+  "servicesNoOpenIncident": "No open incident",
+  "servicesSev1Open": "SEV1 open",
+  "servicesSev2Open": "SEV2 open",
+  "servicesSev3Open": "SEV3 open",
+  "servicesSev4Open": "SEV4 open",
+  "servicesSearchHint": "Search services",
+  "servicesFilterAllClients": "All clients",
+  "servicesFilterCritical": "Critical",
+  "servicesFilterOpenIncident": "Open incident",
+  "servicesFilterArchived": "Archived",
+  "servicesEmptyTitle": "No services yet",
+  "servicesEmptyBody": "Services appear here once they are added to the catalog.",
+  "servicesNoMatchesTitle": "No matching services",
+  "servicesNoMatchesBody": "Try a different search or filter.",
+  "serviceClearFilters": "Clear",
+  "serviceNoClient": "Client",
+  "servicesNoClients": "No clients available.",
+  "serviceDependenciesTitle": "Dependencies",
+  "serviceDependenciesInfo": "Information only",
+  "serviceDependsOn": "Depends on",
+  "serviceDependedBy": "Used by",
+  "serviceNoDependencies": "No dependencies recorded.",
+  "serviceDescriptionTitle": "Description",
+  "serviceOwnerLabel": "Owner",
+  "serviceNoOwner": "No owner team recorded.",
+  "serviceLinksTitle": "Links",
+  "serviceLinkRepository": "Repository",
+  "serviceLinkDashboard": "Dashboard",
+  "serviceLinkRunbook": "Runbook",
+  "serviceNoLinks": "No links recorded.",
+  "serviceEscalationTitle": "Escalation",
+  "serviceNoEscalationPolicy": "No escalation policy is available yet. Escalation policies arrive in a later stage.",
+  "serviceOpenIncidentsTitle": "Open incidents",
+  "serviceNoOpenIncidents": "No open incidents.",
+  "serviceProjectLabel": "Project",
+  "serviceCriticalityLabel": "Criticality",
+  "clientSummary": "{projects} projects, {services} services",
+  "@clientSummary": {
+    "placeholders": {
+      "projects": {
+        "type": "int"
+      },
+      "services": {
+        "type": "int"
+      }
+    }
+  },
+  "clientTargetsMetTitle": "Targets met",
+  "clientTargetsMetDetail": "{met} of {total} incidents met targets this month",
+  "@clientTargetsMetDetail": {
+    "placeholders": {
+      "met": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "clientTargetsMetEmpty": "No incidents this month yet.",
+  "clientTargetsTitle": "Targets",
+  "clientTargetsUnit": "minutes",
+  "clientTargetColumn": "Ack",
+  "clientResolveColumn": "Resolve",
+  "clientSeverityColumn": "Severity",
+  "clientIncidentsByMonth": "Incidents by month",
+  "clientNoIncidentsByMonth": "No incident history yet.",
+  "clientReportUnavailableTitle": "Client reports",
+  "clientReportUnavailableBody": "Reports are not available yet. They arrive in a later stage.",
+  "clientChartSummary": "{month}: {count} incidents",
+  "@clientChartSummary": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "incidentsTitle": "Incidents",
+  "incidentsSearchHint": "Search title, number or service",
+  "incidentsTabActive": "Active",
+  "incidentsTabResolved": "Resolved",
+  "incidentsFilterSeverity": "Severity",
+  "incidentsFilterService": "Service",
+  "incidentsFilterClient": "Client",
+  "incidentsFilterStatus": "Status",
+  "incidentsFilterTitle": "Filter incidents",
+  "incidentsFiltersApplied": "{count} filters applied",
+  "@incidentsFiltersApplied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "incidentsFilterClear": "Clear",
+  "incidentsFilterApply": "Apply",
+  "incidentsFilterAll": "All",
+  "incidentsEmptyActiveTitle": "No active incidents",
+  "incidentsEmptyActiveBody": "Everything is quiet right now.",
+  "incidentsEmptyResolvedTitle": "No resolved incidents",
+  "incidentsEmptyResolvedBody": "Resolved incidents show up here.",
+  "incidentsEmptyTitle": "No incidents yet",
+  "incidentsEmptyBody": "Incidents appear here once they are created or triggered by an alert.",
+  "incidentNumber": "#{number}",
+  "@incidentNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "incidentToAcknowledge": "to acknowledge",
+  "incidentToResolve": "to resolve",
+  "incidentTargetMet": "Target met",
+  "incidentTargetMissed": "Target missed",
+  "incidentTargetPending": "Pending",
+  "declareTitle": "Declare incident",
+  "declareSubtitle": "For problems no monitor caught",
+  "declareTitleLabel": "Title",
+  "declareServiceLabel": "Service",
+  "declareSeverityLabel": "Severity",
+  "declareDescriptionLabel": "What is happening",
+  "declareSubmit": "Create incident",
+  "declareCreating": "Creating...",
+  "declareNoPagingNote": "Paging is not available yet. This incident is created without paging anyone.",
+  "declareTitleRequired": "Enter a title.",
+  "declareServiceRequired": "Choose a service.",
+  "declareDescriptionRequired": "Describe what is happening.",
+  "declareServicePlaceholder": "Choose a service",
+  "declareServicePickerTitle": "Choose a service",
+  "declareServiceEmpty": "No services are available.",
+  "declareLink": "Declare incident",
+  "incidentAcknowledge": "Acknowledge",
+  "incidentConfirmingAck": "Confirming...",
+  "incidentConfirmingAckBody": "Waiting for the server. Not acknowledged yet.",
+  "incidentAcknowledgedBy": "Acknowledged by {name}",
+  "@incidentAcknowledgedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "incidentObserverViewOnly": "You have view-only access. Operational actions are not available.",
+  "incidentPendingAckTitle": "Acknowledgement queued offline",
+  "incidentPendingAckBody": "It has not been sent. Retry when you are connected.",
+  "incidentPendingAckRetry": "Retry acknowledgement",
+  "incidentLoadErrorTitle": "Could not load this incident",
+  "incidentVersionConflictTitle": "Incident changed",
+  "incidentVersionConflictBody": "Someone else updated this incident. The latest version is shown.",
+  "incidentTabTimeline": "Timeline",
+  "incidentTabResponders": "Responders",
+  "incidentTabAlerts": "Alerts",
+  "incidentAlertsTabLabel": "Alerts {count}",
+  "@incidentAlertsTabLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "incidentLoadMore": "Load more",
+  "incidentDescriptionLabel": "Description",
+  "timelineEmpty": "No timeline events yet.",
+  "timelineActorSystem": "System",
+  "timelineActorProvider": "Provider",
+  "timelineCreated": "Incident created",
+  "timelineAlertAdded": "Alert linked",
+  "timelineAcknowledged": "Acknowledged",
+  "timelineAssigned": "Assigned to {name}",
+  "@timelineAssigned": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineSeverityChanged": "Severity changed from {from} to {to}",
+  "@timelineSeverityChanged": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineStateChanged": "State changed to {status}",
+  "@timelineStateChanged": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "timelineNote": "Note added",
+  "timelineResolved": "Resolved",
+  "timelineReopened": "Reopened",
+  "timelineMerged": "Merged duplicate",
+  "timelineByActor": "{actor}",
+  "@timelineByActor": {
+    "placeholders": {
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "respondersEmpty": "No responders yet.",
+  "respondersAddOrChange": "Add responder or change role",
+  "respondersYou": "You",
+  "respondersJoined": "Joined {time}",
+  "@respondersJoined": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "respondersRoleTitle": "Add responder or change role",
+  "respondersRoleSubtitle": "Choose a person and role.",
+  "respondersAddSelf": "Add yourself",
+  "respondersSave": "Save responder",
+  "respondersChooseRole": "Choose a role",
+  "respondersSelectPerson": "Choose a person",
+  "alertsOccurrencesTitle": "Occurrences across {count} alerts",
+  "@alertsOccurrencesTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertsRange": "{from} to {to}",
+  "@alertsRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "alertsEmptyTitle": "No linked alerts",
+  "alertsEmptyBody": "Alerts linked to this incident appear here.",
+  "alertsCountLabel": "×{count}",
+  "@alertsCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertsLastAt": "last {time}",
+  "@alertsLastAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "alertsChartSummary": "Occurrence chart. {total} total occurrences from {from} to {to}.",
+  "@alertsChartSummary": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "alertsChartEmpty": "No occurrences in this range.",
+  "alertDetailHeader": "Incident #{number}",
+  "@alertDetailHeader": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "alertDetailServiceKey": "Service key",
+  "alertDetailEnvironment": "Environment",
+  "alertDetailSeverity": "Severity",
+  "alertDetailProvider": "Provider",
+  "alertDetailStatus": "Status",
+  "alertDetailDescription": "Description",
+  "alertDetailLabels": "Labels",
+  "alertDetailStarted": "Started",
+  "alertDetailEnded": "Ended",
+  "alertDetailExternalId": "External ID",
+  "alertDetailOpenSource": "Open source in {provider}",
+  "@alertDetailOpenSource": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "alertDetailNoValue": "Not recorded",
+  "alertDetailOccurrences": "Occurrences",
+  "actionDockTitle": "Actions",
+  "actionAssign": "Assign",
+  "actionChangeSeverity": "Change severity",
+  "actionAddNote": "Add note",
+  "actionMerge": "Merge a duplicate incident",
+  "actionResolve": "Resolve",
+  "actionReopen": "Reopen incident",
+  "assignTitle": "Assign #{number}",
+  "@assignTitle": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "assignSubtitle": "Assignment is recorded on the timeline.",
+  "assignToMe": "Assign to me",
+  "assignConfirm": "Assign to {name}",
+  "@assignConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "assignNoCandidates": "No responders are available yet.",
+  "severitySheetTitle": "Change severity",
+  "severitySheetSubtitle": "Recorded on the timeline",
+  "severityOptionSev1Title": "Critical outage",
+  "severityOptionSev1Body": "Core function down",
+  "severityOptionSev2Title": "Major",
+  "severityOptionSev2Body": "Many users affected",
+  "severityOptionSev3Title": "Minor",
+  "severityOptionSev3Body": "Partly degraded",
+  "severityOptionSev4Title": "Low",
+  "severityOptionSev4Body": "No user impact yet",
+  "severityConfirm": "Change to {severity}",
+  "@severityConfirm": {
+    "placeholders": {
+      "severity": {
+        "type": "String"
+      }
+    }
+  },
+  "noteSheetTitle": "Add a note",
+  "noteSheetSubtitle": "Internal only, never shown to the client",
+  "noteHint": "What did you find?",
+  "noteValidation": "Write a note first.",
+  "noteSubmit": "Add to timeline",
+  "mergeSheetTitle": "Merge into #{number}",
+  "@mergeSheetTitle": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeSheetSubtitle": "The duplicate incident is resolved and records the merge on its timeline.",
+  "mergeEmpty": "No other open incidents to merge.",
+  "mergeSelectFirst": "Choose a duplicate incident.",
+  "mergeConfirm": "Merge #{duplicate} into #{target}",
+  "@mergeConfirm": {
+    "placeholders": {
+      "duplicate": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeLoading": "Loading open incidents...",
+  "resolveSheetTitle": "Resolve #{number}",
+  "@resolveSheetTitle": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "resolveSheetSubtitle": "This closes the incident and records a timeline entry.",
+  "resolveNoteLabel": "Internal resolution note",
+  "resolveConfirm": "Resolve incident",
+  "reopenSheetTitle": "Reopen #{number}",
+  "@reopenSheetTitle": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "reopenSheetSubtitle": "Reopening moves the incident back to triggered.",
+  "reopenNoteLabel": "Reason (optional)",
+  "reopenConfirm": "Reopen incident",
+  "actionWorking": "Working...",
+  "actionCompleted": "Done",
+  "loadMore": "Load more",
+  "incidentTargetLabel": "target {minutes} min",
+  "@incidentTargetLabel": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "alertDetailTitle": "Alert detail",
+  "incidentAckSummary": "Acknowledged by {name}",
+  "@incidentAckSummary": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

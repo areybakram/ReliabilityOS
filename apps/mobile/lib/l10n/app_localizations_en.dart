@@ -361,4 +361,790 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accessRemovedSignInAgain => 'Sign in again';
+
+  @override
+  String get errorPendingAcknowledgement =>
+      'Finish sending your pending acknowledgement before switching organisation or signing out.';
+
+  @override
+  String get errorVersionConflict =>
+      'Someone else changed this incident. The latest version is shown.';
+
+  @override
+  String get errorNotFound => 'That item could not be found.';
+
+  @override
+  String get refresh => 'Refresh';
+
+  @override
+  String get loadingLabel => 'Loading';
+
+  @override
+  String get loadErrorTitle => 'Could not load this';
+
+  @override
+  String get loadErrorBody => 'Check your connection and try again.';
+
+  @override
+  String get offlineTitle => 'You are offline';
+
+  @override
+  String get offlineBody =>
+      'Showing saved data if available. Check your connection and try again.';
+
+  @override
+  String get forbiddenTitle => 'You do not have permission';
+
+  @override
+  String get forbiddenBody =>
+      'Your role does not include access to this screen.';
+
+  @override
+  String get notFoundTitle => 'Not found';
+
+  @override
+  String get notFoundBody =>
+      'It may have been removed or you may not have access.';
+
+  @override
+  String get updatedJustNow => 'Updated just now';
+
+  @override
+  String updatedMinutesAgo(int minutes) {
+    return 'Updated $minutes min ago';
+  }
+
+  @override
+  String updatedHoursAgo(int hours) {
+    return 'Updated $hours h ago';
+  }
+
+  @override
+  String get cachedJustNow => 'Saved just now';
+
+  @override
+  String cachedAge(String age) {
+    return 'Saved $age';
+  }
+
+  @override
+  String get statusTriggered => 'Triggered';
+
+  @override
+  String get statusInvestigating => 'Investigating';
+
+  @override
+  String get statusMonitoring => 'Monitoring';
+
+  @override
+  String get statusResolved => 'Resolved';
+
+  @override
+  String get criticalityCritical => 'Critical';
+
+  @override
+  String get criticalityHigh => 'High';
+
+  @override
+  String get criticalityMedium => 'Medium';
+
+  @override
+  String get criticalityLow => 'Low';
+
+  @override
+  String get responderRoleCommander => 'Commander';
+
+  @override
+  String get responderRoleResponder => 'Responder';
+
+  @override
+  String get responderRoleCommunicator => 'Communicator';
+
+  @override
+  String get alertStatusFiring => 'Firing';
+
+  @override
+  String get alertStatusResolved => 'Resolved';
+
+  @override
+  String get servicesTitle => 'Services';
+
+  @override
+  String servicesSummary(int services, int clients) {
+    return '$services services, $clients clients';
+  }
+
+  @override
+  String get servicesNoOpenIncident => 'No open incident';
+
+  @override
+  String get servicesSev1Open => 'SEV1 open';
+
+  @override
+  String get servicesSev2Open => 'SEV2 open';
+
+  @override
+  String get servicesSev3Open => 'SEV3 open';
+
+  @override
+  String get servicesSev4Open => 'SEV4 open';
+
+  @override
+  String get servicesSearchHint => 'Search services';
+
+  @override
+  String get servicesFilterAllClients => 'All clients';
+
+  @override
+  String get servicesFilterCritical => 'Critical';
+
+  @override
+  String get servicesFilterOpenIncident => 'Open incident';
+
+  @override
+  String get servicesFilterArchived => 'Archived';
+
+  @override
+  String get servicesEmptyTitle => 'No services yet';
+
+  @override
+  String get servicesEmptyBody =>
+      'Services appear here once they are added to the catalog.';
+
+  @override
+  String get servicesNoMatchesTitle => 'No matching services';
+
+  @override
+  String get servicesNoMatchesBody => 'Try a different search or filter.';
+
+  @override
+  String get serviceClearFilters => 'Clear';
+
+  @override
+  String get serviceNoClient => 'Client';
+
+  @override
+  String get servicesNoClients => 'No clients available.';
+
+  @override
+  String get serviceDependenciesTitle => 'Dependencies';
+
+  @override
+  String get serviceDependenciesInfo => 'Information only';
+
+  @override
+  String get serviceDependsOn => 'Depends on';
+
+  @override
+  String get serviceDependedBy => 'Used by';
+
+  @override
+  String get serviceNoDependencies => 'No dependencies recorded.';
+
+  @override
+  String get serviceDescriptionTitle => 'Description';
+
+  @override
+  String get serviceOwnerLabel => 'Owner';
+
+  @override
+  String get serviceNoOwner => 'No owner team recorded.';
+
+  @override
+  String get serviceLinksTitle => 'Links';
+
+  @override
+  String get serviceLinkRepository => 'Repository';
+
+  @override
+  String get serviceLinkDashboard => 'Dashboard';
+
+  @override
+  String get serviceLinkRunbook => 'Runbook';
+
+  @override
+  String get serviceNoLinks => 'No links recorded.';
+
+  @override
+  String get serviceEscalationTitle => 'Escalation';
+
+  @override
+  String get serviceNoEscalationPolicy =>
+      'No escalation policy is available yet. Escalation policies arrive in a later stage.';
+
+  @override
+  String get serviceOpenIncidentsTitle => 'Open incidents';
+
+  @override
+  String get serviceNoOpenIncidents => 'No open incidents.';
+
+  @override
+  String get serviceProjectLabel => 'Project';
+
+  @override
+  String get serviceCriticalityLabel => 'Criticality';
+
+  @override
+  String clientSummary(int projects, int services) {
+    return '$projects projects, $services services';
+  }
+
+  @override
+  String get clientTargetsMetTitle => 'Targets met';
+
+  @override
+  String clientTargetsMetDetail(int met, int total) {
+    return '$met of $total incidents met targets this month';
+  }
+
+  @override
+  String get clientTargetsMetEmpty => 'No incidents this month yet.';
+
+  @override
+  String get clientTargetsTitle => 'Targets';
+
+  @override
+  String get clientTargetsUnit => 'minutes';
+
+  @override
+  String get clientTargetColumn => 'Ack';
+
+  @override
+  String get clientResolveColumn => 'Resolve';
+
+  @override
+  String get clientSeverityColumn => 'Severity';
+
+  @override
+  String get clientIncidentsByMonth => 'Incidents by month';
+
+  @override
+  String get clientNoIncidentsByMonth => 'No incident history yet.';
+
+  @override
+  String get clientReportUnavailableTitle => 'Client reports';
+
+  @override
+  String get clientReportUnavailableBody =>
+      'Reports are not available yet. They arrive in a later stage.';
+
+  @override
+  String clientChartSummary(String month, int count) {
+    return '$month: $count incidents';
+  }
+
+  @override
+  String get incidentsTitle => 'Incidents';
+
+  @override
+  String get incidentsSearchHint => 'Search title, number or service';
+
+  @override
+  String get incidentsTabActive => 'Active';
+
+  @override
+  String get incidentsTabResolved => 'Resolved';
+
+  @override
+  String get incidentsFilterSeverity => 'Severity';
+
+  @override
+  String get incidentsFilterService => 'Service';
+
+  @override
+  String get incidentsFilterClient => 'Client';
+
+  @override
+  String get incidentsFilterStatus => 'Status';
+
+  @override
+  String get incidentsFilterTitle => 'Filter incidents';
+
+  @override
+  String incidentsFiltersApplied(int count) {
+    return '$count filters applied';
+  }
+
+  @override
+  String get incidentsFilterClear => 'Clear';
+
+  @override
+  String get incidentsFilterApply => 'Apply';
+
+  @override
+  String get incidentsFilterAll => 'All';
+
+  @override
+  String get incidentsEmptyActiveTitle => 'No active incidents';
+
+  @override
+  String get incidentsEmptyActiveBody => 'Everything is quiet right now.';
+
+  @override
+  String get incidentsEmptyResolvedTitle => 'No resolved incidents';
+
+  @override
+  String get incidentsEmptyResolvedBody => 'Resolved incidents show up here.';
+
+  @override
+  String get incidentsEmptyTitle => 'No incidents yet';
+
+  @override
+  String get incidentsEmptyBody =>
+      'Incidents appear here once they are created or triggered by an alert.';
+
+  @override
+  String incidentNumber(int number) {
+    return '#$number';
+  }
+
+  @override
+  String get incidentToAcknowledge => 'to acknowledge';
+
+  @override
+  String get incidentToResolve => 'to resolve';
+
+  @override
+  String get incidentTargetMet => 'Target met';
+
+  @override
+  String get incidentTargetMissed => 'Target missed';
+
+  @override
+  String get incidentTargetPending => 'Pending';
+
+  @override
+  String get declareTitle => 'Declare incident';
+
+  @override
+  String get declareSubtitle => 'For problems no monitor caught';
+
+  @override
+  String get declareTitleLabel => 'Title';
+
+  @override
+  String get declareServiceLabel => 'Service';
+
+  @override
+  String get declareSeverityLabel => 'Severity';
+
+  @override
+  String get declareDescriptionLabel => 'What is happening';
+
+  @override
+  String get declareSubmit => 'Create incident';
+
+  @override
+  String get declareCreating => 'Creating...';
+
+  @override
+  String get declareNoPagingNote =>
+      'Paging is not available yet. This incident is created without paging anyone.';
+
+  @override
+  String get declareTitleRequired => 'Enter a title.';
+
+  @override
+  String get declareServiceRequired => 'Choose a service.';
+
+  @override
+  String get declareDescriptionRequired => 'Describe what is happening.';
+
+  @override
+  String get declareServicePlaceholder => 'Choose a service';
+
+  @override
+  String get declareServicePickerTitle => 'Choose a service';
+
+  @override
+  String get declareServiceEmpty => 'No services are available.';
+
+  @override
+  String get declareLink => 'Declare incident';
+
+  @override
+  String get incidentAcknowledge => 'Acknowledge';
+
+  @override
+  String get incidentConfirmingAck => 'Confirming...';
+
+  @override
+  String get incidentConfirmingAckBody =>
+      'Waiting for the server. Not acknowledged yet.';
+
+  @override
+  String incidentAcknowledgedBy(String name) {
+    return 'Acknowledged by $name';
+  }
+
+  @override
+  String get incidentObserverViewOnly =>
+      'You have view-only access. Operational actions are not available.';
+
+  @override
+  String get incidentPendingAckTitle => 'Acknowledgement queued offline';
+
+  @override
+  String get incidentPendingAckBody =>
+      'It has not been sent. Retry when you are connected.';
+
+  @override
+  String get incidentPendingAckRetry => 'Retry acknowledgement';
+
+  @override
+  String get incidentLoadErrorTitle => 'Could not load this incident';
+
+  @override
+  String get incidentVersionConflictTitle => 'Incident changed';
+
+  @override
+  String get incidentVersionConflictBody =>
+      'Someone else updated this incident. The latest version is shown.';
+
+  @override
+  String get incidentTabTimeline => 'Timeline';
+
+  @override
+  String get incidentTabResponders => 'Responders';
+
+  @override
+  String get incidentTabAlerts => 'Alerts';
+
+  @override
+  String incidentAlertsTabLabel(int count) {
+    return 'Alerts $count';
+  }
+
+  @override
+  String get incidentLoadMore => 'Load more';
+
+  @override
+  String get incidentDescriptionLabel => 'Description';
+
+  @override
+  String get timelineEmpty => 'No timeline events yet.';
+
+  @override
+  String get timelineActorSystem => 'System';
+
+  @override
+  String get timelineActorProvider => 'Provider';
+
+  @override
+  String get timelineCreated => 'Incident created';
+
+  @override
+  String get timelineAlertAdded => 'Alert linked';
+
+  @override
+  String get timelineAcknowledged => 'Acknowledged';
+
+  @override
+  String timelineAssigned(String name) {
+    return 'Assigned to $name';
+  }
+
+  @override
+  String timelineSeverityChanged(String from, String to) {
+    return 'Severity changed from $from to $to';
+  }
+
+  @override
+  String timelineStateChanged(String status) {
+    return 'State changed to $status';
+  }
+
+  @override
+  String get timelineNote => 'Note added';
+
+  @override
+  String get timelineResolved => 'Resolved';
+
+  @override
+  String get timelineReopened => 'Reopened';
+
+  @override
+  String get timelineMerged => 'Merged duplicate';
+
+  @override
+  String timelineByActor(String actor) {
+    return '$actor';
+  }
+
+  @override
+  String get respondersEmpty => 'No responders yet.';
+
+  @override
+  String get respondersAddOrChange => 'Add responder or change role';
+
+  @override
+  String get respondersYou => 'You';
+
+  @override
+  String respondersJoined(String time) {
+    return 'Joined $time';
+  }
+
+  @override
+  String get respondersRoleTitle => 'Add responder or change role';
+
+  @override
+  String get respondersRoleSubtitle => 'Choose a person and role.';
+
+  @override
+  String get respondersAddSelf => 'Add yourself';
+
+  @override
+  String get respondersSave => 'Save responder';
+
+  @override
+  String get respondersChooseRole => 'Choose a role';
+
+  @override
+  String get respondersSelectPerson => 'Choose a person';
+
+  @override
+  String alertsOccurrencesTitle(int count) {
+    return 'Occurrences across $count alerts';
+  }
+
+  @override
+  String alertsRange(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String get alertsEmptyTitle => 'No linked alerts';
+
+  @override
+  String get alertsEmptyBody => 'Alerts linked to this incident appear here.';
+
+  @override
+  String alertsCountLabel(int count) {
+    return '×$count';
+  }
+
+  @override
+  String alertsLastAt(String time) {
+    return 'last $time';
+  }
+
+  @override
+  String alertsChartSummary(int total, String from, String to) {
+    return 'Occurrence chart. $total total occurrences from $from to $to.';
+  }
+
+  @override
+  String get alertsChartEmpty => 'No occurrences in this range.';
+
+  @override
+  String alertDetailHeader(int number) {
+    return 'Incident #$number';
+  }
+
+  @override
+  String get alertDetailServiceKey => 'Service key';
+
+  @override
+  String get alertDetailEnvironment => 'Environment';
+
+  @override
+  String get alertDetailSeverity => 'Severity';
+
+  @override
+  String get alertDetailProvider => 'Provider';
+
+  @override
+  String get alertDetailStatus => 'Status';
+
+  @override
+  String get alertDetailDescription => 'Description';
+
+  @override
+  String get alertDetailLabels => 'Labels';
+
+  @override
+  String get alertDetailStarted => 'Started';
+
+  @override
+  String get alertDetailEnded => 'Ended';
+
+  @override
+  String get alertDetailExternalId => 'External ID';
+
+  @override
+  String alertDetailOpenSource(String provider) {
+    return 'Open source in $provider';
+  }
+
+  @override
+  String get alertDetailNoValue => 'Not recorded';
+
+  @override
+  String get alertDetailOccurrences => 'Occurrences';
+
+  @override
+  String get actionDockTitle => 'Actions';
+
+  @override
+  String get actionAssign => 'Assign';
+
+  @override
+  String get actionChangeSeverity => 'Change severity';
+
+  @override
+  String get actionAddNote => 'Add note';
+
+  @override
+  String get actionMerge => 'Merge a duplicate incident';
+
+  @override
+  String get actionResolve => 'Resolve';
+
+  @override
+  String get actionReopen => 'Reopen incident';
+
+  @override
+  String assignTitle(int number) {
+    return 'Assign #$number';
+  }
+
+  @override
+  String get assignSubtitle => 'Assignment is recorded on the timeline.';
+
+  @override
+  String get assignToMe => 'Assign to me';
+
+  @override
+  String assignConfirm(String name) {
+    return 'Assign to $name';
+  }
+
+  @override
+  String get assignNoCandidates => 'No responders are available yet.';
+
+  @override
+  String get severitySheetTitle => 'Change severity';
+
+  @override
+  String get severitySheetSubtitle => 'Recorded on the timeline';
+
+  @override
+  String get severityOptionSev1Title => 'Critical outage';
+
+  @override
+  String get severityOptionSev1Body => 'Core function down';
+
+  @override
+  String get severityOptionSev2Title => 'Major';
+
+  @override
+  String get severityOptionSev2Body => 'Many users affected';
+
+  @override
+  String get severityOptionSev3Title => 'Minor';
+
+  @override
+  String get severityOptionSev3Body => 'Partly degraded';
+
+  @override
+  String get severityOptionSev4Title => 'Low';
+
+  @override
+  String get severityOptionSev4Body => 'No user impact yet';
+
+  @override
+  String severityConfirm(String severity) {
+    return 'Change to $severity';
+  }
+
+  @override
+  String get noteSheetTitle => 'Add a note';
+
+  @override
+  String get noteSheetSubtitle => 'Internal only, never shown to the client';
+
+  @override
+  String get noteHint => 'What did you find?';
+
+  @override
+  String get noteValidation => 'Write a note first.';
+
+  @override
+  String get noteSubmit => 'Add to timeline';
+
+  @override
+  String mergeSheetTitle(int number) {
+    return 'Merge into #$number';
+  }
+
+  @override
+  String get mergeSheetSubtitle =>
+      'The duplicate incident is resolved and records the merge on its timeline.';
+
+  @override
+  String get mergeEmpty => 'No other open incidents to merge.';
+
+  @override
+  String get mergeSelectFirst => 'Choose a duplicate incident.';
+
+  @override
+  String mergeConfirm(int duplicate, int target) {
+    return 'Merge #$duplicate into #$target';
+  }
+
+  @override
+  String get mergeLoading => 'Loading open incidents...';
+
+  @override
+  String resolveSheetTitle(int number) {
+    return 'Resolve #$number';
+  }
+
+  @override
+  String get resolveSheetSubtitle =>
+      'This closes the incident and records a timeline entry.';
+
+  @override
+  String get resolveNoteLabel => 'Internal resolution note';
+
+  @override
+  String get resolveConfirm => 'Resolve incident';
+
+  @override
+  String reopenSheetTitle(int number) {
+    return 'Reopen #$number';
+  }
+
+  @override
+  String get reopenSheetSubtitle =>
+      'Reopening moves the incident back to triggered.';
+
+  @override
+  String get reopenNoteLabel => 'Reason (optional)';
+
+  @override
+  String get reopenConfirm => 'Reopen incident';
+
+  @override
+  String get actionWorking => 'Working...';
+
+  @override
+  String get actionCompleted => 'Done';
+
+  @override
+  String get loadMore => 'Load more';
+
+  @override
+  String incidentTargetLabel(int minutes) {
+    return 'target $minutes min';
+  }
+
+  @override
+  String get alertDetailTitle => 'Alert detail';
+
+  @override
+  String incidentAckSummary(String name) {
+    return 'Acknowledged by $name';
+  }
 }

@@ -13,7 +13,12 @@ import 'package:reliabilityos_mobile/features/system/domain/version_number.dart'
 import 'package:reliabilityos_mobile/features/system/domain/version_policy.dart';
 import 'package:reliabilityos_mobile/features/system/domain/version_policy_repository.dart';
 
+import 'package:reliabilityos_mobile/features/catalog/application/catalog_providers.dart';
+import 'package:reliabilityos_mobile/features/incidents/application/incidents_providers.dart';
+
 import '../features/auth/fakes.dart';
+import '../features/catalog/fakes.dart';
+import '../features/incidents/fakes.dart';
 
 const _currentBuild = AppBuildInfo(
   versionLabel: '0.1.0',
@@ -55,6 +60,10 @@ Widget _app({
       orgDataCleanerProvider.overrideWithValue(FakeOrgScopedDataCleaner()),
       authClockProvider.overrideWithValue(FakeAuthClock()),
       authEventSinkProvider.overrideWithValue(AuthEventSink()),
+      catalogClockProvider.overrideWithValue(FakeCatalogClock()),
+      catalogRepositoryProvider.overrideWithValue(FakeCatalogRepository()),
+      incidentClockProvider.overrideWithValue(FakeIncidentClock()),
+      incidentRepositoryProvider.overrideWithValue(FakeIncidentRepository()),
     ],
     child: const ReliabilityOsApp(),
   );
@@ -101,10 +110,7 @@ void main() {
 
       await tester.tap(find.text('Incidents'));
       await tester.pumpAndSettle();
-      expect(
-        find.text('The Incidents screen will be connected in later slices.'),
-        findsOneWidget,
-      );
+      expect(find.text('Checkout payments failing'), findsOneWidget);
 
       await tester.tap(find.text('Profile'));
       await tester.pumpAndSettle();

@@ -362,3 +362,67 @@ Append-only log of reseals. Every entry needs passing tests and a reason.
 - Contracts: 0
 - Reason: Added catalog/integration/ingestion permissions and requirePermission helper
 
+## api.contracts — 2026-12-30T11:34:48.451224Z
+
+- Old: `aed6c7a81da7f0c08ae9ced581fd1e9856922569ff36ac4ea3d213e0162771ee`
+- New: `57d59b00ef897dfcfe8cbe536ca54cb3e748bd9441c7f84d667965f40abcb7b4`
+- Files: 212
+- Contracts: 1
+- Reason: Regenerated OpenAPI and Dart client with optional NoteOnlyRequest body on resolve/reopen (Stage C mobile contract fix)
+
+## mobile.auth — 2026-12-30T11:34:53.288507Z
+
+- Old: `fb015287a3a443dcbdbeae82e20c79473cb589761b42efd5b17a82170ab7f205`
+- New: `4beeff064296a31e1f90ac37ef24ad3d2b4b0cb05592a0378e6b9dde8792514b`
+- Files: 33
+- Contracts: 1
+- Reason: Added pending acknowledgement guard/error mapping and sign-out error handling for Stage C offline acknowledgements
+
+## mobile.bootstrap — 2026-12-30T11:34:58.485692Z
+
+- Old: `9c6c24f32eff1d52dd12fcb00bf166be444540819f8241e89e4141650ed67fe2`
+- New: `df733feaca5869328d3d6ce2808a10c36d3008e88826aaf26b867b0dd3fd8259`
+- Files: 87
+- Contracts: 1
+- Reason: Wired Stage C catalog/incident routes, shell tabs, l10n, bootstrap providers, golden baselines and direct locked deps
+
+## server.incidents — 2026-12-30T11:35:04.029762Z
+
+- Old: `30e14b5eb6af4937b5197b47b953f0e79d49c7cdc0495a7ac8ad6cb97075ce7d`
+- New: `0cdca14e7f8d00f06a85ecfb1c6586eca53d887114e974bbc4958328ae40c148`
+- Files: 9
+- Contracts: 1
+- Reason: Exposed optional NoteOnlyRequest request bodies on resolve/reopen so M27/M28 notes are contract-visible
+
+## repo.foundation — 2026-12-30T11:35:09.962841Z
+
+- Old: `4f618260e5cd6c323d5b81286c398b553acefa2f9a64cc469ff4c40fbe7a64ea`
+- New: `0ed15851d65cfcaeed2e54ac75008d9107f850f2256812c36ad9c36493bce7f1`
+- Files: 14
+- Contracts: 0
+- Reason: Updated AGENTS/README status for Stage C completion and mobile Stage C behavior
+
+## mobile.core — 2026-12-30T11:35:15.353849Z
+
+- Old: none
+- New: `537cfb2fad2fddace85258177a2e1245731c0ff17b97d5c3ffdc1b0acb7d4850`
+- Files: 12
+- Contracts: 0
+- Reason: New shared mobile clock, API failure mapping, pluggable Drift cache and pending acknowledgement store
+
+## mobile.catalog — 2026-12-30T11:35:20.449295Z
+
+- Old: none
+- New: `806377fe4236c2150f8af085d4ddf25541d2403cd7ee338557fef5138b82bc39`
+- Files: 16
+- Contracts: 1
+- Reason: New Stage C mobile services, service detail and client targets feature with Drift cache and tests
+
+## mobile.incidents — 2026-12-30T11:35:26.047932Z
+
+- Old: none
+- New: `0073076aa8f9ebd9356166b51f29bf86397258f91cfa5b8fae1210de46ba2158`
+- Files: 21
+- Contracts: 1
+- Reason: New Stage C mobile incident list/detail/timeline/responders/alerts/actions feature with Drift cache, offline ack queue and tests
+

@@ -8,12 +8,14 @@ class AppShell extends StatefulWidget {
     this.organisationName,
     this.onSwitchOrganisation,
     this.onSignOut,
+    this.tabBodies,
     super.key,
   });
 
   final String? organisationName;
   final VoidCallback? onSwitchOrganisation;
   final Future<void> Function()? onSignOut;
+  final List<Widget?>? tabBodies;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -43,15 +45,19 @@ class _AppShellState extends State<AppShell> {
               child: TickerMode(
                 enabled: index == _selectedIndex,
                 child: _visitedIndexes.contains(index)
-                    ? _PlaceholderTab(
-                        title: destinations[index].label,
-                        message: l10n.screenComingSoon(
-                          destinations[index].label,
-                        ),
-                        organisationName: widget.organisationName,
-                        onSwitchOrganisation: widget.onSwitchOrganisation,
-                        onSignOut: index == 4 ? widget.onSignOut : null,
-                      )
+                    ? (widget.tabBodies != null &&
+                              index < widget.tabBodies!.length &&
+                              widget.tabBodies![index] != null
+                          ? widget.tabBodies![index]!
+                          : _PlaceholderTab(
+                              title: destinations[index].label,
+                              message: l10n.screenComingSoon(
+                                destinations[index].label,
+                              ),
+                              organisationName: widget.organisationName,
+                              onSwitchOrganisation: widget.onSwitchOrganisation,
+                              onSignOut: index == 4 ? widget.onSignOut : null,
+                            ))
                     : const SizedBox.shrink(),
               ),
             );

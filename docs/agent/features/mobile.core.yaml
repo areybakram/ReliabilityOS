@@ -1,0 +1,9 @@
+id: mobile.core
+title: Shared mobile clock, API failure mapping, Drift cache and org-scoped cache cleaner
+owns:
+  - apps/mobile/lib/core
+  - apps/mobile/test/core
+depends_on:
+  - repo.foundation
+tests:
+  - cd apps/mobile && flutter test test/core

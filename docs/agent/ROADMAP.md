@@ -3,10 +3,10 @@
 This file is the single source for stage status and session-to-session continuity. It must be updated at the start of every session and before the end of every session (or before the context/window is nearly exhausted).
 
 - Last updated: 2026-12-30
-- Last completed stage: Stage B — Identity and tenancy + mobile auth (phone verification deferred)
-- Last completed session: `S-0008` (`docs/agent/sessions/S-0008-2026-12-30-stage-c-backend-catalog-ingestion-incidents.md`)
-- Last commit: `3e76a7e` (Stage C changes are uncommitted; do not commit unless asked)
-- Active stage: Stage C — Catalog, durable ingestion and incident core (Partial: backend C1/C2 complete; mobile C3 pending)
+- Last completed stage: Stage C — Catalog, durable ingestion and incident core
+- Last completed session: `S-0009` (`docs/agent/sessions/S-0009-2026-12-30-stage-c-mobile-catalog-incidents.md`)
+- Last commit: `d17e164` (Stage C mobile C3/C4 changes are uncommitted; do not commit unless asked)
+- Active stage: None assigned — Stage D is next (Not started)
 
 ## Stage status
 
@@ -14,7 +14,7 @@ This file is the single source for stage status and session-to-session continuit
 | --- | --- | --- |
 | Stage A | Backend platform + mobile foundation | Complete |
 | Stage B | Identity and tenancy + mobile auth | Complete (phone verification deferred) |
-| Stage C | Catalog, durable ingestion and incident core | Partial (backend C1/C2 complete; mobile C3 pending) |
+| Stage C | Catalog, durable ingestion and incident core | Complete |
 | Stage D | On-call, escalation, paging and push notifications | Not started |
 | Stage E | Overview, insights, reviews and reports | Not started |
 | Stage F | Hardening, scale and release | Not started |
@@ -42,38 +42,39 @@ This file is the single source for stage status and session-to-session continuit
 - [x] Permission checks, cross-tenant RLS tests, concurrency tests.
 - [x] No on-call schedules, escalation timers or paging; declare accepts `pageOnCall=false` only and rejects true with `paging_unavailable`.
 
-### C3 — Mobile catalog and incident core (NEXT SESSION)
+### C3 — Mobile catalog and incident core
 
-- [ ] Services list, service detail, client targets (M33–M35).
-- [ ] Incident list, filters, detail, timeline, responders, linked alerts, alert detail (M13–M22).
-- [ ] Core incident actions: declare, acknowledge, assign, severity change, add note, merge, resolve, reopen (M23–M28 as applicable).
-- [ ] Real generated endpoints; Drift cache with cache age and organisation isolation (no SQLCipher dependency while Q-005 is open).
-- [ ] Do not build on-call, notification health, insights or reviews.
-- [ ] Do not show fake paging fields or page attempts; mark those pending Stage D.
-- [ ] All strings in ARB; loading/empty/error/offline/forbidden states; tests and goldens where appropriate.
+- [x] Services list, service detail, client targets (M33–M35).
+- [x] Incident list, filters, detail, timeline, responders, linked alerts, alert detail (M13–M22).
+- [x] Core incident actions: declare, acknowledge, assign, severity change, add note, merge, resolve, reopen (M23–M28 as applicable) plus responder upsert.
+- [x] Real generated endpoints; Drift cache with cache age and organisation isolation (no SQLCipher dependency while Q-005 is open; executor pluggable).
+- [x] Do not build on-call, notification health, insights or reviews.
+- [x] Do not show fake paging fields or page attempts; mark those pending Stage D.
+- [x] All strings in ARB; loading/empty/error/offline/forbidden states; tests and goldens where appropriate.
 
 ### C4 — Tests, contract and docs
 
-- [x] Backend DTOs -> regenerate OpenAPI -> regenerate Dart client (done for all Stage C backend operations).
-- [x] Backend formatting, typecheck, lint, build, all tests (46 passed), OpenAPI/client drift checks.
-- [ ] Mobile implementation + mobile tests/goldens for C3, then full mobile/design/contract checks.
-- [ ] Full feature seals after C3; update session/IMPLEMENTATION/ROADMAP for completion.
-- [ ] Exit criteria: cross-tenant tests pass, concurrency tests pass, Redis-down ingestion still commits events, no fake paging/on-call surfaces, mobile catalog/incident screens use real endpoints and Drift cache.
+- [x] Backend DTOs -> regenerate OpenAPI -> regenerate Dart client (Stage C backend operations + optional resolve/reopen note body in S-0009).
+- [x] Backend formatting, typecheck, lint, build, all tests, OpenAPI/client drift checks.
+- [x] Mobile implementation + mobile tests/goldens for C3, then full mobile/design/contract checks.
+- [x] Full feature seals after C3; update session/IMPLEMENTATION/ROADMAP for completion.
+- [x] Exit criteria: cross-tenant tests pass, concurrency tests pass, Redis-down ingestion still commits events, no fake paging/on-call surfaces, mobile catalog/incident screens use real endpoints and Drift cache.
 
 ## Current handoff
 
-- Resume here: **Start Stage C mobile C3 only** (`apps/mobile/lib/features/catalog` and `apps/mobile/lib/features/incidents` plus app wiring/router/ARB/Drift cache). Backend C1/C2 is complete and tested; do not rebuild it.
+- Resume here: **Stage D is Not started — wait for explicit assignment.** When assigned, start with Stage D planning/ADRs for on-call schedules/rotations/overrides, escalation policies, paging attempts and push notifications, using the mobile reference screens M16/M29–M32/M40–M42 and architecture sections; do not add paging/on-call UI to Stage C screens until the Stage D backend contracts exist.
 - Backend API available to mobile (generated client regenerated):
   - Catalog: `listClients`, `createClient`, `updateClient`, `createProject`, `createService`, `updateService`, `archiveService`, `setServiceDependencies`; reads: `listServices` (`GET /v1/orgs/{orgId}/services`), `getService` (`GET /v1/orgs/{orgId}/services/{serviceId}`), `getClient` (`GET /v1/orgs/{orgId}/clients/{clientId}`).
-  - Incidents: `listIncidents`, `createIncident` (`pageOnCall` must be false), `getIncidentFilterOptions`, `getIncident`, `listIncidentTimeline`, `getIncidentResponders`, `acknowledgeIncident`, `assignIncident`, `changeIncidentSeverity`, `addIncidentNote`, `mergeDuplicateIncident`, `resolveIncident`, `reopenIncident`, `upsertIncidentResponder`.
+  - Incidents: `listIncidents`, `createIncident` (`pageOnCall` must be false), `getIncidentFilterOptions`, `getIncident`, `listIncidentTimeline`, `getIncidentResponders`, `acknowledgeIncident`, `assignIncident`, `changeIncidentSeverity`, `addIncidentNote`, `mergeDuplicateIncident`, `resolveIncident` (optional note), `reopenIncident` (optional note), `upsertIncidentResponder`.
   - Alerts: `listIncidentAlerts`, `getIncidentAlert`, `getIncidentAlertSeries`.
-  - Ingestion/integrations are admin/worker only; no mobile screens needed in C3.
+  - Ingestion/integrations are admin/worker only; no mobile screens needed yet.
   - Incident actions require `Idempotency-Key` (8–128 safe chars) and `If-Match` incident version; retry same key; 409 `version_conflict` returns `details.current`; 403 `access_removed` uses auth flow.
-- Remaining tasks: all unchecked C3 and C4 items above. After C3, run full mobile/design/contract/server checks, update ARB/goldens, update feature manifests/seals, `IMPLEMENTATION.md`, this ROADMAP, and write S-0009.
+- Mobile now has: version gate, auth/session/org-switch/access-removed flows, Stage C catalog/incident screens wired into the shell and routes, managed Drift read cache + pending acknowledgement queue, and tests/goldens.
 - Known backend limitations to keep documented: no HMAC request signing (bearer secret only); no incident alert merge/transfer of links beyond incident_alerts table; service/client read `report` is null and escalationPolicy is null until later stages; no paging fields; no on-call.
-- Blockers: Q-002 (Insights/Reviews scope), Q-003 (design additions), Q-005 (SQLCipher not approved; keep Drift cache executor pluggable), Q-004/Q-008 (deep links/platform identifiers). No technical blocker for C3.
-- Last session: `S-0008` (`docs/agent/sessions/S-0008-2026-12-30-stage-c-backend-catalog-ingestion-incidents.md`, SHA-256 `869dc35ff66d3f1406d46042825b989c0758cf2e2f4033d60f833cbab8e37445`, recorded in `docs/agent/SESSIONS.sha256`).
-- Commit: `3e76a7e` (working tree has uncommitted Stage C changes).
+- Blockers: Q-002 (Insights/Reviews scope), Q-003 (design additions), Q-005 (SQLCipher not approved; keep Drift cache executor pluggable), Q-004/Q-008 (deep links/platform identifiers). No technical blocker for Stage C (complete) or Stage D planning.
+- Last session: `S-0009` (`docs/agent/sessions/S-0009-2026-12-30-stage-c-mobile-catalog-incidents.md`, SHA-256 `488546590c1d2f31491bc62b8083f11851c2d5b752e996caa560ddf04aab74f1`, recorded in `docs/agent/SESSIONS.sha256`).
+- Prior session correction: `S-0008` addendum records S-0008 was committed at `d17e164`; addendum hash `26ee84a2a938ed3882826baf90d1ad19ef99fa6011502afee30532490836f521`.
+- Commit: `d17e164` (working tree has uncommitted Stage C mobile C3/C4 changes; do not commit unless asked).
 
 ## Mandatory handoff rule
 

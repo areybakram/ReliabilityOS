@@ -92,6 +92,19 @@ class FakeOrgScopedDataCleaner implements OrgScopedDataCleaner {
   }
 }
 
+class FakePendingActionGuard implements PendingActionGuard {
+  FakePendingActionGuard({this.pending = false});
+
+  bool pending;
+  int checks = 0;
+
+  @override
+  Future<bool> hasPendingActions() async {
+    checks++;
+    return pending;
+  }
+}
+
 class FakeAuthClock implements AuthClock {
   FakeAuthClock([DateTime? current])
     : current = current ?? DateTime.utc(2027, 1, 10, 10);

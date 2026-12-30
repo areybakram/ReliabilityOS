@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "feature": "mobile.catalog",
+  "title": "Mobile services list and detail, client targets and catalog Drift cache",
+  "seal": "806377fe4236c2150f8af085d4ddf25541d2403cd7ee338557fef5138b82bc39",
+  "files": {
+    "apps/mobile/lib/features/catalog/application/catalog_list_controller.dart": "85800578555587a5c4d878ed27f5078633911b80f1c702d7cd362e0d08f40e47",
+    "apps/mobile/lib/features/catalog/application/catalog_providers.dart": "9ec7c7107e3d9fd86ed1f50000e1889fa85ca3dc471984e561035f8f0d5d7623",
+    "apps/mobile/lib/features/catalog/application/client_detail_controller.dart": "5c92be50ef5c484dc02acfd35bed3cf6fcb1b0bad127256aaaacad6e4f64506a",
+    "apps/mobile/lib/features/catalog/application/service_detail_controller.dart": "f78a09827140a8a1b9bf6c4454ed611fdbf922ba0be75d944ec9fe1fa44f86e9",
+    "apps/mobile/lib/features/catalog/data/api_catalog_repository.dart": "8d6c414e14594149fa68694f364dfa71a9094d7b60e49d24662b70fb4956c98a",
+    "apps/mobile/lib/features/catalog/data/catalog_data_mappers.dart": "f4f3fde6ebc74dff8290ffedcc0a8457c1cff97015272b17dba929509f4a46f3",
+    "apps/mobile/lib/features/catalog/domain/catalog_models.dart": "cf2725745f80d3c4e88e0bf5399d1a866f162aac22a2726f85dc99947c41d1e1",
+    "apps/mobile/lib/features/catalog/domain/catalog_repository.dart": "0c9d39f530b851a5f94d93f7030e693fcb408f2a67cbd543fa385f463d09c68b",
+    "apps/mobile/lib/features/catalog/presentation/catalog_ui.dart": "7eaf589bb8c27811483fd660af49a8f42103f8ab99d3972a4fe900188324af17",
+    "apps/mobile/lib/features/catalog/presentation/client_detail_screen.dart": "0794358ca72dffa0a5ef14ab3a45c874aa13fbe605abf9b7a1f3cb608ef8fa60",
+    "apps/mobile/lib/features/catalog/presentation/service_detail_screen.dart": "4b337e963d95776786586cd3217f43f05058b1e4d42214c70606f2d891ca24dd",
+    "apps/mobile/lib/features/catalog/presentation/services_screen.dart": "1973cff5410b2ade8100abea7ae2916ea736aecf013a7c632f996288d5da58af",
+    "apps/mobile/test/features/catalog/api_catalog_repository_test.dart": "f456097af5a2eefb319ef6f8e28e9ecfacff556e3647d414fe3a05653953e771",
+    "apps/mobile/test/features/catalog/catalog_controller_test.dart": "fe59d3e2d2fd37464088285fd14cb1e3b2d7d77e2487498ebaf7857470d409c0",
+    "apps/mobile/test/features/catalog/catalog_widget_test.dart": "96fae0732720a2b040be2ab2c308c03e81235a8a9a3f9c120044370427ef9e96",
+    "apps/mobile/test/features/catalog/fakes.dart": "c8e2235dde3b1f51d2cead59aac778f35f8dc33a7fd0ef86f7932b1c60eff350"
+  },
+  "contracts": [
+    {
+      "file": "packages/api_contracts/openapi.yaml",
+      "scope": "operations",
+      "operations": {
+        "GET /v1/orgs/{orgId}/clients": "e8f6f1b442c5364cdf099a80db6297e9ce99a8436f8739be436a73cec67491f7",
+        "GET /v1/orgs/{orgId}/clients/{clientId}": "8b255fc8c414c90984d0a221dcdc4bc2b815f44026678ac1a56c0101e0119c79",
+        "GET /v1/orgs/{orgId}/services": "44b9e0f0a711cf29b44cff3e8c3736046a86d0ac34d532ad531522ac4e553fef",
+        "GET /v1/orgs/{orgId}/services/{serviceId}": "4e6e5568784ca511cdcc003082749fdd7b8d043922c04ca64080153187a5007e"
+      },
+      "fingerprint": "2edb0f001731b41d75406622a63c04586a49604ccf54d5c8519e4a49be71e562"
+    }
+  ],
+  "depends_on": [
+    "api.contracts",
+    "design_system.foundation",
+    "mobile.core"
+  ]
+}
