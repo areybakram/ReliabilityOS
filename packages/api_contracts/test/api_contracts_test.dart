@@ -33,11 +33,12 @@ class _FakeAdapter implements HttpClientAdapter {
 }
 
 void main() {
-  test('official contract contains only implemented operations', () {
+  test('official contract contains implemented operations', () {
     final contract = File('openapi.yaml').readAsStringSync();
 
     expect(contract, contains('operationId: getAppVersionPolicy'));
-    expect(contract, isNot(contains('/v1/auth/login')));
+    expect(contract, contains('/v1/auth/login'));
+    expect(contract, contains('operationId: login'));
   });
 
   test('generated client deserializes the app version policy', () async {

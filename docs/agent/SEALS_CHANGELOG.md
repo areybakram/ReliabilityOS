@@ -162,3 +162,43 @@ Append-only log of reseals. Every entry needs passing tests and a reason.
 - Contracts: 0
 - Reason: Record Stage A completion, client generator tooling and CI golden/drift checks
 
+## server.tenancy — 2026-12-30T05:35:46.754312Z
+
+- Old: none
+- New: `139d7b60813e1008644451148de2cd57129a2c664df860ac4a2768e37647da5a`
+- Files: 4
+- Contracts: 0
+- Reason: Add tenancy schema with forced RLS, role permissions and organization provisioning
+
+## server.identity — 2026-12-30T05:36:04.855706Z
+
+- Old: none
+- New: `9ed3c6f7e8938835302104d53fb2894467bdf7bd31e725384b1609011d243f7c`
+- Files: 14
+- Contracts: 1
+- Reason: Add password auth, MFA, token rotation, session endpoints, guards and auth tests
+
+## api.contracts — 2026-12-30T05:36:23.283844Z
+
+- Old: `5e2f86bd0f446868b584e8ac2e2ade458d8a8a3fb711a5d746f2b60085cdcc29`
+- New: `cc224c91929319a66846bcc285ee969e4c3065a61bb363d6c672f8acb92eb43f`
+- Files: 76
+- Contracts: 1
+- Reason: Regenerate contract and Dart client for auth core and me/session operations
+
+## server.platform — 2026-12-30T05:36:49.330899Z
+
+- Old: `5d7c435857f61704112b56329a8e581f8738779c006b376039daab734b8d032f`
+- New: `4e7b832dc8d8095ff93ba2cd2653e6d65918b82dc79f7712820c969ba5c6fe3c`
+- Files: 58
+- Contracts: 1
+- Reason: Add auth migration, config secrets, global guard integration and updated backend setup docs
+
+## repo.foundation — 2026-12-30T05:37:10.160937Z
+
+- Old: `9e4c0b2937a4a65d05b3a132b8bf78d1b82c8107bad262bd4cb6dd8b1b71c8e7`
+- New: `6d3f58b5b2785e070dc1337b4c8d59f3d44f93771ce383d30ad2ee1747e0f5d8`
+- Files: 14
+- Contracts: 0
+- Reason: Record Stage B backend auth slice, dependencies and status/CI docs
+

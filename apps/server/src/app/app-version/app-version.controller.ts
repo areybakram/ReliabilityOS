@@ -3,9 +3,11 @@ import { ApiOkResponse, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagg
 
 import { ErrorResponse } from '../../platform/http/error-response.dto';
 import { serverResponseHeaders } from '../../platform/openapi/server-headers';
+import { Public } from '../../platform/security/public.decorator';
 import { AppVersionPolicy, AppVersionQuery } from './app-version.dto';
 import { AppVersionService } from './app-version.service';
 
+@Public()
 @ApiTags('App')
 @Controller('v1/app')
 export class AppVersionController {

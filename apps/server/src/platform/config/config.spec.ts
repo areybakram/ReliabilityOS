@@ -50,6 +50,8 @@ describe('loadConfig', () => {
       APP_RECOMMENDED_VERSION: '1.2.0',
       RESEND_API_KEY: 're_test_placeholder',
       EMAIL_FROM: 'ReliabilityOS <notifications@example.com>',
+      JWT_SECRET: 'production-test-secret-that-is-long-enough-0123456789',
+      MFA_ENCRYPTION_KEY: 'MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=',
     });
 
     expect(config.isProduction).toBe(true);

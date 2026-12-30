@@ -1,0 +1,9 @@
+id: server.tenancy
+title: Organization membership schema, role permissions and tenancy service
+owns:
+  - apps/server/src/modules/tenancy
+depends_on:
+  - server.platform
+tests:
+  - pnpm --filter @reliabilityos/server typecheck
+  - pnpm --filter @reliabilityos/server lint

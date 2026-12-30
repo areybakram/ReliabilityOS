@@ -1,0 +1,148 @@
+//
+// AUTO-GENERATED FILE, DO NOT MODIFY!
+//
+
+// ignore_for_file: unused_element
+import 'package:api_contracts/src/model/user.dart';
+import 'package:built_collection/built_collection.dart';
+import 'package:api_contracts/src/model/organization_membership.dart';
+import 'package:built_value/built_value.dart';
+import 'package:built_value/serializer.dart';
+
+part 'me_response.g.dart';
+
+/// MeResponse
+///
+/// Properties:
+/// * [serverNow]
+/// * [user]
+/// * [organizations]
+@BuiltValue()
+abstract class MeResponse implements Built<MeResponse, MeResponseBuilder> {
+  @BuiltValueField(wireName: r'serverNow')
+  DateTime get serverNow;
+
+  @BuiltValueField(wireName: r'user')
+  User get user;
+
+  @BuiltValueField(wireName: r'organizations')
+  BuiltList<OrganizationMembership> get organizations;
+
+  MeResponse._();
+
+  factory MeResponse([void updates(MeResponseBuilder b)]) = _$MeResponse;
+
+  @BuiltValueHook(initializeBuilder: true)
+  static void _defaults(MeResponseBuilder b) => b;
+
+  @BuiltValueSerializer(custom: true)
+  static Serializer<MeResponse> get serializer => _$MeResponseSerializer();
+}
+
+class _$MeResponseSerializer implements PrimitiveSerializer<MeResponse> {
+  @override
+  final Iterable<Type> types = const [MeResponse, _$MeResponse];
+
+  @override
+  final String wireName = r'MeResponse';
+
+  Iterable<Object?> _serializeProperties(
+    Serializers serializers,
+    MeResponse object, {
+    FullType specifiedType = FullType.unspecified,
+  }) sync* {
+    yield r'serverNow';
+    yield serializers.serialize(
+      object.serverNow,
+      specifiedType: const FullType(DateTime),
+    );
+    yield r'user';
+    yield serializers.serialize(
+      object.user,
+      specifiedType: const FullType(User),
+    );
+    yield r'organizations';
+    yield serializers.serialize(
+      object.organizations,
+      specifiedType: const FullType(BuiltList, [
+        FullType(OrganizationMembership),
+      ]),
+    );
+  }
+
+  @override
+  Object serialize(
+    Serializers serializers,
+    MeResponse object, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    return _serializeProperties(
+      serializers,
+      object,
+      specifiedType: specifiedType,
+    ).toList();
+  }
+
+  void _deserializeProperties(
+    Serializers serializers,
+    Object serialized, {
+    FullType specifiedType = FullType.unspecified,
+    required List<Object?> serializedList,
+    required MeResponseBuilder result,
+    required List<Object?> unhandled,
+  }) {
+    for (var i = 0; i < serializedList.length; i += 2) {
+      final key = serializedList[i] as String;
+      final value = serializedList[i + 1];
+      switch (key) {
+        case r'serverNow':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(DateTime),
+          ) as DateTime;
+          result.serverNow = valueDes;
+          break;
+        case r'user':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(User),
+          ) as User;
+          result.user.replace(valueDes);
+          break;
+        case r'organizations':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(BuiltList, [
+              FullType(OrganizationMembership),
+            ]),
+          ) as BuiltList<OrganizationMembership>;
+          result.organizations.replace(valueDes);
+          break;
+        default:
+          unhandled.add(key);
+          unhandled.add(value);
+          break;
+      }
+    }
+  }
+
+  @override
+  MeResponse deserialize(
+    Serializers serializers,
+    Object serialized, {
+    FullType specifiedType = FullType.unspecified,
+  }) {
+    final result = MeResponseBuilder();
+    final serializedList = (serialized as Iterable<Object?>).toList();
+    final unhandled = <Object?>[];
+    _deserializeProperties(
+      serializers,
+      serialized,
+      specifiedType: specifiedType,
+      serializedList: serializedList,
+      unhandled: unhandled,
+      result: result,
+    );
+    return result.build();
+  }
+}

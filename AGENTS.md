@@ -28,7 +28,7 @@ If the specification, design and code disagree, stop and record the conflict. Do
 
 ## 3. Current phase
 
-Phase 0 (repository guardrails) and Stage A (backend platform foundation plus mobile design foundation, five-tab shell, generated Dart client and version gate) are complete. The next phase is Stage B: identity and tenancy backend plus mobile authentication/organisation flows. Do not start Stage B or a later feature until an active session explicitly assigns it.
+Phase 0 and Stage A are complete. Stage B (identity and tenancy) is in progress: the backend identity core exists (owner registration, password login, TOTP MFA setup/verify/recovery codes, rotating refresh tokens, DB-checked sessions, `/v1/me`, session revocation, forced RLS on organisations/memberships and auth integration tests). Mobile auth screens, forgot/reset password, invitations, email outbox delivery, login rate limiting and audit persistence are not built yet. Do not start a later stage until explicitly assigned.
 
 Docker Desktop and WSL2 are running on the current Windows machine; PostgreSQL/Redis Compose services, migrations and Testcontainers integration tests are verified.
 

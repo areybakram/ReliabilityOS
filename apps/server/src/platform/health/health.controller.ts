@@ -2,8 +2,10 @@ import { Controller, Get, HttpStatus, Res } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
 import type { FastifyReply } from 'fastify';
 
+import { Public } from '../security/public.decorator';
 import { HealthService, type LivenessResponse, type ReadinessResponse } from './health.service';
 
+@Public()
 @ApiExcludeController()
 @Controller('health')
 export class HealthController {

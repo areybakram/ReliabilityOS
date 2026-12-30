@@ -137,13 +137,16 @@ describe('API HTTP surface', () => {
     expect(body.message).not.toContain('stack');
   });
 
-  it('documents only the implemented public operation in OpenAPI', () => {
+  it('documents implemented public and protected operations in OpenAPI', () => {
     const document = createOpenApiDocument(app);
     const paths = document.paths as Record<string, unknown>;
 
     expect(document.openapi).toBe('3.0.3');
-    expect(Object.keys(paths)).toEqual(['/v1/app/version']);
+    expect(paths).toHaveProperty('/v1/app/version');
+    expect(paths).toHaveProperty('/v1/auth/login');
+    expect(paths).toHaveProperty('/v1/me');
     expect(document.components?.schemas).toHaveProperty('AppVersionPolicy');
+    expect(document.components?.schemas).toHaveProperty('LoginResult');
     expect(document.components?.schemas).toHaveProperty('ErrorResponse');
   });
 });

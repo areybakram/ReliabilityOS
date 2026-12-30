@@ -28,6 +28,11 @@ export interface EmailSettings {
   readonly from: string;
 }
 
+export interface AuthSettings {
+  readonly jwtSecret: string;
+  readonly mfaEncryptionKey: string;
+}
+
 export interface AppConfig {
   readonly nodeEnv: NodeEnvironment;
   readonly isProduction: boolean;
@@ -39,6 +44,7 @@ export interface AppConfig {
   readonly databasePoolMax: number;
   readonly appVersion: AppVersionSettings;
   readonly email: EmailSettings;
+  readonly auth: AuthSettings;
 }
 
 const semverPattern = /^[0-9]+\.[0-9]+\.[0-9]+([+-][A-Za-z0-9.-]+)?$/;
@@ -91,6 +97,16 @@ const environmentSchema = z
           'EMAIL_FROM must contain an email address',
         ),
     ),
+    JWT_SECRET: optionalString(z.string().min(32)),
+    MFA_ENCRYPTION_KEY: optionalString(
+      z.string().refine((value) => {
+        try {
+          return Buffer.from(value, 'base64').length === 32;
+        } catch {
+          return false;
+        }
+      }, 'MFA_ENCRYPTION_KEY must be a base64-encoded 32-byte key'),
+    ),
   })
   .superRefine((value, context) => {
     if (value.NODE_ENV !== 'production') {
@@ -110,6 +126,20 @@ const environmentSchema = z
         message: 'EMAIL_FROM is required in production',
       });
     }
+    if (value.JWT_SECRET === undefined) {
+      context.addIssue({
+        code: 'custom',
+        path: ['JWT_SECRET'],
+        message: 'JWT_SECRET is required in production',
+      });
+    }
+    if (value.MFA_ENCRYPTION_KEY === undefined) {
+      context.addIssue({
+        code: 'custom',
+        path: ['MFA_ENCRYPTION_KEY'],
+        message: 'MFA_ENCRYPTION_KEY is required in production',
+      });
+    }
   });
 
 function developmentDefaults(environment: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
@@ -120,6 +150,8 @@ function developmentDefaults(environment: NodeJS.ProcessEnv): NodeJS.ProcessEnv 
     APP_UPDATE_URL_IOS: 'https://updates.reliabilityos.invalid/ios',
     WEB_CONSOLE_URL: 'https://app.reliabilityos.invalid',
     EMAIL_FROM: 'onboarding@resend.dev',
+    JWT_SECRET: 'local-development-jwt-secret-change-before-production-0123456789',
+    MFA_ENCRYPTION_KEY: 'MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=',
     ...environment,
   };
 }
@@ -166,6 +198,10 @@ export function loadConfig(rawEnvironment: NodeJS.ProcessEnv = process.env): App
     email: Object.freeze({
       resendApiKey: environment.RESEND_API_KEY ?? null,
       from: environment.EMAIL_FROM ?? 'onboarding@resend.dev',
+    }),
+    auth: Object.freeze({
+      jwtSecret: environment.JWT_SECRET ?? '',
+      mfaEncryptionKey: environment.MFA_ENCRYPTION_KEY ?? '',
     }),
   });
 }

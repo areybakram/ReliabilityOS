@@ -10,6 +10,8 @@ import 'package:api_contracts/src/auth/basic_auth.dart';
 import 'package:api_contracts/src/auth/bearer_auth.dart';
 import 'package:api_contracts/src/auth/oauth.dart';
 import 'package:api_contracts/src/api/app_api.dart';
+import 'package:api_contracts/src/api/auth_api.dart';
+import 'package:api_contracts/src/api/me_api.dart';
 
 class ApiContracts {
   static const String basePath = r'https://api.dev.reliabilityos.invalid';
@@ -131,5 +133,17 @@ class ApiContracts {
   /// by doing that all interceptors will not be executed
   AppApi getAppApi() {
     return AppApi(dio, serializers);
+  }
+
+  /// Get AuthApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  AuthApi getAuthApi() {
+    return AuthApi(dio, serializers);
+  }
+
+  /// Get MeApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  MeApi getMeApi() {
+    return MeApi(dio, serializers);
   }
 }

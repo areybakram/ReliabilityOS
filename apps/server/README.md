@@ -4,18 +4,22 @@ Modular NestJS backend for ReliabilityOS. The mobile app and backend are built t
 
 ## Current state
 
-Stage A backend platform foundation:
+Stage B backend identity slice in progress:
 
 - NestJS with the Fastify adapter and strict TypeScript.
 - Runtime entrypoint for the API process (`src/main.api.ts`); ingest, worker, scheduler and outbox-relay entrypoints arrive with their modules.
 - Validated environment configuration using Zod.
 - PostgreSQL and Redis connection services with readiness checks.
 - Standard request IDs, server-time headers, validation errors, error shape and structured Pino logs.
-- `GET /v1/app/version` and internal `/health/live` and `/health/ready` endpoints.
-- Drizzle schema for the platform outbox and inbox tables, with the first generated SQL migration.
-- OpenAPI generated from implemented DTOs into `packages/api_contracts/openapi.yaml`.
+- Identity core: owner registration, password login, TOTP MFA setup/verify/recovery codes, rotating refresh tokens, logout, `/v1/me` and session list/revoke.
+- Forced row-level security on `organizations` and `memberships`; global identity tables are outside tenant RLS.
+- `GET /v1/app/version` and internal `/health/live`/`/health/ready` endpoints.
+- Drizzle schema and migrations for platform outbox/inbox plus identity/tenancy tables.
+- OpenAPI generated from implemented DTOs into `packages/api_contracts/openapi.yaml`; generated Dart client is in sync.
 - Transactional email provider through Resend behind an `EmailSender` port, with environment-only credentials and a CLI test command.
-- Vitest unit and Fastify HTTP tests, plus Testcontainers integration tests using real PostgreSQL and Redis for migrations, runtime role restrictions and HTTP readiness.
+- Vitest unit and Fastify HTTP tests, plus Testcontainers integration tests for migrations, runtime-role limits, RLS context and auth flows.
+
+Auth core still lacks invitations, forgot/reset email delivery through outbox, login rate limiting and audit persistence.
 
 ## Prerequisites
 

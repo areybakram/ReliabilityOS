@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "feature": "server.identity",
+  "title": "Identity auth foundation, MFA, sessions, guards and me endpoints",
+  "seal": "9ed3c6f7e8938835302104d53fb2894467bdf7bd31e725384b1609011d243f7c",
+  "files": {
+    "apps/server/src/modules/identity/application/auth-context.ts": "52fca3d9c70f4ccb2a3a7b712056388f48ad729b6eb7539ef86240a16c2fdc67",
+    "apps/server/src/modules/identity/application/auth.service.ts": "a0df227c677cdc3c4c68513d8d99c5766507556c9c3451f24b25852457e3c0ee",
+    "apps/server/src/modules/identity/identity.module.ts": "c532109b744ecf57a489b3ac66823aaa46021b0ea6376602e99fa4181cf8d2d4",
+    "apps/server/src/modules/identity/infrastructure/auth.repository.ts": "b730773f6f55e8a6bb28b09ab0713846ee245dd92db3fe523200e52b4b0dc8e1",
+    "apps/server/src/modules/identity/infrastructure/mfa-secret.cipher.ts": "52d754d778196c1eeafd92043b0aff46530e6f53174935aea71b235c3b35de24",
+    "apps/server/src/modules/identity/infrastructure/password-hasher.ts": "966335669b9d4f8676408add4aa05a4c271de3d2f69542d7e6c8eefdff7c4ca1",
+    "apps/server/src/modules/identity/infrastructure/schema.ts": "1662393b1aef553c30c0f901f6d395f10f386852a329fb8e0073d2e9573dfeea",
+    "apps/server/src/modules/identity/infrastructure/token.service.ts": "38ecb71245cde9e1afca8501d11d937c1b0d6120d418dd8f3fe1bba1bbb4f859",
+    "apps/server/src/modules/identity/infrastructure/totp.service.ts": "cd50f70b8ef9f4afbab7778e7f0fdd8a982bd604ed9a6a026e181dc327b2988a",
+    "apps/server/src/modules/identity/interface/auth.controller.ts": "985a300a3a00d7b894f4c0f66b3b49cabc21a5e800faec7971a76f8f4c22f9f3",
+    "apps/server/src/modules/identity/interface/auth.dto.ts": "e0d31a2bf0b32f9cff60a20aa863191ac9ada43293e7b6a21d2e5a5d575187e1",
+    "apps/server/src/modules/identity/interface/auth.guard.ts": "9d78451102767bc2795123f1632f056f2003fcea9571abea08a8291afdbd7043",
+    "apps/server/src/modules/identity/interface/current-auth.decorator.ts": "655fa282888dd4b4c3994925eac361aeb6a1a1f576245edc556eb2e16c8f5376",
+    "apps/server/test/integration/auth.e2e.spec.ts": "174052e05e42d4ec208489f4e21b837ad1d5e25d0435d3d335dbd1ed084e909e"
+  },
+  "contracts": [
+    {
+      "file": "packages/api_contracts/openapi.yaml",
+      "scope": "operations",
+      "operations": {
+        "DELETE /v1/me/sessions/{sessionId}": "fd75919fe1f45af8663be6d8d07ffbc37b040a9cb173e656c9ce32eea707730a",
+        "GET /v1/me": "e20474aa823e99f5e2b3a7e7393b8d9314d68b4e725e9590fac022f214875a35",
+        "GET /v1/me/sessions": "7219ffbf11595300c2f37c260564d0d0ca5e96b51147fa49da82c2a4c156d27f",
+        "POST /v1/auth/login": "c6a3901c765b90dc3a880780c0cec0fc7d706d85017c74ed446f706b4ec64c2a",
+        "POST /v1/auth/logout": "2e0589ac98e5fd1a18cb6623839110b7ba3b5e9bc8df4500230038dd1d703c71",
+        "POST /v1/auth/mfa/recovery": "670ea37d2928c16f2582940de40c17d2711c529b9389da4b056db7e3f83a1b33",
+        "POST /v1/auth/mfa/recovery-codes/regenerate": "41d3672aec1e46f7ea47d3c7a7cd07213b7d549c89ad8929a0d8cd3c1d03e3c8",
+        "POST /v1/auth/mfa/totp/enable": "53ad27e561c89af1f5c6cfb009dfc2b01b06baaeb1c441ada13f350c82d8be86",
+        "POST /v1/auth/mfa/totp/setup": "b74a12b99a8a65276030aff9f4ac3acb7d626f9139be45e9d49a119411d4365d",
+        "POST /v1/auth/mfa/verify": "6d1e7f1f369503628c14e3cab19bc62842f5793837cf497f612ac6274a2ebcc9",
+        "POST /v1/auth/refresh": "9716a8bf2fab1508cf4a131f42fd0d978a854a72c1d8a5e23c556dff240da7c8",
+        "POST /v1/auth/register": "fbda43c4777a1996af0fc04a96be19aa599ed1faa9d23289ac8f4014a51dae6f",
+        "POST /v1/me/sessions/revoke-others": "8d787aa2f0fd72468dc841afc32969deab2b39832faa70f08812080cf0142a0c"
+      },
+      "fingerprint": "a9fbe27cdb4b9af72b80da920ac3775610ef887cb85e31398f80c79845808106"
+    }
+  ],
+  "depends_on": [
+    "api.contracts",
+    "server.platform",
+    "server.tenancy"
+  ]
+}

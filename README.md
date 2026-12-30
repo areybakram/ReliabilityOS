@@ -33,11 +33,11 @@ docs/backend/           Deferred provider backlog and backend notes
 
 ## Current status
 
-Phase 0 (guardrails and repository foundation) and Stage A (backend platform foundation + mobile design foundation) are complete:
+Phase 0 and Stage A are complete. Stage B backend identity slice is in progress:
 
-- Backend: NestJS/Fastify API, validated config, PostgreSQL/Redis via Docker, migration and role verification, Testcontainers tests, Resend transactional email provider and generated OpenAPI contract (`GET /v1/app/version` currently implemented).
-- Mobile: design system (Outfit, glass/solid fallback, severity badges, navigation, state views), five-tab shell, generated Dart API client, and the real version/update gate.
-- Next: Stage B identity/tenancy backend plus mobile sign-in, MFA, invitation and organisation flows.
+- Backend: NestJS/Fastify API, validated config, PostgreSQL/Redis via Docker, migrations and forced RLS on organisations/memberships, Testcontainers tests, Resend email provider, generated OpenAPI contract (app version + auth core operations).
+- Auth core now supports owner registration, password login, TOTP MFA setup/verify/recovery codes, refresh rotation with reuse grace, logout, `/v1/me` and session list/revoke. Invitations, forgot/reset email, email outbox worker, login rate limiting and audit persistence are still pending.
+- Mobile: design system, five-tab shell, generated Dart API client and real version/update gate are complete (Stage A). Mobile auth screens have not started.
 - Push notifications remain the only paging channel; transactional email via Resend is enabled; WhatsApp, SMS, voice and Slack stay deferred in [`docs/backend/FUTURE_PROVIDERS.md`](docs/backend/FUTURE_PROVIDERS.md).
 
 See `docs/agent/IMPLEMENTATION.md` and the latest file in `docs/agent/sessions/`.

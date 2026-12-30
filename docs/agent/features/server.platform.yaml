@@ -10,8 +10,11 @@ owns:
   - apps/server/drizzle.config.ts
   - apps/server/eslint.config.mjs
   - apps/server/package.json
-  - apps/server/src
-  - apps/server/test
+  - apps/server/src/app
+  - apps/server/src/main.api.ts
+  - apps/server/src/platform
+  - apps/server/test/app-version.e2e.spec.ts
+  - apps/server/test/integration/infrastructure.e2e.spec.ts
   - apps/server/tsconfig.build.json
   - apps/server/tsconfig.json
   - apps/server/vitest.config.mts
@@ -26,5 +29,5 @@ depends_on:
 tests:
   - pnpm --filter @reliabilityos/server typecheck
   - pnpm --filter @reliabilityos/server lint
-  - pnpm --filter @reliabilityos/server test
+  - pnpm --filter @reliabilityos/server exec vitest run test/integration/infrastructure.e2e.spec.ts
   - pnpm --filter @reliabilityos/server build

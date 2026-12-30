@@ -153,7 +153,7 @@ describe('PostgreSQL, Redis and migration infrastructure', () => {
     const migrations = await migrationPool!.query<{ count: number }>(
       'select count(*)::int as count from drizzle.__drizzle_migrations',
     );
-    expect(migrations.rows[0]?.count).toBe(1);
+    expect(migrations.rows[0]?.count).toBe(2);
 
     const id = uuidv7();
     await appPool!.query(
@@ -187,9 +187,35 @@ describe('PostgreSQL, Redis and migration infrastructure', () => {
       `select count(*)::int as count from pg_tables where schemaname = 'public'`,
     );
 
-    expect(migrationCount.rows[0]?.count).toBe(1);
-    expect(tableCount.rows[0]?.count).toBe(2);
+    expect(migrationCount.rows[0]?.count).toBe(2);
+    expect(tableCount.rows[0]?.count).toBe(8);
     const db = drizzle(migrationPool!);
     await expect(db.execute(sql`select 1`)).resolves.toBeDefined();
+  });
+
+  it('forces tenant isolation policies and hides rows without context', async () => {
+    const rls = await migrationPool!.query<{
+      relname: string;
+      relrowsecurity: boolean;
+      relforcerowsecurity: boolean;
+    }>(
+      `select relname, relrowsecurity, relforcerowsecurity
+         from pg_class
+        where relname in ('organizations', 'memberships')
+        order by relname`,
+    );
+    expect(rls.rows).toEqual([
+      { relname: 'memberships', relrowsecurity: true, relforcerowsecurity: true },
+      { relname: 'organizations', relrowsecurity: true, relforcerowsecurity: true },
+    ]);
+
+    const organizations = await appPool!.query<{ count: number }>(
+      'select count(*)::int as count from public.organizations',
+    );
+    const memberships = await appPool!.query<{ count: number }>(
+      'select count(*)::int as count from public.memberships',
+    );
+    expect(organizations.rows[0]?.count).toBe(0);
+    expect(memberships.rows[0]?.count).toBe(0);
   });
 });

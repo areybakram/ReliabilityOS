@@ -26,6 +26,247 @@ tags:
   - name: App
     description: Application version and compatibility.
 paths:
+  /v1/auth/register:
+    post:
+      operationId: registerOwnerAccount
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "201":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthSession"
+      summary: ""
+      tags:
+        - Auth
+  /v1/auth/login:
+    post:
+      operationId: login
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResult"
+      summary: ""
+      tags:
+        - Auth
+  /v1/auth/mfa/verify:
+    post:
+      operationId: verifyMfaChallenge
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MfaVerifyRequest"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthSession"
+      summary: ""
+      tags:
+        - Auth
+  /v1/auth/mfa/recovery:
+    post:
+      operationId: completeMfaWithRecoveryCode
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MfaRecoveryRequest"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthSession"
+      summary: ""
+      tags:
+        - Auth
+  /v1/auth/refresh:
+    post:
+      operationId: refreshSession
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefreshRequest"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenPair"
+      summary: ""
+      tags:
+        - Auth
+  /v1/auth/logout:
+    post:
+      operationId: logout
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LogoutRequest"
+      responses:
+        "204":
+          description: ""
+      summary: ""
+      tags:
+        - Auth
+  /v1/auth/mfa/totp/setup:
+    post:
+      operationId: startTotpEnrollment
+      parameters: []
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TotpSetup"
+      security:
+        - bearerAuth: []
+      summary: ""
+      tags:
+        - Auth
+  /v1/auth/mfa/totp/enable:
+    post:
+      operationId: enableTotp
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TotpEnableRequest"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MfaEnableResponse"
+      security:
+        - bearerAuth: []
+      summary: ""
+      tags:
+        - Auth
+  /v1/auth/mfa/recovery-codes/regenerate:
+    post:
+      operationId: regenerateRecoveryCodes
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegenerateRecoveryCodesRequest"
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecoveryCodeSet"
+      security:
+        - bearerAuth: []
+      summary: ""
+      tags:
+        - Auth
+  /v1/me:
+    get:
+      operationId: getMe
+      parameters: []
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MeResponse"
+      security:
+        - bearerAuth: []
+      summary: ""
+      tags:
+        - Me
+  /v1/me/sessions:
+    get:
+      operationId: listMySessions
+      parameters: []
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionList"
+      security:
+        - bearerAuth: []
+      summary: ""
+      tags:
+        - Me
+  /v1/me/sessions/revoke-others:
+    post:
+      operationId: revokeOtherSessions
+      parameters: []
+      responses:
+        "200":
+          description: ""
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RevokeOthersResponse"
+      security:
+        - bearerAuth: []
+      summary: ""
+      tags:
+        - Me
+  /v1/me/sessions/{sessionId}:
+    delete:
+      operationId: revokeMySession
+      parameters:
+        - name: sessionId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        "204":
+          description: ""
+      security:
+        - bearerAuth: []
+      summary: ""
+      tags:
+        - Me
   /v1/app/version:
     get:
       operationId: getAppVersionPolicy
@@ -126,6 +367,411 @@ components:
       bearerFormat: JWT
       type: http
   schemas:
+    DevicePlatform:
+      type: string
+      enum:
+        - android
+        - ios
+    DeviceContext:
+      type: object
+      properties:
+        installationId:
+          type: string
+          format: uuid
+        platform:
+          allOf:
+            - $ref: "#/components/schemas/DevicePlatform"
+        deviceName:
+          type: string
+          maxLength: 100
+        osVersion:
+          type: string
+          maxLength: 50
+        appVersion:
+          type: string
+          maxLength: 40
+        locale:
+          type: string
+          maxLength: 35
+        timeZone:
+          type: string
+          maxLength: 64
+      required:
+        - installationId
+        - platform
+        - appVersion
+    RegisterRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 12
+          maxLength: 512
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 120
+        organizationName:
+          type: string
+          minLength: 1
+          maxLength: 160
+        device:
+          $ref: "#/components/schemas/DeviceContext"
+      required:
+        - email
+        - password
+        - fullName
+        - organizationName
+        - device
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        fullName:
+          type: string
+        email:
+          type: string
+        phoneE164:
+          type: string
+          nullable: true
+        phoneVerified:
+          type: boolean
+        mfaEnabled:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - fullName
+        - email
+        - phoneE164
+        - phoneVerified
+        - mfaEnabled
+        - createdAt
+    OrganizationMembership:
+      type: object
+      properties:
+        organizationId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        role:
+          type: string
+          enum:
+            - owner
+            - admin
+            - responder
+            - observer
+        status:
+          type: string
+          enum:
+            - active
+            - suspended
+        permissions:
+          type: array
+          items:
+            type: string
+      required:
+        - organizationId
+        - name
+        - role
+        - status
+        - permissions
+    AuthSession:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+            - authenticated
+        accessToken:
+          type: string
+        accessTokenExpiresAt:
+          type: string
+          format: date-time
+        refreshToken:
+          type: string
+        refreshTokenExpiresAt:
+          type: string
+          format: date-time
+        user:
+          $ref: "#/components/schemas/User"
+        organizations:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrganizationMembership"
+        activeOrganizationId:
+          type: string
+          nullable: true
+          format: uuid
+      required:
+        - status
+        - accessToken
+        - accessTokenExpiresAt
+        - refreshToken
+        - refreshTokenExpiresAt
+        - user
+        - organizations
+        - activeOrganizationId
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 1
+          maxLength: 512
+        device:
+          $ref: "#/components/schemas/DeviceContext"
+      required:
+        - email
+        - password
+        - device
+    LoginResult:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+            - authenticated
+            - mfa_required
+        accessToken:
+          type: string
+        accessTokenExpiresAt:
+          type: string
+          format: date-time
+        refreshToken:
+          type: string
+        refreshTokenExpiresAt:
+          type: string
+          format: date-time
+        user:
+          $ref: "#/components/schemas/User"
+        organizations:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrganizationMembership"
+        activeOrganizationId:
+          type: string
+          nullable: true
+          format: uuid
+        challengeToken:
+          type: string
+        challengeExpiresAt:
+          type: string
+          format: date-time
+        mfaMethods:
+          type: array
+          items:
+            type: string
+            enum:
+              - totp
+              - recovery_code
+      required:
+        - status
+    MfaVerifyRequest:
+      type: object
+      properties:
+        challengeToken:
+          type: string
+        code:
+          type: string
+          pattern: ^[0-9]{6}$
+      required:
+        - challengeToken
+        - code
+    MfaRecoveryRequest:
+      type: object
+      properties:
+        challengeToken:
+          type: string
+        recoveryCode:
+          type: string
+          minLength: 8
+          maxLength: 64
+      required:
+        - challengeToken
+        - recoveryCode
+    RefreshRequest:
+      type: object
+      properties:
+        refreshToken:
+          type: string
+      required:
+        - refreshToken
+    TokenPair:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        accessTokenExpiresAt:
+          type: string
+          format: date-time
+        refreshToken:
+          type: string
+        refreshTokenExpiresAt:
+          type: string
+          format: date-time
+      required:
+        - accessToken
+        - accessTokenExpiresAt
+        - refreshToken
+        - refreshTokenExpiresAt
+    LogoutRequest:
+      type: object
+      properties:
+        refreshToken:
+          type: string
+      required:
+        - refreshToken
+    TotpSetup:
+      type: object
+      properties:
+        setupId:
+          type: string
+          format: uuid
+        manualEntryKey:
+          type: string
+        otpauthUri:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+      required:
+        - setupId
+        - manualEntryKey
+        - otpauthUri
+        - expiresAt
+    TotpEnableRequest:
+      type: object
+      properties:
+        setupId:
+          type: string
+          format: uuid
+        code:
+          type: string
+          pattern: ^[0-9]{6}$
+      required:
+        - setupId
+        - code
+    RecoveryCodeSet:
+      type: object
+      properties:
+        codes:
+          type: array
+          items:
+            type: string
+        generatedAt:
+          type: string
+          format: date-time
+      required:
+        - codes
+        - generatedAt
+    MfaEnableResponse:
+      type: object
+      properties:
+        enabledAt:
+          type: string
+          format: date-time
+        recoveryCodes:
+          $ref: "#/components/schemas/RecoveryCodeSet"
+      required:
+        - enabledAt
+        - recoveryCodes
+    RegenerateRecoveryCodesRequest:
+      type: object
+      properties:
+        password:
+          type: string
+        totpCode:
+          type: string
+          pattern: ^[0-9]{6}$
+      required:
+        - password
+        - totpCode
+    MeResponse:
+      type: object
+      properties:
+        serverNow:
+          type: string
+          format: date-time
+        user:
+          $ref: "#/components/schemas/User"
+        organizations:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrganizationMembership"
+      required:
+        - serverNow
+        - user
+        - organizations
+    SessionInfo:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        kind:
+          type: string
+          enum:
+            - mobile
+            - web
+        deviceName:
+          type: string
+          nullable: true
+        platform:
+          allOf:
+            - $ref: "#/components/schemas/DevicePlatform"
+        locationLabel:
+          type: string
+          nullable: true
+        current:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        lastSeenAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - kind
+        - deviceName
+        - platform
+        - locationLabel
+        - current
+        - createdAt
+        - lastSeenAt
+    SessionList:
+      type: object
+      properties:
+        serverNow:
+          type: string
+          format: date-time
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/SessionInfo"
+      required:
+        - serverNow
+        - items
+    RevokeOthersResponse:
+      type: object
+      properties:
+        revokedCount:
+          type: number
+          minimum: 0
+      required:
+        - revokedCount
     Platform:
       type: string
       enum:
